@@ -180,6 +180,10 @@ Módulo de disparo via WhatsApp Cloud API oficial da Meta. Vive no `/admin → W
 - `netlify/lib/wa-store.mjs` — abstração sobre Netlify Blobs (stores `wa-*`)
 - `netlify/functions/wa-config.mjs` — GET/POST config editável (keywords, caps, janela, warmup)
 - `netlify/functions/wa-status.mjs` — healthcheck completo (env vars + ping Meta + cap diário)
+- `netlify/lib/wa-optout.mjs` — detecta pedido de saída na resposta do contato (palavra exata ou frase curta de até 4 palavras)
+- `netlify/functions/wa-webhook.mjs` — endpoint que a Meta chama (handshake GET + POST assinado): grava eventos de entrega, respostas dos contatos, opt-out por palavra-chave e mudança de status de template
+- `netlify/functions/wa-templates.mjs` — GET lista os templates sincronizados, POST sincroniza com a Meta
+- `netlify/functions/wa-send-test.mjs` — envia UM template aprovado pra UM número, com todas as travas de compliance
 - Tela: `WhatsAppPanel` no admin.jsx com sub-nav (Dashboard, Campanhas, Contatos, Templates, Conversas, Opt-outs, Auditoria, Configuração)
 
 **Env vars obrigatórias no Netlify (Fase 0 da implantação):**
@@ -201,7 +205,9 @@ Módulo de disparo via WhatsApp Cloud API oficial da Meta. Vive no `/admin → W
 - Janela 24h pra free-form (só dentro)
 - Auditoria de toda ação (`wa-audit-logs` append-only)
 
-**Webhook URL:** `https://bastidoresdasindicatura.com.br/api/wa-webhook` (a ser criado no próximo commit).
+**Webhook URL:** `https://bastidoresdasindicatura.com.br/api/wa-webhook`. Campos a assinar na Meta: `messages`, `message_template_status_update`, `account_update`, `account_review_update`.
+
+**Estado das telas (Meta direto):** Configuração e Templates (sincronizar + envio de teste) funcionam. Dashboard, Campanhas, Contatos, Conversas, Opt-outs e Auditoria ainda são placeholder no painel, embora o webhook já grave conversas, opt-outs e auditoria nas stores.
 
 ### Canal alternativo · Poli Digital (BSP)
 

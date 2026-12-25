@@ -265,4 +265,106 @@ export function computeWarmupCap(cfg) {
   return cfg.dailyCap;
 }
 
+// Devolve o slot reservado quando o envio falha (senao um teste que deu
+// erro travaria o numero ate o dia seguinte).
+export async function releaseDailySlot(phone, date = todayBrasilia()) {
+  const s = store('dailyLimits');
+  const rec = await s.get(date, {type: 'json'});
+  if (!rec || !(rec.locked || []).includes(phone)) return;
+  const next = {...rec, sent: Math.max(0, (rec.sent || 0) - 1), locked: rec.locked.filter((p) => p !== phone)};
+  await s.setJSON(date, next);
+}
+
+// =========== TEMPLATES (auxiliares) ===========
+
+export async function getTemplate(name, language) {
+  return store('templates').get(`${name}__${language}`, {type: 'json'});
+}
+
+// Atualiza o status de um template quando a Meta avisa pelo webhook
+// (aprovado, rejeitado, pausado). Se o template ainda nao foi
+// sincronizado, cria um registro minimo.
+export async function updateTemplateStatus({name, language, status, reason}) {
+  if (!name || !language) return null;
+  const s = store('templates');
+  const key = `${name}__${language}`;
+  const existing = await s.get(key, {type: 'json'});
+  const next = {
+    ...(existing || {name, language}),
+    status,
+    statusReason: reason || null,
+    statusUpdatedAt: new Date().toISOString(),
+  };
+  await s.setJSON(key, next);
+  return next;
+}
+
+// Sincronizacao completa: grava o que veio da Meta e apaga o que nao
+// existe mais la (template deletado na Meta nao pode continuar aparecendo
+// como aprovado aqui).
+export async function replaceTemplates(templates) {
+  const s = store('templates');
+  const now = new Date().toISOString();
+  const keep = new Set();
+  for (const t of templates) {
+    const key = `${t.name}__${t.language}`;
+    keep.add(key);
+    await s.setJSON(key, {...t, syncedAt: now});
+  }
+  const list = await s.list();
+  let removed = 0;
+  for (const b of (list.blobs || [])) {
+    if (!keep.has(b.key)) { await s.delete(b.key); removed++; }
+  }
+  return {saved: keep.size, removed};
+}
+
+// =========== MENSAGENS ENVIADAS ===========
+
+// Registro de cada mensagem enviada. `key` segue o padrao
+// `{campaignId}__{phone}`; envios de teste usam campaignId = 'teste-{ts}'.
+export async function saveMessage(key, record) {
+  await store('messages').setJSON(key, {...record, key, updatedAt: new Date().toISOString()});
+}
+
+// Eventos de entrega que chegam pelo webhook (sent, delivered, read,
+// failed). Append-only, chave = `{metaMsgId}__{timestamp}`.
+export async function saveMessageEvent({metaMessageId, status, phone, timestamp, errors, raw}) {
+  if (!metaMessageId) return;
+  const ts = timestamp || new Date().toISOString();
+  await store('messageEvents').setJSON(`${metaMessageId}__${ts}__${status || 'evento'}`, {
+    metaMessageId, status: status || null, phone: phone || null, timestamp: ts,
+    errors: errors || null, raw: raw || null,
+  });
+}
+
+// =========== CONVERSAS (respostas dos contatos) ===========
+
+const MAX_CONVERSATION_MESSAGES = 200;
+
+export async function getConversation(phone) {
+  if (!phone) return null;
+  return store('conversations').get(phone, {type: 'json'});
+}
+
+// Acrescenta uma mensagem recebida na conversa do contato. Devolve
+// {duplicate: true} quando a Meta reenvia um evento que ja foi gravado.
+export async function appendInboundMessage({phone, name, message}) {
+  const s = store('conversations');
+  const conv = await s.get(phone, {type: 'json'}) || {phone, messages: []};
+  const messages = conv.messages || [];
+  if (message.id && messages.some((m) => m.id === message.id)) return {duplicate: true, conversation: conv};
+  messages.push(message);
+  const next = {
+    ...conv,
+    phone,
+    name: name || conv.name || null,
+    messages: messages.slice(-MAX_CONVERSATION_MESSAGES),
+    lastInboundAt: message.timestamp,
+    updatedAt: new Date().toISOString(),
+  };
+  await s.setJSON(phone, next);
+  return {duplicate: false, conversation: next};
+}
+
 export const _internals = {store, todayBrasilia, STORES};

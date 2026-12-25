@@ -6574,6 +6574,185 @@ const WAPoliScreen = () => {
   );
 };
 
+// Tela Templates (Meta direto): sincroniza os modelos aprovados pela Meta
+// e permite enviar UM template de teste pra UM numero. E o primeiro envio
+// real depois de conectar o numero.
+const WA_TPL_STATUS = {
+  APPROVED: {label: 'Aprovado', color: '#a8d4a8'},
+  PENDING: {label: 'Em análise', color: '#e0c070'},
+  REJECTED: {label: 'Rejeitado', color: '#d97757'},
+  PAUSED: {label: 'Pausado', color: '#d97757'},
+  DISABLED: {label: 'Desativado', color: '#d97757'},
+};
+
+const waTplBody = (t) => {
+  const body = (t.components || []).find((c) => c.type === 'BODY');
+  return body?.text || '';
+};
+
+const WATemplatesScreen = ({onSent}) => {
+  const [templates, setTemplates] = React.useState(null);
+  const [loading, setLoading] = React.useState(false);
+  const [syncing, setSyncing] = React.useState(false);
+  const [err, setErr] = React.useState('');
+  const [syncMsg, setSyncMsg] = React.useState('');
+
+  const [tplKey, setTplKey] = React.useState('');
+  const [to, setTo] = React.useState('');
+  const [params, setParams] = React.useState([]);
+  const [confirmOptIn, setConfirmOptIn] = React.useState(false);
+  const [sending, setSending] = React.useState(false);
+  const [result, setResult] = React.useState(null);
+
+  const load = React.useCallback(async () => {
+    setLoading(true); setErr('');
+    try {
+      const res = await api('/api/wa-templates');
+      setTemplates(res.templates || []);
+    } catch (e) { setErr(e.message); }
+    finally { setLoading(false); }
+  }, []);
+  React.useEffect(() => { load(); }, [load]);
+
+  const sync = async () => {
+    setSyncing(true); setErr(''); setSyncMsg('');
+    try {
+      const res = await api('/api/wa-templates', {method: 'POST'});
+      setTemplates(res.templates || []);
+      setSyncMsg(`Sincronizado: ${res.saved} template(s) na Meta${res.removed ? `, ${res.removed} removido(s) daqui` : ''}.`);
+    } catch (e) { setErr(e.message); }
+    finally { setSyncing(false); }
+  };
+
+  const approved = (templates || []).filter((t) => t.status === 'APPROVED');
+  const selected = approved.find((t) => `${t.name}__${t.language}` === tplKey) || null;
+  const selectedBody = selected ? waTplBody(selected) : '';
+  // Quantas variaveis {{1}}, {{2}}... o corpo do template pede
+  const paramCount = React.useMemo(() => {
+    const found = selectedBody.match(/\{\{\s*(\d+)\s*\}\}/g) || [];
+    return found.reduce((max, m) => Math.max(max, parseInt(m.replace(/\D/g, ''), 10) || 0), 0);
+  }, [selectedBody]);
+  React.useEffect(() => { setParams(Array.from({length: paramCount}, () => '')); }, [tplKey, paramCount]);
+
+  const canSend = selected && to.trim() && !sending && params.every((p) => p.trim());
+
+  const send = async () => {
+    if (!canSend) return;
+    setSending(true); setResult(null);
+    try {
+      const res = await api('/api/wa-send-test', {
+        method: 'POST',
+        body: JSON.stringify({
+          to: to.trim(),
+          templateName: selected.name,
+          language: selected.language,
+          bodyParams: params,
+          confirmOptIn,
+        }),
+      });
+      setResult({ok: true, ...res});
+      if (onSent) onSent();
+    } catch (e) {
+      setResult({ok: false, error: e.message});
+    } finally { setSending(false); }
+  };
+
+  return (
+    <div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 16}}>
+      <section className="ad-widget">
+        <header className="ad-widget-head">
+          <span className="ad-widget-eyebrow">1 · Modelos</span>
+          <h2 className="ad-widget-title">Templates da Meta</h2>
+        </header>
+        <p className="ad-bc-drafts-lead">
+          Os templates são criados e aprovados no WhatsApp Manager da Meta. Aqui a gente só puxa a lista. Sincronize sempre que criar ou alterar um modelo lá.
+        </p>
+        <button className="ad-btn ad-btn-ghost ad-btn-sm" onClick={sync} disabled={syncing} style={{marginTop: 10}}>
+          {syncing ? 'Sincronizando…' : '↻ Sincronizar com a Meta'}
+        </button>
+        {syncMsg && <p className="ad-bc-result is-ok" style={{marginTop: 10}}>{syncMsg}</p>}
+        {err && <p className="ad-bc-result is-err" style={{marginTop: 10}}>Erro: {err}</p>}
+        {loading && !templates && <p className="ad-bc-empty">Carregando…</p>}
+        {templates && templates.length === 0 && (
+          <p className="ad-bc-empty" style={{marginTop: 12}}>Nenhum template por aqui ainda. Clique em sincronizar.</p>
+        )}
+        <div style={{display: 'grid', gap: 10, marginTop: 14}}>
+          {(templates || []).map((t) => {
+            const st = WA_TPL_STATUS[t.status] || {label: t.status || 'Desconhecido', color: 'rgba(247,245,242,0.6)'};
+            return (
+              <div key={`${t.name}__${t.language}`} style={{padding: 12, background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(247,245,242,0.08)'}}>
+                <div style={{display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', alignItems: 'baseline'}}>
+                  <strong style={{fontFamily: 'monospace', fontSize: 12, wordBreak: 'break-all'}}>{t.name}</strong>
+                  <span style={{fontSize: 11, fontWeight: 700, color: st.color}}>{st.label}</span>
+                </div>
+                <div style={{fontSize: 11, color: 'rgba(247,245,242,0.55)', marginTop: 4}}>
+                  Idioma: {t.language || '—'} · Categoria: {t.category || '—'}
+                  {t.statusReason && t.statusReason !== 'NONE' ? ` · Motivo: ${t.statusReason}` : ''}
+                </div>
+                {waTplBody(t) && (
+                  <p style={{margin: '8px 0 0', fontSize: 12, color: 'rgba(247,245,242,0.8)', whiteSpace: 'pre-wrap'}}>{waTplBody(t)}</p>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="ad-widget">
+        <header className="ad-widget-head">
+          <span className="ad-widget-eyebrow">2 · Teste</span>
+          <h2 className="ad-widget-title">Enviar template de teste</h2>
+        </header>
+        <p className="ad-bc-drafts-lead">
+          Manda um template aprovado pra um número só. Use o seu próprio WhatsApp pra conferir como a mensagem chega. Cada número recebe no máximo uma mensagem por dia.
+        </p>
+        {approved.length === 0 ? (
+          <p className="ad-bc-empty" style={{marginTop: 12}}>Ainda não há template aprovado. Sincronize ou aguarde a aprovação da Meta.</p>
+        ) : (
+          <>
+            <label className="ad-bc-field">
+              <span className="ad-bc-label">Template</span>
+              <select value={tplKey} onChange={(e) => setTplKey(e.target.value)}>
+                <option value="">Escolha…</option>
+                {approved.map((t) => (
+                  <option key={`${t.name}__${t.language}`} value={`${t.name}__${t.language}`}>{t.name} ({t.language})</option>
+                ))}
+              </select>
+            </label>
+            {selected && selectedBody && (
+              <p style={{margin: '0 0 12px', padding: 10, fontSize: 12, background: 'rgba(0,0,0,0.2)', whiteSpace: 'pre-wrap', color: 'rgba(247,245,242,0.8)'}}>{selectedBody}</p>
+            )}
+            {params.map((p, i) => (
+              <label className="ad-bc-field" key={i}>
+                <span className="ad-bc-label">{`Variável {{${i + 1}}}`}</span>
+                <input type="text" value={p} onChange={(e) => setParams(params.map((x, j) => (j === i ? e.target.value : x)))} />
+              </label>
+            ))}
+            <label className="ad-bc-field">
+              <span className="ad-bc-label">Número de destino</span>
+              <input type="tel" value={to} onChange={(e) => setTo(e.target.value)} placeholder="11 99999-1234" />
+              <span className="ad-bc-hint">DDD + número. O 55 do Brasil entra sozinho.</span>
+            </label>
+            <label style={{display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 12, color: 'rgba(247,245,242,0.8)', margin: '4px 0 14px'}}>
+              <input type="checkbox" checked={confirmOptIn} onChange={(e) => setConfirmOptIn(e.target.checked)} style={{marginTop: 2}} />
+              <span>O dono desse número autorizou receber mensagens do Bastidores por WhatsApp. A confirmação fica registrada.</span>
+            </label>
+            <button className="ad-btn ad-btn-sm" onClick={send} disabled={!canSend}>
+              {sending ? 'Enviando…' : 'Enviar teste'}
+            </button>
+            {result && result.ok && (
+              <p className="ad-bc-result is-ok" style={{marginTop: 12}}>Enviado pra {result.phone}. Confira o WhatsApp.</p>
+            )}
+            {result && !result.ok && (
+              <p className="ad-bc-result is-err" style={{marginTop: 12}}>{result.error}</p>
+            )}
+          </>
+        )}
+      </section>
+    </div>
+  );
+};
+
 const WhatsAppPanel = ({onLogout, onBackToOverview}) => {
   const [subView, setSubView] = React.useState('config'); // comeca em config porque a env vars precisam ser setadas primeiro
   const [status, setStatus] = React.useState(null);
@@ -6645,13 +6824,14 @@ const WhatsAppPanel = ({onLogout, onBackToOverview}) => {
           Configure a API Meta primeiro (aba <strong>Configuração</strong>) pra liberar essa seção · OU use o canal <strong>Poli Digital</strong> (aba azul, tem env vars próprias).
         </p>
       )}
-      {subView !== 'config' && subView !== 'poli' && envReady && (
+      {subView === 'templates' && envReady && <WATemplatesScreen onSent={loadStatus} />}
+      {subView !== 'config' && subView !== 'poli' && subView !== 'templates' && envReady && (
         <div className="ad-bc-empty" style={{padding: 32, textAlign: 'center', border: '1px dashed rgba(247,245,242,0.15)'}}>
           <p style={{margin: 0, fontSize: 14, color: 'rgba(247,245,242,0.7)'}}>
             Tela <strong style={{color: '#25d366'}}>{WA_SUB_VIEWS.find((v) => v.id === subView)?.label}</strong> chega nos próximos commits da Fase 1.
           </p>
           <p style={{margin: '8px 0 0', fontSize: 12, color: 'rgba(247,245,242,0.45)', fontStyle: 'italic'}}>
-            Próximo: Templates (sincronizar com a Meta) e Contatos (importar com opt-in).
+            Já funcionam: Configuração e Templates (com envio de teste). Próximo: Contatos (importar com opt-in) e Campanhas.
           </p>
         </div>
       )}
