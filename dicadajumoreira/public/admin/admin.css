@@ -81,7 +81,8 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
 .is-bad { color: var(--bad); }
 
 /* ---------- Cartões ---------- */
-.pa-grid { display: grid; gap: 16px; }
+.pa-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+.pa-grid > * { min-width: 0; }
 .pa-card { background: var(--onyx-soft); border: 1px solid var(--line); padding: 20px 18px; }
 .pa-card > .pa-eyebrow { display: block; margin-bottom: 6px; }
 .pa-card h2 { margin-bottom: 10px; }
@@ -111,7 +112,7 @@ input:focus, select:focus { outline: none; border-color: var(--gold); }
 .pa-check { display: flex; gap: 10px; align-items: flex-start; margin: 16px 0; font-size: 14px; }
 .pa-check input { margin-top: 4px; width: 18px; height: 18px; flex: 0 0 auto; accent-color: var(--gold); }
 .pa-inline { display: flex; gap: 8px; align-items: center; }
-.pa-inline > * { flex: 1; }
+.pa-inline > * { flex: 1; min-width: 0; }
 .pa-inline > .pa-btn, .pa-inline > span { flex: 0 0 auto; }
 
 .pa-msg { margin-top: 14px; padding: 11px 13px; font-size: 14px; border-left: 2px solid var(--gold); background: rgba(198, 161, 91, 0.08); }
@@ -138,5 +139,5 @@ input:focus, select:focus { outline: none; border-color: var(--gold); }
   .pa-app { padding: 36px 28px 80px; }
   h1 { font-size: 38px; }
   .pa-status { grid-template-columns: repeat(5, 1fr); }
-  .pa-grid.is-two { grid-template-columns: 1fr 1fr; align-items: start; }
+  .pa-grid.is-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
 }
