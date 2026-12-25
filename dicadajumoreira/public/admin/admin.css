@@ -1,0 +1,142 @@
+/* ============================================================
+   Painel · Ju Moreira (WhatsApp)
+   Mesma paleta do site: ônix, dourado champagne e cream.
+   Pensado primeiro pro celular.
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap');
+
+:root {
+  --onyx: #14110f;
+  --onyx-soft: #1c1815;
+  --espresso: #221c18;
+  --line: #2e2722;
+  --ivory: #f4ede2;
+  --ivory-soft: rgba(244, 237, 226, 0.62);
+  --gold: #c6a15b;
+  --gold-light: #e0c693;
+  --ok: #a9cfa0;
+  --warn: #e0c070;
+  --bad: #e08e76;
+  --serif: 'Cormorant Garamond', 'Times New Roman', serif;
+  --sans: 'Jost', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--onyx);
+  color: var(--ivory);
+  font-family: var(--sans);
+  font-weight: 300;
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.pa-app { max-width: 980px; margin: 0 auto; padding: 20px 18px 64px; }
+
+h1, h2 { font-family: var(--serif); font-weight: 500; margin: 0; line-height: 1.1; }
+h1 { font-size: 30px; }
+h2 { font-size: 24px; }
+p { margin: 0; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.86em; color: var(--gold-light); word-break: break-all; }
+
+.pa-eyebrow { font-size: 11px; font-weight: 500; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); }
+.pa-muted { color: var(--ivory-soft); font-size: 14px; }
+.pa-small { font-size: 13px; }
+
+/* ---------- Topo ---------- */
+.pa-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.pa-head h1 em { color: var(--gold-light); }
+
+/* ---------- Botões ---------- */
+.pa-btn {
+  font-family: var(--sans); font-size: 12px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase;
+  padding: 13px 20px; border-radius: 2px; border: 1px solid transparent; cursor: pointer;
+  background: linear-gradient(135deg, var(--gold-light), var(--gold)); color: var(--onyx);
+}
+.pa-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.pa-btn.is-ghost { background: transparent; border-color: rgba(198, 161, 91, 0.45); color: var(--ivory); }
+.pa-btn.is-small { padding: 9px 14px; font-size: 11px; }
+
+/* ---------- Abas ---------- */
+.pa-tabs { display: flex; gap: 4px; margin: 18px 0; overflow-x: auto; border-bottom: 1px solid var(--line); }
+.pa-tab {
+  flex: 0 0 auto; background: none; border: none; border-bottom: 2px solid transparent; cursor: pointer;
+  color: var(--ivory-soft); font-family: var(--sans); font-size: 12px; font-weight: 500;
+  letter-spacing: 0.18em; text-transform: uppercase; padding: 12px 14px;
+}
+.pa-tab.is-on { color: var(--gold-light); border-bottom-color: var(--gold); }
+
+/* ---------- Faixa de status ---------- */
+.pa-status { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); margin-top: 18px; }
+.pa-status > div { background: var(--onyx-soft); padding: 12px 14px; }
+@media (max-width: 719px) { .pa-status > div:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+.pa-status .v { font-size: 15px; font-weight: 500; margin-top: 2px; }
+.pa-label { font-size: 10px; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; color: var(--ivory-soft); }
+.is-ok { color: var(--ok); }
+.is-warn { color: var(--warn); }
+.is-bad { color: var(--bad); }
+
+/* ---------- Cartões ---------- */
+.pa-grid { display: grid; gap: 16px; }
+.pa-card { background: var(--onyx-soft); border: 1px solid var(--line); padding: 20px 18px; }
+.pa-card > .pa-eyebrow { display: block; margin-bottom: 6px; }
+.pa-card h2 { margin-bottom: 10px; }
+.pa-card p + p { margin-top: 10px; }
+
+.pa-rows { margin-top: 14px; }
+.pa-row { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; padding: 9px 0; border-bottom: 1px dashed var(--line); font-size: 14px; }
+.pa-row:last-child { border-bottom: none; }
+.pa-row > :first-child { min-width: 0; word-break: break-word; }
+.pa-row > :last-child { flex: 0 0 auto; text-align: right; font-weight: 500; }
+
+.pa-box { background: rgba(0, 0, 0, 0.28); padding: 12px; margin-top: 12px; font-size: 14px; white-space: pre-wrap; word-break: break-word; }
+
+.pa-steps { margin: 14px 0 0; padding-left: 20px; font-size: 14px; color: var(--ivory-soft); }
+.pa-steps li { margin-bottom: 8px; }
+.pa-steps strong { color: var(--ivory); font-weight: 500; }
+
+/* ---------- Formulários ---------- */
+.pa-field { display: block; margin-top: 14px; }
+.pa-field > span { display: block; font-size: 11px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ivory-soft); margin-bottom: 6px; }
+.pa-field small { display: block; margin-top: 5px; font-size: 13px; color: var(--ivory-soft); }
+input[type="text"], input[type="tel"], input[type="password"], input[type="number"], input[type="time"], select {
+  width: 100%; background: var(--espresso); border: 1px solid var(--line); color: var(--ivory);
+  font-family: var(--sans); font-size: 16px; padding: 12px; border-radius: 2px;
+}
+input:focus, select:focus { outline: none; border-color: var(--gold); }
+.pa-check { display: flex; gap: 10px; align-items: flex-start; margin: 16px 0; font-size: 14px; }
+.pa-check input { margin-top: 4px; width: 18px; height: 18px; flex: 0 0 auto; accent-color: var(--gold); }
+.pa-inline { display: flex; gap: 8px; align-items: center; }
+.pa-inline > * { flex: 1; }
+.pa-inline > .pa-btn, .pa-inline > span { flex: 0 0 auto; }
+
+.pa-msg { margin-top: 14px; padding: 11px 13px; font-size: 14px; border-left: 2px solid var(--gold); background: rgba(198, 161, 91, 0.08); }
+.pa-msg.is-ok { border-color: var(--ok); background: rgba(169, 207, 160, 0.08); color: var(--ivory); }
+.pa-msg.is-bad { border-color: var(--bad); background: rgba(224, 142, 118, 0.08); color: var(--ivory); }
+
+.pa-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.pa-chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; font-size: 13px; border: 1px solid rgba(198, 161, 91, 0.35); }
+.pa-chip button { background: none; border: none; color: var(--gold-light); font-size: 16px; line-height: 1; cursor: pointer; padding: 0 2px; }
+
+/* ---------- Templates ---------- */
+.pa-tpl { border: 1px solid var(--line); background: rgba(0, 0, 0, 0.2); padding: 13px; margin-top: 10px; }
+.pa-tpl-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+.pa-tpl-head strong { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; font-weight: 500; word-break: break-all; }
+.pa-tpl-status { font-size: 12px; font-weight: 500; }
+
+/* ---------- Login ---------- */
+.pa-login { max-width: 400px; margin: 12vh auto 0; text-align: center; }
+.pa-login h1 { font-size: 40px; margin: 10px 0 8px; }
+.pa-login form { margin-top: 26px; text-align: left; }
+.pa-login .pa-btn { width: 100%; margin-top: 16px; }
+
+@media (min-width: 720px) {
+  .pa-app { padding: 36px 28px 80px; }
+  h1 { font-size: 38px; }
+  .pa-status { grid-template-columns: repeat(5, 1fr); }
+  .pa-grid.is-two { grid-template-columns: 1fr 1fr; align-items: start; }
+}

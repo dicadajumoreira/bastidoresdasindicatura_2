@@ -1,7 +1,18 @@
-# Configuracao do site estatico Ju Moreira (Dicadajumoreira)
+# Configuracao do site Ju Moreira (Dicadajumoreira)
+#
+# So a pasta public/ vai ao ar. O codigo do servidor (netlify/) e as
+# dependencias (node_modules/) ficam fora dela de proposito: tudo que esta
+# dentro de `publish` vira arquivo publico.
 [build]
-  publish = "."
+  publish = "public"
   command = ""
+  functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+[functions]
+  node_bundler = "esbuild"
 
 [[headers]]
   for = "/*"
@@ -13,3 +24,11 @@
   for = "/assets/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+# Painel: nunca em cache e fora dos buscadores
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    Cache-Control = "no-cache, no-store, must-revalidate"
+    X-Robots-Tag = "noindex, nofollow"
+    X-Frame-Options = "DENY"
