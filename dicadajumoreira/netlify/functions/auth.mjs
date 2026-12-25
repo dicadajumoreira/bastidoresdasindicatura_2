@@ -4,8 +4,8 @@
 // guarda so enquanto a aba estiver aberta.
 //
 // Variaveis no Netlify:
-//   ADMIN_PASSWORD — senha do painel
-//   AUTH_SECRET    — texto longo e aleatorio (16+ caracteres) que assina o login
+//   ADMIN_PASSWORD: senha do painel
+//   AUTH_SECRET: texto longo e aleatorio (16+ caracteres) que assina o login
 
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { sign, TOKEN_VALIDITY_HOURS } from '../lib/auth-token.mjs';
