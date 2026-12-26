@@ -140,11 +140,45 @@ Se um material for publicado sem essas 3 atualizações: a Área de Membros vai 
 | `/quiz/` | (por arquétipo) | submit.mjs |
 | `/comprar-experience/` | `mentoria-paga` | stripe-webhook.mjs |
 | `/comprar-executive/` | `mentoria-paga` | stripe-webhook.mjs |
+| `/premium/` | `biblioteca-premium` | stripe-webhook.mjs (produto: premium-biblioteca) |
 | Home (mentoria) | `mentoria` | submit.mjs (via bs-form.jsx) |
 
 Páginas de download direto (sem captura): `/bombeiro/` `/politico/` `/solitario/` `/burocrata/` `/estrategista/` `/sargento/`.
 
 Lista completa de origens válidas em `netlify/functions/submit.mjs` — `VALID_ORIGENS`.
+
+## Biblioteca Premium (produto intermediário)
+
+Produto de ticket médio entre o grátis (PDFs individuais) e a Mentoria (R$ 4.997+). **Página de venda:** `/premium/` · **Preço:** R$ 297 cartão (12x sem juros) ou R$ 267,30 Pix (10% off) · **Entrega:** acesso vitalício aos 14 guias principais na Área de Membros + todo material novo que for lançado + bônus futuros (certificado, encontros, grupo VIP — "em breve").
+
+**Arquivos:**
+- `site/premium/index.html` · landing standalone (React inline, sem build step)
+- `site/premium/obrigado/index.html` · success page
+- `netlify/functions/create-premium-checkout.mjs` · cria sessão Stripe (produto: `premium-biblioteca`)
+- `netlify/functions/stripe-webhook.mjs` · rota `processPremiumCheckout()` (detecta `metadata.produto === 'premium-biblioteca'`) + e-mail de boas-vindas específico
+
+**Fluxo:**
+1. Visitante preenche nome/email/whatsapp + escolhe Pix ou cartão em `/premium/`
+2. Backend cria sessão Stripe, usuário paga no Stripe Checkout
+3. Webhook recebe `checkout.session.completed`:
+   - Cria/atualiza lead com `premium: true`, `premiumAt`, `premiumMetodo`
+   - **Preserva `origem` original** se já era lead (não sobrescreve — ex.: um lead de `checklist` que vira Premium continua com `origem: 'checklist'`)
+   - Marca `origem: 'biblioteca-premium'` apenas se é lead novo
+   - Atualiza `members-email-index` pra liberar na hora
+   - Manda e-mail (set-password se lead novo, login se já era membro)
+
+**Área de Membros:**
+- Badge "Premium" no header quando `member.premium === true`
+- Banner "Conhecer o Premium" na biblioteca pra quem ainda não é
+- Backend (`membros-login`, `membros-validate`, `membros-get-profile`) devolve `premium` + `premiumAt`
+
+**Env vars obrigatórias no Netlify (criar price IDs no Stripe Dashboard primeiro):**
+- `STRIPE_PRICE_PREMIUM_CARD` · price ID cartão (R$ 297 em 12x)
+- `STRIPE_PRICE_PREMIUM_PIX` · price ID Pix (R$ 267,30 à vista)
+
+Reaproveita `STRIPE_SECRET_KEY` e `STRIPE_WEBHOOK_SECRET` já configurados.
+
+**Nota sobre entrega dos PDFs:** o acesso aos 14 PDFs via Área de Membros não é exclusivo do Premium — todo lead quente já vê os materiais na biblioteca. O Premium agrega: (1) perpetuidade garantida independente de mudanças futuras, (2) novos lançamentos automaticamente incluídos, (3) bônus futuros. Isso está explícito no FAQ da página.
 
 ## Stripe (pagamento da Mentoria)
 

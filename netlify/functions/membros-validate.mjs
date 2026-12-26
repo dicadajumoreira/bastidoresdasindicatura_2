@@ -55,6 +55,8 @@ export default async (req) => {
     mentoria: !!lookup.lead.mentoria,
     mentoriaModalidade: lookup.lead.mentoriaModalidade || null,
     mentoriaConfig,
+    premium: !!lookup.lead.premium,
+    premiumAt: lookup.lead.premiumAt || null,
   });
 };
 

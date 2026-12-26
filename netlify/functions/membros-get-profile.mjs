@@ -50,6 +50,8 @@ export default async (req) => {
         modalidade: lead.modalidade || '',
         origem: lead.origem || '',
         createdAt: lead.createdAt || '',
+        premium: !!lead.premium,
+        premiumAt: lead.premiumAt || null,
       },
     });
   } catch (err) {

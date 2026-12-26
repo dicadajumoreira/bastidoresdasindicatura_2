@@ -181,6 +181,62 @@
     }
     .mb-logout:hover { color: var(--offwhite); border-color: var(--sand, #DABDA9); }
 
+    /* Badge Premium no header */
+    .mb-premium-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px;
+      background: linear-gradient(135deg, var(--sand-deep, #B89579), var(--sand, #DABDA9));
+      color: var(--onix, #1A1C29);
+      font-size: 10px; font-weight: 800;
+      letter-spacing: 0.22em; text-transform: uppercase;
+      margin-left: 10px;
+    }
+    .mb-premium-badge::before { content: '◆'; font-size: 9px; }
+
+    /* Banner de upgrade pra Premium */
+    .mb-upgrade-banner {
+      max-width: 920px;
+      margin: 0 auto 8px;
+      padding: 28px 40px;
+      background: linear-gradient(135deg, rgba(184, 149, 121, 0.14), rgba(218, 189, 169, 0.08));
+      border: 1px solid rgba(218, 189, 169, 0.35);
+      border-radius: 2px;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 24px;
+      justify-content: space-between;
+    }
+    .mb-upgrade-banner-text { flex: 1; min-width: 260px; }
+    .mb-upgrade-banner-eyebrow {
+      display: block; font-size: 10px; letter-spacing: 0.3em;
+      text-transform: uppercase; color: var(--sand, #DABDA9);
+      font-weight: 700; margin-bottom: 8px;
+    }
+    .mb-upgrade-banner-title {
+      font-family: 'Bodoni Moda', Georgia, serif; font-style: italic;
+      font-size: 22px; line-height: 1.2;
+      color: var(--offwhite, #F7F5F2); margin: 0 0 8px;
+    }
+    .mb-upgrade-banner-title em { font-style: normal; color: var(--sand, #DABDA9); }
+    .mb-upgrade-banner-desc {
+      font-size: 13px; line-height: 1.55;
+      color: rgba(247, 245, 242, 0.7); margin: 0;
+    }
+    .mb-upgrade-banner-cta {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--sand, #DABDA9);
+      color: var(--onix, #1A1C29);
+      padding: 14px 22px;
+      font-size: 11px; font-weight: 800;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      text-decoration: none;
+      transition: background 140ms;
+    }
+    .mb-upgrade-banner-cta:hover { background: var(--sand-light, #E7CFC0); }
+    @media (max-width: 720px) {
+      .mb-upgrade-banner { padding: 22px 20px; margin: 0 20px 8px; }
+      .mb-upgrade-banner-title { font-size: 20px; }
+      .mb-upgrade-banner-cta { width: 100%; justify-content: center; }
+    }
+
     .mb-hero { padding: 64px 40px 32px; max-width: 920px; margin: 0 auto; }
     .mb-hero-eyebrow {
       display: block; font-size: 11px; letter-spacing: 0.22em;
@@ -991,6 +1047,8 @@
                       mentoria: !!fresh.mentoria,
                       mentoriaModalidade: fresh.mentoriaModalidade || data.mentoriaModalidade || null,
                       mentoriaConfig: fresh.mentoriaConfig || data.mentoriaConfig || null,
+                      premium: !!fresh.premium,
+                      premiumAt: fresh.premiumAt || data.premiumAt || null,
                     };
                     sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next));
                     setMember(next);
@@ -1025,6 +1083,8 @@
           mentoria: !!data.mentoria,
           mentoriaModalidade: data.mentoriaModalidade || null,
           mentoriaConfig: data.mentoriaConfig || null,
+          premium: !!data.premium,
+          premiumAt: data.premiumAt || null,
           exp: Date.now() + 7 * 24 * 60 * 60 * 1000,
         };
         sessionStorage.setItem(STORAGE_KEY, JSON.stringify(session));
@@ -1333,7 +1393,10 @@
         <div className="mb-shell">
           <header className="mb-topbar">
             <div className="mb-brand">
-              <span className="mb-brand-l1">Bastidores da Sindicatura</span>
+              <span className="mb-brand-l1">
+                Bastidores da Sindicatura
+                {member.premium && <span className="mb-premium-badge" title="Biblioteca Premium ativa">Premium</span>}
+              </span>
               <span className="mb-brand-l2">Área de Membros</span>
             </div>
             <div className="mb-user">
@@ -1360,6 +1423,8 @@
                         mentoria: !!fresh.mentoria,
                         mentoriaModalidade: fresh.mentoriaModalidade || null,
                         mentoriaConfig: fresh.mentoriaConfig || member.mentoriaConfig || null,
+                        premium: !!fresh.premium,
+                        premiumAt: fresh.premiumAt || member.premiumAt || null,
                       };
                       sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next));
                       setMember(next);
@@ -1580,6 +1645,24 @@
                   {!userPerfil && <> O e-book da série Arquétipos é liberado depois que você faz o quiz.</>}
                 </p>
               </section>
+
+              {!member.premium && (
+                <section className="mb-upgrade-banner">
+                  <div className="mb-upgrade-banner-text">
+                    <span className="mb-upgrade-banner-eyebrow">Biblioteca Premium · Acesso vitalício</span>
+                    <h2 className="mb-upgrade-banner-title">Quer garantir <em>tudo que vier</em> no futuro?</h2>
+                    <p className="mb-upgrade-banner-desc">
+                      Com o Premium você passa a receber automaticamente todo guia novo que eu lançar daqui pra frente — mais certificado, encontros ao vivo e grupo VIP (em breve). Pagamento único, acesso pra sempre.
+                    </p>
+                  </div>
+                  <a className="mb-upgrade-banner-cta" href="/premium/">
+                    Conhecer o Premium
+                    <svg width="12" height="10" viewBox="0 0 18 12" fill="none">
+                      <path d="M1 6h15M11 1l5 5-5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
+                  </a>
+                </section>
+              )}
 
               <div className="mb-filters">
                 {FILTROS.map((f) => (

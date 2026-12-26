@@ -66,6 +66,8 @@ export default async (req) => {
     mentoria: !!lead.mentoria,
     mentoriaModalidade: lead.mentoriaModalidade || null,
     mentoriaConfig,
+    premium: !!lead.premium,
+    premiumAt: lead.premiumAt || null,
   });
 };
 

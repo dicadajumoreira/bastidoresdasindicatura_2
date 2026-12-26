@@ -121,6 +121,14 @@
   function = "serve-html"
   path = "/mba/"
 
+[[edge_functions]]
+  function = "serve-html"
+  path = "/premium/"
+
+[[edge_functions]]
+  function = "serve-html"
+  path = "/premium/obrigado/"
+
 # Rotas de compra desativadas — enquanto a mentoria está em fase de
 # APLICAÇÃO (pré-venda), qualquer link antigo pra /comprar-* redireciona
 # 301 pro formulário de aplicação na home. Endpoints Stripe e

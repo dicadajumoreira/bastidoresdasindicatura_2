@@ -77,6 +77,12 @@ async function processCheckoutCompleted(stripe, session) {
   const email = String(meta.email || session.customer_email || '').trim().toLowerCase();
   if (!email) throw new Error('session sem email');
 
+  // Roteia por produto. 'premium-biblioteca' = Biblioteca Premium (R$ 297).
+  // Sem produto declarado = Mentoria (fluxo original).
+  if (meta.produto === 'premium-biblioteca') {
+    return processPremiumCheckout(session, email, meta);
+  }
+
   const modalidade = meta.modalidade === 'executive' ? 'executive' : 'experience';
   const nome = meta.nome || '';
 
@@ -196,6 +202,188 @@ async function processCheckoutCompleted(stripe, session) {
   } catch (e) {
     console.error('[stripe-webhook] welcome email:', e.message);
   }
+}
+
+async function processPremiumCheckout(session, email, meta) {
+  const nome = meta.nome || '';
+  const metodo = meta.metodo || (session.payment_method_types || [])[0] || 'unknown';
+
+  const leadsStore = getStore({name: 'leads', consistency: 'strong'});
+  const idempotencyKey = `stripe:${session.id}`;
+  try {
+    const seen = await leadsStore.get(idempotencyKey, {type: 'json'});
+    if (seen) {
+      console.log('[stripe-webhook] premium session ja processada:', session.id);
+      return;
+    }
+  } catch {}
+
+  // Procura lead existente pelo email (scan — o volume de compras eh baixo)
+  let existing = null;
+  try {
+    const list = await leadsStore.list();
+    const keys = (list.blobs || []).map((b) => b.key).filter((k) => k !== '__leads_index__' && !k.startsWith('stripe:'));
+    const CONC = 60;
+    for (let i = 0; i < keys.length && !existing; i += CONC) {
+      const batch = keys.slice(i, i + CONC);
+      const got = await Promise.allSettled(batch.map((k) => leadsStore.get(k, {type: 'json'})));
+      for (const r of got) {
+        if (r.status !== 'fulfilled' || !r.value) continue;
+        if (String(r.value.email || '').toLowerCase() === email && !r.value.deletedAt) {
+          existing = r.value;
+          break;
+        }
+      }
+    }
+  } catch (err) {
+    console.error('[stripe-webhook] scan premium:', err.message);
+  }
+
+  const now = new Date().toISOString();
+  const base = existing ? {...existing} : {
+    id: `lead-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    email,
+    nome,
+    whatsapp: meta.whatsapp ? '+' + String(meta.whatsapp).replace(/\D/g, '') : '',
+    origem: 'biblioteca-premium',
+    createdAt: now,
+    status: 'convidado',
+    notes: '',
+  };
+
+  const updated = {
+    ...base,
+    nome: base.nome || nome,
+    // Preserva origem original se ja existia (ex.: lead veio de checklist antes)
+    origem: base.origem || 'biblioteca-premium',
+    // Ativa Premium — libera na Area de Membros
+    premium: true,
+    premiumAt: base.premiumAt || now,
+    premiumMetodo: metodo,
+    // Garante recebimento de e-mails
+    unsubscribed: false,
+    ativo: true,
+    updatedAt: now,
+    stripePayments: [
+      ...(Array.isArray(base.stripePayments) ? base.stripePayments : []),
+      {
+        sessionId: session.id,
+        amount: session.amount_total,
+        currency: session.currency,
+        metodo,
+        produto: 'premium-biblioteca',
+        paidAt: now,
+      },
+    ],
+  };
+
+  const leadId = updated.id;
+  await leadsStore.setJSON(leadId, updated);
+  await leadsStore.setJSON(idempotencyKey, {processedAt: now, leadId, produto: 'premium-biblioteca'});
+
+  // Atualiza cache do index pra liberar Premium sem esperar o build
+  try {
+    const idxStore = getStore({name: 'members-email-index', consistency: 'strong'});
+    const idx = (await idxStore.get('index', {type: 'json'})) || {builtAt: now, byEmail: {}, count: 0};
+    if (!idx.byEmail) idx.byEmail = {};
+    const existingIdx = idx.byEmail[email] || {
+      id: updated.id,
+      nome: updated.nome || '',
+      createdAt: updated.createdAt,
+    };
+    idx.byEmail[email] = {
+      ...existingIdx,
+      nome: updated.nome,
+      premium: true,
+      ativo: true,
+      unsubscribed: false,
+    };
+    idx.lastIncrementalAt = now;
+    await idxStore.setJSON('index', idx);
+  } catch (e) {
+    console.error('[stripe-webhook] index update premium:', e.message);
+  }
+
+  // E-mail de boas-vindas do Premium
+  try {
+    await sendPremiumWelcomeEmail({email, nome, sessionAmount: session.amount_total, isNewLead: !existing});
+  } catch (e) {
+    console.error('[stripe-webhook] premium welcome email:', e.message);
+  }
+}
+
+async function sendPremiumWelcomeEmail({email, nome, sessionAmount, isNewLead}) {
+  if (!process.env.RESEND_API_KEY) return;
+
+  const secret = process.env.AUTH_SECRET || 'bastidores-da-sindicatura-fallback';
+  const token = sign({email, type: 'set-password', exp: Date.now() + 7 * 24 * 60 * 60 * 1000}, secret);
+  const firstName = String(nome || '').trim().split(/\s+/)[0] || 'aí';
+  const valorFmt = sessionAmount ? `R$ ${(sessionAmount / 100).toLocaleString('pt-BR', {minimumFractionDigits: 2})}` : '';
+
+  // Se lead ja existia, link vai direto pro login. Se eh novo, link cria senha.
+  const accessUrl = isNewLead
+    ? `${SITE}/membros/?action=set-password&t=${encodeURIComponent(token)}`
+    : `${SITE}/membros/`;
+
+  const html = `<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"/></head>
+<body style="margin:0;padding:0;background:#F2EFE9;font-family:Georgia,'Bodoni Moda',serif">
+<table cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#F2EFE9">
+  <tr><td align="center" style="padding:32px 16px">
+    <table cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:560px;background:#F7F5F2">
+      <tr><td style="padding:32px 40px 18px;border-bottom:1px solid #E8E2D8">
+        <p style="margin:0;font-family:'Bodoni Moda',Georgia,serif;font-style:italic;font-size:20px;color:#1A1C29">Bastidores da Sindicatura</p>
+        <p style="margin:6px 0 0;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#B89579;font-weight:600">Biblioteca Premium</p>
+      </td></tr>
+      <tr><td style="padding:40px">
+        <p style="margin:0 0 8px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#819470;font-weight:700">✓ Pagamento confirmado</p>
+        <h1 style="font-family:'Bodoni Moda',Georgia,serif;font-weight:400;font-size:32px;line-height:1.1;margin:0 0 18px;color:#1A1C29">Bem-vindo(a) à Biblioteca Premium, ${firstName}.</h1>
+        <p style="font-size:18px;line-height:1.5;color:#1A1C29;margin:0 0 22px;font-family:'Bodoni Moda',Georgia,serif;font-style:italic">
+          Acesso vitalício liberado.
+        </p>
+        <p style="font-size:15px;line-height:1.65;color:#1A1C29;margin:0 0 22px">
+          ${valorFmt ? `Recebemos o pagamento de <strong>${valorFmt}</strong>. ` : ''}A partir de agora você tem acesso completo aos <strong>14 guias Bastidores</strong>, mais todo material novo que eu lançar daqui pra frente.
+        </p>
+        <p style="font-size:15px;line-height:1.65;color:#1A1C29;margin:0 0 22px">
+          <strong>${isNewLead ? 'Próximo passo' : 'Como acessar'}:</strong> ${isNewLead ? 'crie sua senha na Área de Membros' : 'entre com seu e-mail e senha na Área de Membros'} pra abrir a biblioteca completa.
+        </p>
+        <p style="text-align:center;margin:0 0 32px">
+          <a href="${accessUrl}" style="display:inline-block;background:#1A1C29;color:#F7F5F2;padding:16px 28px;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase">${isNewLead ? 'Criar minha senha' : 'Entrar na Área de Membros'}</a>
+        </p>
+        <hr style="border:none;border-top:1px dashed #E8E2D8;margin:28px 0">
+        <p style="font-size:13px;line-height:1.6;color:#1A1C29;margin:0 0 8px">
+          <strong>O que você tem acesso agora:</strong>
+        </p>
+        <ul style="font-size:13px;line-height:1.7;color:#1A1C29;margin:0 0 18px;padding-left:20px">
+          <li>Os 14 guias premium (LGPD, NR-1, Reforma Tributária, Saúde Mental, Terceirizados, Carregadores e mais)</li>
+          <li>Todo material novo que eu lançar — pra sempre, sem pagar de novo</li>
+          <li>Certificado de participação (em breve)</li>
+          <li>Encontros ao vivo + grupo VIP (em breve)</li>
+        </ul>
+        <p style="font-size:13px;line-height:1.6;color:#1A1C29;margin:18px 0 0;font-style:italic">
+          Qualquer dúvida, é só responder este e-mail.<br><br>
+          — Juliana Moreira
+        </p>
+      </td></tr>
+    </table>
+  </td></tr>
+</table>
+</body></html>`;
+
+  await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      from: FROM,
+      to: [email],
+      subject: '✓ Biblioteca Premium liberada · Bastidores da Sindicatura',
+      html,
+      reply_to: 'contato@dicadajumoreira.com.br',
+    }),
+  });
 }
 
 async function sendWelcomeEmail({email, nome, modalidade, sessionAmount}) {
