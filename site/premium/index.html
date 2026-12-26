@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Biblioteca Premium · Bastidores da Sindicatura</title>
-  <meta name="description" content="Acesso vitalício aos 14 guias Bastidores da Sindicatura + todo material novo. Pagamento único via Pix (com desconto) ou cartão em 12x." />
+  <meta name="description" content="Acesso vitalício aos 14 guias Bastidores da Sindicatura + todo material novo. A partir de R$ 97 (pagamento único). Plano Plus inclui encontro mensal ao vivo e grupo VIP." />
   <link rel="canonical" href="https://bastidoresdasindicatura.com.br/premium/" />
   <meta name="robots" content="index, follow" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -13,11 +13,11 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://bastidoresdasindicatura.com.br/premium/" />
   <meta property="og:title" content="Biblioteca Premium · Bastidores da Sindicatura" />
-  <meta property="og:description" content="14 guias + atualizações vitalícias. Um pagamento único, acesso pra sempre." />
+  <meta property="og:description" content="14 guias + atualizações vitalícias a partir de R$ 97. Um pagamento único, acesso pra sempre." />
   <meta property="og:image" content="https://bastidoresdasindicatura.com.br/og-premium.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Biblioteca Premium · Bastidores da Sindicatura" />
-  <meta name="twitter:description" content="14 guias + atualizações vitalícias. Um pagamento único, acesso pra sempre." />
+  <meta name="twitter:description" content="14 guias + atualizações vitalícias a partir de R$ 97. Um pagamento único, acesso pra sempre." />
   <meta name="twitter:image" content="https://bastidoresdasindicatura.com.br/og-premium.png" />
 
   <link rel="stylesheet" href="../tokens.css" />
@@ -81,11 +81,6 @@
     }
     .pr-hero-anchor:hover { background: var(--onix-deep); }
 
-    .pr-section {
-      padding: 60px 40px;
-      max-width: 1100px;
-      margin: 0 auto;
-    }
     .pr-section-eyebrow {
       font-size: 11px; letter-spacing: .3em; text-transform: uppercase;
       color: var(--sand-deep); font-weight: 700; margin-bottom: 14px;
@@ -98,46 +93,6 @@
       margin-bottom: 36px;
     }
     .pr-section-title em { font-style: normal; color: var(--sand-deep); }
-
-    .pr-include {
-      background: var(--offwhite-warm, #EFEAE1);
-      padding: 48px 40px;
-      margin: 20px 40px;
-      border-radius: 2px;
-    }
-    .pr-include-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 24px;
-      max-width: 980px; margin: 0 auto;
-    }
-    .pr-include-item {
-      padding: 20px;
-      background: var(--offwhite);
-      border: 1px solid #E8E2D8;
-    }
-    .pr-include-num {
-      font-family: var(--font-display);
-      font-style: italic;
-      font-size: 32px;
-      color: var(--sand-deep);
-      margin-bottom: 10px;
-    }
-    .pr-include-name {
-      font-size: 16px; font-weight: 600;
-      margin-bottom: 6px;
-    }
-    .pr-include-desc {
-      font-size: 13px;
-      color: var(--graphite, #3B3F4A);
-      line-height: 1.5;
-    }
-    .pr-include-item.is-future {
-      background: transparent;
-      border-style: dashed;
-      border-color: var(--sand);
-    }
-    .pr-include-item.is-future .pr-include-num { color: var(--sand); }
 
     .pr-catalog {
       padding: 60px 40px;
@@ -175,46 +130,175 @@
       color: var(--offwhite);
     }
 
-    .pr-checkout {
+    /* === PRICING: dois tiers lado a lado === */
+    .pr-pricing {
       padding: 80px 40px;
-      max-width: 820px;
+      max-width: 1100px;
       margin: 0 auto;
     }
-    .pr-checkout-card {
-      background: var(--offwhite);
+    .pr-pricing-intro {
+      text-align: center;
+      max-width: 700px;
+      margin: 0 auto 48px;
+    }
+    .pr-pricing-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+    .pr-tier {
+      background: #fff;
+      border: 1px solid #E8E2D8;
+      padding: 36px 32px;
+      display: flex; flex-direction: column;
+      position: relative;
+    }
+    .pr-tier.is-plus {
       border: 2px solid var(--onix);
-      padding: 48px 40px;
+      box-shadow: 0 10px 40px rgba(26, 28, 41, 0.08);
     }
-    .pr-price-block {
-      text-align: center; margin-bottom: 36px;
-      padding-bottom: 32px;
-      border-bottom: 1px dashed #E8E2D8;
+    .pr-tier-badge {
+      position: absolute;
+      top: -14px; left: 50%;
+      transform: translateX(-50%);
+      background: var(--sand-deep);
+      color: #fff;
+      padding: 6px 14px;
+      font-size: 10px; font-weight: 800;
+      letter-spacing: 0.25em; text-transform: uppercase;
     }
-    .pr-price-eyebrow {
-      font-size: 11px; letter-spacing: .3em; text-transform: uppercase;
-      color: var(--sand-deep); font-weight: 700; margin-bottom: 10px;
+    .pr-tier-name {
+      font-size: 12px; letter-spacing: 0.22em; text-transform: uppercase;
+      color: var(--sand-deep); font-weight: 700;
+      margin-bottom: 8px;
     }
-    .pr-price-main {
+    .pr-tier-title {
       font-family: var(--font-display);
       font-style: italic;
-      font-size: 56px; line-height: 1;
+      font-size: 32px; line-height: 1.1;
+      color: var(--onix);
+      margin-bottom: 18px;
+    }
+    .pr-tier-price {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 48px; line-height: 1;
       color: var(--onix);
     }
-    .pr-price-main small {
-      display: block;
+    .pr-tier-price-sub {
       font-family: var(--font-sans);
       font-style: normal;
-      font-size: 14px;
+      font-size: 13px;
       color: var(--graphite);
       margin-top: 8px;
+      display: block;
     }
-    .pr-price-alt {
+    .pr-tier-pix {
       font-size: 13px;
-      color: var(--graphite, #3B3F4A);
-      margin-top: 14px;
+      color: var(--sand-deep);
+      margin-top: 10px;
+      font-weight: 600;
+    }
+    .pr-tier-divider {
+      height: 1px;
+      background: #E8E2D8;
+      margin: 24px 0;
+    }
+    .pr-tier-features {
+      list-style: none;
+      padding: 0; margin: 0 0 28px;
+      flex: 1;
+    }
+    .pr-tier-features li {
+      font-size: 14px; line-height: 1.5;
+      padding: 8px 0 8px 26px;
+      position: relative;
+      color: var(--onix);
+    }
+    .pr-tier-features li::before {
+      content: '✓';
+      position: absolute;
+      left: 0; top: 8px;
+      color: var(--sand-deep);
+      font-weight: 700;
+    }
+    .pr-tier-features li.is-future {
+      color: var(--graphite-light);
+    }
+    .pr-tier-features li.is-future::before { content: '◉'; color: var(--sand); }
+    .pr-tier-features li.is-missing {
+      color: var(--graphite-light);
+      opacity: 0.55;
+    }
+    .pr-tier-features li.is-missing::before { content: '—'; color: var(--graphite-light); }
+    .pr-tier-cta {
+      width: 100%;
+      padding: 16px;
+      background: var(--onix);
+      color: var(--offwhite);
+      border: none;
+      font-family: inherit;
+      font-size: 13px; font-weight: 800;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .pr-tier-cta:hover { background: var(--onix-deep); }
+    .pr-tier.is-plus .pr-tier-cta { background: var(--sand-deep); }
+    .pr-tier.is-plus .pr-tier-cta:hover { background: #a7846a; }
+
+    @media (max-width: 720px) {
+      .pr-pricing-grid { grid-template-columns: 1fr; }
+      .pr-pricing { padding: 60px 20px; }
+      .pr-tier { padding: 28px 24px; }
+      .pr-tier.is-plus { margin-top: 20px; }
     }
 
-    .pr-form label { display: block; margin-bottom: 16px; }
+    /* === CHECKOUT MODAL === */
+    .pr-modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(26, 28, 41, 0.6);
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .pr-modal {
+      background: #fff;
+      max-width: 480px;
+      width: 100%;
+      padding: 40px 32px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .pr-modal-close {
+      position: absolute;
+      top: 14px; right: 14px;
+      background: transparent;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: var(--graphite);
+      padding: 4px 10px;
+    }
+    .pr-modal-header {
+      text-align: center;
+      padding-bottom: 20px;
+      border-bottom: 1px dashed #E8E2D8;
+      margin-bottom: 20px;
+    }
+    .pr-modal-tier {
+      font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase;
+      color: var(--sand-deep); font-weight: 700; margin-bottom: 6px;
+    }
+    .pr-modal-title {
+      font-family: var(--font-display);
+      font-style: italic; font-size: 22px;
+      color: var(--onix);
+    }
+
+    .pr-form label { display: block; margin-bottom: 14px; }
     .pr-label {
       display: block;
       font-size: 11px; letter-spacing: .2em; text-transform: uppercase;
@@ -237,7 +321,7 @@
       margin-top: 8px;
     }
     .pr-method {
-      padding: 16px;
+      padding: 14px;
       background: transparent;
       border: 2px solid #D5CFC5;
       cursor: pointer;
@@ -246,18 +330,18 @@
       transition: border-color .15s;
     }
     .pr-method.is-on { border-color: var(--onix); background: var(--onix); color: var(--offwhite); }
-    .pr-method-name { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
-    .pr-method-desc { display: block; font-size: 12px; opacity: .85; }
+    .pr-method-name { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+    .pr-method-desc { display: block; font-size: 11px; opacity: .85; }
 
     .pr-cta {
       width: 100%;
-      margin-top: 24px;
-      padding: 18px;
+      margin-top: 20px;
+      padding: 16px;
       background: var(--onix);
       color: var(--offwhite);
       border: none;
       font-family: inherit;
-      font-size: 14px; font-weight: 700;
+      font-size: 13px; font-weight: 800;
       letter-spacing: .18em; text-transform: uppercase;
       cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center; gap: 10px;
@@ -291,10 +375,8 @@
       border-bottom: 1px solid #E8E2D8;
     }
     .pr-faq-q {
-      font-size: 16px;
-      font-weight: 600;
-      margin-bottom: 8px;
-      color: var(--onix);
+      font-size: 16px; font-weight: 600;
+      margin-bottom: 8px; color: var(--onix);
     }
     .pr-faq-a {
       font-size: 14px;
@@ -314,11 +396,9 @@
     @media (max-width: 720px) {
       .pr-topbar { padding: 16px 20px; }
       .pr-hero { padding: 50px 24px 40px; }
-      .pr-section, .pr-checkout, .pr-faq { padding-left: 24px; padding-right: 24px; }
-      .pr-catalog, .pr-include { padding-left: 24px; padding-right: 24px; margin-left: 0; margin-right: 0; }
-      .pr-checkout-card { padding: 32px 22px; }
+      .pr-catalog, .pr-faq { padding-left: 24px; padding-right: 24px; }
+      .pr-modal { padding: 32px 22px; }
       .pr-method-group { grid-template-columns: 1fr; }
-      .pr-price-main { font-size: 44px; }
     }
   </style>
 
@@ -332,17 +412,38 @@
   <div id="root"></div>
 
   <script type="text/babel">
-    const PRECO_CARD = 297;
-    const PRECO_PIX = 267.30;
-
-    const INCLUI = [
-      {num: '14', name: 'Guias Bastidores', desc: 'Acesso vitalício a todos os 14 guias premium (LGPD, NR-1, Reforma Tributária, Terceirizados, Carregadores, Saúde Mental, Conflitos, Gestão sob Ataque e mais).'},
-      {num: '∞', name: 'Material novo pra sempre', desc: 'Todo guia novo que eu lançar daqui pra frente entra automaticamente na sua biblioteca — sem pagar de novo.'},
-      {num: '✓', name: 'Área de Membros privativa', desc: 'Toda sua biblioteca num só lugar, com login próprio. Baixe, releia e pesquise quando precisar.'},
-      {num: '◉', name: 'Certificado de participação', desc: 'Certificado digital de participação na Biblioteca Bastidores — pra portfólio do síndico profissional. (em breve)', future: true},
-      {num: '◉', name: 'Encontros ao vivo', desc: 'Encontros mensais ao vivo comigo pra tirar dúvidas e aprofundar temas da biblioteca. (em breve)', future: true},
-      {num: '◉', name: 'Grupo WhatsApp VIP', desc: 'Comunidade fechada só pra quem é Premium — pra trocar casos reais com outros síndicos. (em breve)', future: true},
-    ];
+    const TIERS = {
+      basico: {
+        name: 'Básico',
+        title: 'Biblioteca completa',
+        card: 97, cardParc: 97 / 12,
+        pix: 87.30,
+        features: [
+          {t: 'Os 14 guias Bastidores — acesso vitalício'},
+          {t: 'Todo material novo que lançarmos (pra sempre, sem pagar de novo)'},
+          {t: 'Área de Membros privativa com login'},
+          {t: 'Certificado de participação (em breve)', future: true},
+          {t: 'Encontros ao vivo mensais', missing: true},
+          {t: 'Grupo WhatsApp VIP', missing: true},
+        ],
+        cta: 'Quero o Básico',
+      },
+      plus: {
+        name: 'Plus',
+        title: 'Biblioteca + encontros ao vivo',
+        card: 197, cardParc: 197 / 12,
+        pix: 177.30,
+        features: [
+          {t: 'Tudo que vem no Básico'},
+          {t: 'Encontro mensal ao vivo comigo (60 minutos)'},
+          {t: 'Encontros gravados ficam disponíveis na Área de Membros'},
+          {t: 'Grupo WhatsApp VIP — comunidade fechada'},
+          {t: 'Prioridade no atendimento por WhatsApp'},
+          {t: 'Certificado de participação (em breve)', future: true},
+        ],
+        cta: 'Quero o Plus',
+      },
+    };
 
     const CATALOGO = [
       {vol: 'V01', name: 'Como organizar uma assembleia'},
@@ -362,16 +463,15 @@
     ];
 
     const FAQ = [
-      {q: 'Já baixei alguns PDFs gratuitamente. Vale a pena pagar?', a: 'Vale se você quer todos os 14 de uma vez + tudo que eu lançar daqui pra frente. O que você já baixou grátis continua seu, pra sempre. O Premium te dá o acesso automático a cada guia novo, sem precisar preencher formulário de novo, e organiza tudo em uma biblioteca com login.'},
+      {q: 'Qual a diferença entre Básico e Plus?', a: 'Básico (R$ 97) te dá acesso vitalício aos 14 guias e a todo material novo. Plus (R$ 197) acrescenta um encontro mensal ao vivo comigo (60 minutos) + grupo WhatsApp VIP + acesso ao acervo gravado dos encontros. Se amanhã quiser subir pro Plus, dá — a diferença é creditada.'},
+      {q: 'Já baixei alguns PDFs gratuitamente. Vale a pena pagar?', a: 'Vale se você quer todos os 14 de uma vez + tudo que eu lançar daqui pra frente. O que você já baixou grátis continua seu, pra sempre. O Premium te dá acesso automático a cada guia novo sem precisar preencher formulário de novo, organizado em uma biblioteca com login.'},
       {q: 'Quanto tempo dura o acesso?', a: 'Pra sempre. Um pagamento único, acesso vitalício. Nada de assinatura mensal.'},
-      {q: 'E se eu comprar e depois lançar um guia que me interessa muito?', a: 'Já está incluso. Todo material novo que eu lançar depois da sua compra entra automaticamente na sua biblioteca.'},
-      {q: 'Os certificados, encontros ao vivo e grupo VIP já existem?', a: 'Ainda não — estão marcados como "em breve" porque quero lançar bem feito. Quem compra agora recebe tudo isso incluso quando lançar, sem pagar mais nada.'},
+      {q: 'Como funcionam os encontros do Plus?', a: 'Um encontro ao vivo por mês, 60 minutos, no Microsoft Teams. Agenda divulgada na Área de Membros. Todos ficam gravados na sua biblioteca pra rever quando quiser — então se faltar em um, não perde o conteúdo.'},
       {q: 'Posso pedir reembolso?', a: 'Garantia de 7 dias. Se não gostar, é só mandar um e-mail pra contato@dicadajumoreira.com.br e devolvo 100%.'},
-      {q: 'Como funciona o pagamento?', a: 'Via Stripe (mesma plataforma de empresas tipo Amazon e Shopify). Pix libera na hora com 10% de desconto; cartão em até 12x sem juros libera assim que o pagamento é confirmado.'},
+      {q: 'Como funciona o pagamento?', a: 'Via Stripe (mesma plataforma de empresas tipo Amazon e Shopify). Pix libera na hora com ~10% de desconto; cartão em até 12x sem juros libera assim que o pagamento é confirmado.'},
     ];
 
     const fmtBRL = (v) => 'R$ ' + v.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-    const cardParcela = PRECO_CARD / 12;
 
     const App = () => {
       const [data, setData] = React.useState(() => {
@@ -381,12 +481,23 @@
           return {...defaults, ...Object.fromEntries(Object.entries(saved).filter(([k]) => k in defaults))};
         } catch { return defaults; }
       });
+      const [selectedTier, setSelectedTier] = React.useState(null);
       const [metodo, setMetodo] = React.useState('pix');
       const [busy, setBusy] = React.useState(false);
       const [error, setError] = React.useState('');
 
       const setField = (k, v) => setData((d) => ({...d, [k]: v}));
-      const canSend = data.nome && data.email && data.whatsapp && !busy;
+      const canSend = data.nome && data.email && data.whatsapp && !busy && selectedTier;
+
+      const openCheckout = (tier) => {
+        setSelectedTier(tier);
+        setError('');
+      };
+
+      const closeCheckout = () => {
+        if (busy) return;
+        setSelectedTier(null);
+      };
 
       const submit = async (e) => {
         e.preventDefault();
@@ -400,7 +511,7 @@
           const res = await fetch('/api/create-premium-checkout', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({...data, metodo}),
+            body: JSON.stringify({...data, tier: selectedTier, metodo}),
           });
           const body = await res.json().catch(() => ({error: 'Resposta inválida'}));
           if (!res.ok || !body.url) {
@@ -413,7 +524,8 @@
         }
       };
 
-      const totalAtual = metodo === 'pix' ? PRECO_PIX : PRECO_CARD;
+      const tier = selectedTier ? TIERS[selectedTier] : null;
+      const totalAtual = tier ? (metodo === 'pix' ? tier.pix : tier.card) : 0;
 
       return (
         <>
@@ -434,30 +546,14 @@
             <span className="pr-hero-eyebrow">Biblioteca Premium · Acesso vitalício</span>
             <h1 className="pr-hero-title">Toda a Biblioteca, <em>pra sempre.</em></h1>
             <p className="pr-hero-lead">
-              Os 14 guias Bastidores reunidos em um só lugar, com acesso vitalício. E todo material novo que eu lançar daqui pra frente entra automaticamente na sua biblioteca — sem pagar de novo.
+              Os 14 guias Bastidores reunidos num só lugar, com acesso vitalício. E todo material novo que eu lançar daqui pra frente entra automaticamente na sua biblioteca — sem pagar de novo.
             </p>
-            <a href="#comprar" className="pr-hero-anchor">
-              <span>Quero ter acesso vitalício</span>
+            <a href="#planos" className="pr-hero-anchor">
+              <span>Escolher meu plano</span>
               <svg width="14" height="10" viewBox="0 0 18 12" fill="none">
                 <path d="M1 6h15M11 1l5 5-5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
               </svg>
             </a>
-          </section>
-
-          <section className="pr-include">
-            <div style={{maxWidth: 980, margin: '0 auto'}}>
-              <p className="pr-section-eyebrow">O que está incluso</p>
-              <h2 className="pr-section-title">Mais do que <em>14 PDFs.</em></h2>
-              <div className="pr-include-grid">
-                {INCLUI.map((item, i) => (
-                  <div key={i} className={'pr-include-item ' + (item.future ? 'is-future' : '')}>
-                    <div className="pr-include-num">{item.num}</div>
-                    <div className="pr-include-name">{item.name}</div>
-                    <div className="pr-include-desc">{item.desc}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
           </section>
 
           <section className="pr-catalog">
@@ -472,72 +568,105 @@
             </div>
           </section>
 
-          <section id="comprar" className="pr-checkout">
-            <div className="pr-checkout-card">
-              <div className="pr-price-block">
-                <p className="pr-price-eyebrow">Pagamento único · Acesso vitalício</p>
-                <div className="pr-price-main">
-                  {fmtBRL(metodo === 'pix' ? PRECO_PIX : PRECO_CARD)}
-                  <small>
-                    {metodo === 'pix'
-                      ? 'Pix · à vista · 10% de desconto'
-                      : `ou 12x de ${fmtBRL(cardParcela)} sem juros`}
-                  </small>
-                </div>
-                <p className="pr-price-alt">
-                  {metodo === 'pix'
-                    ? `Prefere cartão? ${fmtBRL(PRECO_CARD)} em até 12x sem juros.`
-                    : `Prefere Pix? ${fmtBRL(PRECO_PIX)} à vista (10% off).`}
-                </p>
-              </div>
+          <section id="planos" className="pr-pricing">
+            <div className="pr-pricing-intro">
+              <p className="pr-section-eyebrow">Escolha seu plano</p>
+              <h2 className="pr-section-title">Dois jeitos de <em>entrar.</em></h2>
+              <p style={{color: 'var(--graphite)', fontSize: 15}}>Pagamento único, acesso pra sempre. Sem mensalidade.</p>
+            </div>
 
-              <form onSubmit={submit} className="pr-form">
-                <label>
-                  <span className="pr-label">Nome completo</span>
-                  <input type="text" required value={data.nome} onChange={(e) => setField('nome', e.target.value)} placeholder="Como devo te chamar?" />
-                </label>
-                <label>
-                  <span className="pr-label">E-mail</span>
-                  <input type="email" required value={data.email} onChange={(e) => setField('email', e.target.value)} placeholder="seu@email.com" />
-                </label>
-                <label>
-                  <span className="pr-label">WhatsApp</span>
-                  <input type="tel" required value={data.whatsapp} onChange={(e) => setField('whatsapp', e.target.value)} placeholder="(11) 99999-9999" />
-                </label>
+            <div className="pr-pricing-grid">
+              {['basico', 'plus'].map((key) => {
+                const t = TIERS[key];
+                return (
+                  <div key={key} className={'pr-tier ' + (key === 'plus' ? 'is-plus' : '')}>
+                    {key === 'plus' && <span className="pr-tier-badge">Mais completo</span>}
+                    <div className="pr-tier-name">Biblioteca · {t.name}</div>
+                    <div className="pr-tier-title">{t.title}</div>
 
-                <span className="pr-label" style={{marginTop: 20}}>Método de pagamento</span>
-                <div className="pr-method-group">
-                  <button type="button" className={'pr-method ' + (metodo === 'pix' ? 'is-on' : '')} onClick={() => setMetodo('pix')}>
-                    <span className="pr-method-name">Pix · 10% OFF</span>
-                    <span className="pr-method-desc">{fmtBRL(PRECO_PIX)} · libera na hora</span>
-                  </button>
-                  <button type="button" className={'pr-method ' + (metodo === 'card' ? 'is-on' : '')} onClick={() => setMetodo('card')}>
-                    <span className="pr-method-name">Cartão</span>
-                    <span className="pr-method-desc">{fmtBRL(PRECO_CARD)} · até 12x sem juros</span>
-                  </button>
-                </div>
+                    <div className="pr-tier-price">
+                      {fmtBRL(t.card)}
+                      <span className="pr-tier-price-sub">ou 12x de {fmtBRL(t.cardParc)} sem juros</span>
+                    </div>
+                    <div className="pr-tier-pix">Pix · {fmtBRL(t.pix)} à vista (10% off)</div>
 
-                <button type="submit" className="pr-cta" disabled={!canSend}>
-                  <span>{busy ? 'Abrindo pagamento…' : `Pagar ${fmtBRL(totalAtual)}`}</span>
-                  {!busy && (
-                    <svg width="16" height="12" viewBox="0 0 18 12" fill="none">
-                      <path d="M1 6h15M11 1l5 5-5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
-                  )}
-                </button>
+                    <div className="pr-tier-divider"></div>
 
-                {error && <p className="pr-error">{error}</p>}
+                    <ul className="pr-tier-features">
+                      {t.features.map((f, i) => (
+                        <li key={i} className={f.future ? 'is-future' : (f.missing ? 'is-missing' : '')}>{f.t}</li>
+                      ))}
+                    </ul>
 
-                <p className="pr-micro">
-                  Você será redirecionado pra página segura do Stripe pra finalizar. Após o pagamento confirmado, recebe e-mail com link pra acessar a Biblioteca Premium na Área de Membros.
-                </p>
-                <p className="pr-micro" style={{marginTop: 6}}>
-                  Ao se inscrever você aceita a{' '}
-                  <a href="/politica-de-privacidade/">política de privacidade</a>.
-                </p>
-              </form>
+                    <button className="pr-tier-cta" onClick={() => openCheckout(key)}>
+                      {t.cta}
+                      <svg width="14" height="10" viewBox="0 0 18 12" fill="none">
+                        <path d="M1 6h15M11 1l5 5-5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                      </svg>
+                    </button>
+                  </div>
+                );
+              })}
             </div>
           </section>
+
+          {selectedTier && (
+            <div className="pr-modal-backdrop" onClick={closeCheckout}>
+              <div className="pr-modal" style={{position: 'relative'}} onClick={(e) => e.stopPropagation()}>
+                <button className="pr-modal-close" onClick={closeCheckout}>×</button>
+                <div className="pr-modal-header">
+                  <div className="pr-modal-tier">Biblioteca · {tier.name}</div>
+                  <h3 className="pr-modal-title">Seus dados</h3>
+                </div>
+
+                <form onSubmit={submit} className="pr-form">
+                  <label>
+                    <span className="pr-label">Nome completo</span>
+                    <input type="text" required value={data.nome} onChange={(e) => setField('nome', e.target.value)} placeholder="Como devo te chamar?" />
+                  </label>
+                  <label>
+                    <span className="pr-label">E-mail</span>
+                    <input type="email" required value={data.email} onChange={(e) => setField('email', e.target.value)} placeholder="seu@email.com" />
+                  </label>
+                  <label>
+                    <span className="pr-label">WhatsApp</span>
+                    <input type="tel" required value={data.whatsapp} onChange={(e) => setField('whatsapp', e.target.value)} placeholder="(11) 99999-9999" />
+                  </label>
+
+                  <span className="pr-label" style={{marginTop: 18}}>Método de pagamento</span>
+                  <div className="pr-method-group">
+                    <button type="button" className={'pr-method ' + (metodo === 'pix' ? 'is-on' : '')} onClick={() => setMetodo('pix')}>
+                      <span className="pr-method-name">Pix · 10% OFF</span>
+                      <span className="pr-method-desc">{fmtBRL(tier.pix)} · libera na hora</span>
+                    </button>
+                    <button type="button" className={'pr-method ' + (metodo === 'card' ? 'is-on' : '')} onClick={() => setMetodo('card')}>
+                      <span className="pr-method-name">Cartão</span>
+                      <span className="pr-method-desc">{fmtBRL(tier.card)} · até 12x</span>
+                    </button>
+                  </div>
+
+                  <button type="submit" className="pr-cta" disabled={!canSend}>
+                    <span>{busy ? 'Abrindo pagamento…' : `Pagar ${fmtBRL(totalAtual)}`}</span>
+                    {!busy && (
+                      <svg width="16" height="12" viewBox="0 0 18 12" fill="none">
+                        <path d="M1 6h15M11 1l5 5-5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                      </svg>
+                    )}
+                  </button>
+
+                  {error && <p className="pr-error">{error}</p>}
+
+                  <p className="pr-micro">
+                    Pagamento seguro via Stripe. Após confirmação, você recebe e-mail com acesso à Biblioteca na Área de Membros.
+                  </p>
+                  <p className="pr-micro" style={{marginTop: 6}}>
+                    Ao se inscrever você aceita a{' '}
+                    <a href="/politica-de-privacidade/">política de privacidade</a>.
+                  </p>
+                </form>
+              </div>
+            </div>
+          )}
 
           <section className="pr-faq">
             <p className="pr-section-eyebrow">Dúvidas frequentes</p>

@@ -171,6 +171,82 @@
   status = 301
   force = true
 
+# ---------- PDFs antigos agora direcionam pra Biblioteca Premium ----------
+# Links antigos do tipo /{slug}/material.pdf caem na pagina de venda.
+# A entrega pos-captura (form) e a Area de Membros usam /vault/{slug}.pdf.
+# NAO redirecionar arquetipos (bombeiro, politico, solitario, burocrata,
+# estrategista, sargento), copa-condominio (entrega pos-captura ainda via
+# /copa-condominio/material.pdf) nem mba (apresentacao da mentoria).
+[[redirects]]
+  from = "/checklist/material.pdf"
+  to = "/premium/"
+  status = 302
+
+[[redirects]]
+  from = "/ebook-ia/material.pdf"
+  to = "/premium/"
+  status = 302
+
+[[redirects]]
+  from = "/sindico-profissional/material.pdf"
+  to = "/premium/"
+  status = 302
+
+[[redirects]]
+  from = "/sobrevivencia-whatsapp/material.pdf"
+  to = "/premium/"
+  status = 302
+
+[[redirects]]
+  from = "/50-frases/material.pdf"
+  to = "/premium/"
+  status = 302
+
+[[redirects]]
+  from = "/nr1/material.pdf"
+  to = "/premium/"
+  status = 302
+
+[[redirects]]
+  from = "/conflitos/material.pdf"
+  to = "/premium/"
+  status = 302
+
+[[redirects]]
+  from = "/saude-mental/material.pdf"
+  to = "/premium/"
+  status = 302
+
+[[redirects]]
+  from = "/gestao-sob-ataque/material.pdf"
+  to = "/premium/"
+  status = 302
+
+[[redirects]]
+  from = "/terceirizados/material.pdf"
+  to = "/premium/"
+  status = 302
+
+[[redirects]]
+  from = "/carregadores/material.pdf"
+  to = "/premium/"
+  status = 302
+
+[[redirects]]
+  from = "/lgpd/material.pdf"
+  to = "/premium/"
+  status = 302
+
+[[redirects]]
+  from = "/reforma-tributaria/material.pdf"
+  to = "/premium/"
+  status = 302
+
+[[redirects]]
+  from = "/reputacao-sindico/material.pdf"
+  to = "/premium/"
+  status = 302
+
 # As rotas /api/* agora são declaradas via `export const config = { path: ... }`
 # em cada function. Mantemos esses redirects como FALLBACK (não-force) caso
 # o declarative routing falhe por algum motivo.

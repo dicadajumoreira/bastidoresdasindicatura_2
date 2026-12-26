@@ -149,7 +149,13 @@ Lista completa de origens válidas em `netlify/functions/submit.mjs` — `VALID_
 
 ## Biblioteca Premium (produto intermediário)
 
-Produto de ticket médio entre o grátis (PDFs individuais) e a Mentoria (R$ 4.997+). **Página de venda:** `/premium/` · **Preço:** R$ 297 cartão (12x sem juros) ou R$ 267,30 Pix (10% off) · **Entrega:** acesso vitalício aos 14 guias principais na Área de Membros + todo material novo que for lançado + bônus futuros (certificado, encontros, grupo VIP — "em breve").
+Produto de ticket médio entre o grátis (PDFs individuais) e a Mentoria (R$ 4.997+). **Página de venda:** `/premium/` · **Entrega:** acesso vitalício aos 14 guias principais na Área de Membros + todo material novo que for lançado.
+
+**Dois tiers (desde dez/2026):**
+- **Básico** — R$ 97 cartão (12x sem juros) ou R$ 87,30 Pix (10% off) — biblioteca + atualizações + certificado futuro.
+- **Plus** — R$ 197 cartão (12x sem juros) ou R$ 177,30 Pix (10% off) — tudo do Básico + encontro mensal ao vivo (60 min, Microsoft Teams) + grupo WhatsApp VIP + encontros gravados no acervo.
+
+Upgrade de Básico → Plus é permitido (webhook detecta tier maior e nunca faz downgrade).
 
 **Arquivos:**
 - `site/premium/index.html` · landing standalone (React inline, sem build step)
@@ -158,27 +164,48 @@ Produto de ticket médio entre o grátis (PDFs individuais) e a Mentoria (R$ 4.9
 - `netlify/functions/stripe-webhook.mjs` · rota `processPremiumCheckout()` (detecta `metadata.produto === 'premium-biblioteca'`) + e-mail de boas-vindas específico
 
 **Fluxo:**
-1. Visitante preenche nome/email/whatsapp + escolhe Pix ou cartão em `/premium/`
-2. Backend cria sessão Stripe, usuário paga no Stripe Checkout
+1. Visitante escolhe tier (Básico/Plus), preenche nome/email/whatsapp + Pix ou cartão em `/premium/`
+2. Backend cria sessão Stripe com `metadata.tier`, usuário paga no Stripe Checkout
 3. Webhook recebe `checkout.session.completed`:
-   - Cria/atualiza lead com `premium: true`, `premiumAt`, `premiumMetodo`
+   - Cria/atualiza lead com `premium: true`, `premiumAt`, `premiumMetodo`, `premiumTier` ('basico'|'plus')
+   - **Nunca faz downgrade**: lead que já era Plus e compra Básico continua Plus
    - **Preserva `origem` original** se já era lead (não sobrescreve — ex.: um lead de `checklist` que vira Premium continua com `origem: 'checklist'`)
    - Marca `origem: 'biblioteca-premium'` apenas se é lead novo
-   - Atualiza `members-email-index` pra liberar na hora
-   - Manda e-mail (set-password se lead novo, login se já era membro)
+   - Atualiza `members-email-index` pra liberar na hora (inclui `premiumTier`)
+   - Manda e-mail de boas-vindas diferenciado por tier (Plus menciona encontro mensal e grupo VIP)
 
 **Área de Membros:**
 - Badge "Premium" no header quando `member.premium === true`
 - Banner "Conhecer o Premium" na biblioteca pra quem ainda não é
 - Backend (`membros-login`, `membros-validate`, `membros-get-profile`) devolve `premium` + `premiumAt`
 
-**Env vars obrigatórias no Netlify (criar price IDs no Stripe Dashboard primeiro):**
-- `STRIPE_PRICE_PREMIUM_CARD` · price ID cartão (R$ 297 em 12x)
-- `STRIPE_PRICE_PREMIUM_PIX` · price ID Pix (R$ 267,30 à vista)
+**Env vars obrigatórias no Netlify (criar 4 price IDs no Stripe Dashboard primeiro):**
+- `STRIPE_PRICE_PREMIUM_BASICO_CARD` · price ID Básico cartão (R$ 97 em 12x)
+- `STRIPE_PRICE_PREMIUM_BASICO_PIX` · price ID Básico Pix (R$ 87,30 à vista)
+- `STRIPE_PRICE_PREMIUM_PLUS_CARD` · price ID Plus cartão (R$ 197 em 12x)
+- `STRIPE_PRICE_PREMIUM_PLUS_PIX` · price ID Plus Pix (R$ 177,30 à vista)
 
 Reaproveita `STRIPE_SECRET_KEY` e `STRIPE_WEBHOOK_SECRET` já configurados.
 
 **Nota sobre entrega dos PDFs:** o acesso aos 14 PDFs via Área de Membros não é exclusivo do Premium — todo lead quente já vê os materiais na biblioteca. O Premium agrega: (1) perpetuidade garantida independente de mudanças futuras, (2) novos lançamentos automaticamente incluídos, (3) bônus futuros. Isso está explícito no FAQ da página.
+
+### Vault (PDFs na pasta /vault/) + redirect dos links antigos (dez/2026)
+
+A partir de dez/2026, os 14 PDFs **sellable** (os que a Biblioteca Premium vende) vivem em `site/vault/<slug>.pdf`. Os links antigos `/{slug}/material.pdf` dos 14 foram redirecionados pra `/premium/` (302) em `netlify.toml`. Isso fecha a torneira do link público: quem não é lead/membro cai na venda.
+
+**O que entrega grátis continua funcionando:**
+- As 14 landings (`/checklist/`, `/lgpd/`, etc.) seguem com formulário de captura. Após preencher, a landing chama `window.location.href = '/vault/<slug>.pdf'` pra entregar o PDF.
+- `email-resend.mjs` MATERIALS também aponta pra `/vault/<slug>.pdf` nos e-mails de boas-vindas.
+- Área de Membros (`site/membros/index.html` MATERIAIS) aponta pra `/vault/<slug>.pdf`.
+
+**Exceções (NÃO redirecionadas, ficam em `/{slug}/material.pdf` normal):**
+- Arquétipos: `/bombeiro/`, `/politico/`, `/solitario/`, `/burocrata/`, `/estrategista/`, `/sargento/` — entregam PDF direto sem captura (download público)
+- `/copa-condominio/material.pdf` — entrega pós-captura pela landing
+- `/mba/material.pdf` — apresentação da Mentoria MBA
+
+**Modelo de segurança:** security by obscurity. Quem souber o path `/vault/<slug>.pdf` pode baixar. Suficiente pra evitar compartilhamento casual e tirar os links do Google/OG previews. Se um dia precisar hardening forte, trocar por function que serve PDF com auth JWT.
+
+**Ao adicionar material novo sellable:** colocar o PDF em `site/vault/<slug>.pdf` (NÃO em `site/<slug>/material.pdf`), atualizar `email-resend.mjs` MATERIALS pra `/vault/<slug>.pdf`, e adicionar redirect no `netlify.toml` de `/{slug}/material.pdf` → `/premium/` (302) se o caminho antigo ainda for linkável de algum lugar.
 
 ## Stripe (pagamento da Mentoria)
 

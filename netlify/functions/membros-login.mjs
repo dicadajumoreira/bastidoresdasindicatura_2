@@ -68,6 +68,7 @@ export default async (req) => {
     mentoriaConfig,
     premium: !!lead.premium,
     premiumAt: lead.premiumAt || null,
+    premiumTier: lead.premiumTier || (lead.premium ? 'basico' : null),
   });
 };
 

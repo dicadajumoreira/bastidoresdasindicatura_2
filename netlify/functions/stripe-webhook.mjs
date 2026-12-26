@@ -207,6 +207,7 @@ async function processCheckoutCompleted(stripe, session) {
 async function processPremiumCheckout(session, email, meta) {
   const nome = meta.nome || '';
   const metodo = meta.metodo || (session.payment_method_types || [])[0] || 'unknown';
+  const tier = meta.tier === 'plus' ? 'plus' : 'basico';
 
   const leadsStore = getStore({name: 'leads', consistency: 'strong'});
   const idempotencyKey = `stripe:${session.id}`;
@@ -251,6 +252,11 @@ async function processPremiumCheckout(session, email, meta) {
     notes: '',
   };
 
+  // Se o lead ja era premium basico e agora comprou plus, faz upgrade.
+  // Se ja era plus, mantem plus. Nunca faz downgrade.
+  const prevTier = base.premiumTier || null;
+  const nextTier = (prevTier === 'plus' || tier === 'plus') ? 'plus' : 'basico';
+
   const updated = {
     ...base,
     nome: base.nome || nome,
@@ -260,6 +266,7 @@ async function processPremiumCheckout(session, email, meta) {
     premium: true,
     premiumAt: base.premiumAt || now,
     premiumMetodo: metodo,
+    premiumTier: nextTier,
     // Garante recebimento de e-mails
     unsubscribed: false,
     ativo: true,
@@ -272,6 +279,7 @@ async function processPremiumCheckout(session, email, meta) {
         currency: session.currency,
         metodo,
         produto: 'premium-biblioteca',
+        tier,
         paidAt: now,
       },
     ],
@@ -295,6 +303,7 @@ async function processPremiumCheckout(session, email, meta) {
       ...existingIdx,
       nome: updated.nome,
       premium: true,
+      premiumTier: nextTier,
       ativo: true,
       unsubscribed: false,
     };
@@ -306,13 +315,13 @@ async function processPremiumCheckout(session, email, meta) {
 
   // E-mail de boas-vindas do Premium
   try {
-    await sendPremiumWelcomeEmail({email, nome, sessionAmount: session.amount_total, isNewLead: !existing});
+    await sendPremiumWelcomeEmail({email, nome, sessionAmount: session.amount_total, isNewLead: !existing, tier: nextTier});
   } catch (e) {
     console.error('[stripe-webhook] premium welcome email:', e.message);
   }
 }
 
-async function sendPremiumWelcomeEmail({email, nome, sessionAmount, isNewLead}) {
+async function sendPremiumWelcomeEmail({email, nome, sessionAmount, isNewLead, tier}) {
   if (!process.env.RESEND_API_KEY) return;
 
   const secret = process.env.AUTH_SECRET || 'bastidores-da-sindicatura-fallback';
@@ -325,6 +334,23 @@ async function sendPremiumWelcomeEmail({email, nome, sessionAmount, isNewLead}) 
     ? `${SITE}/membros/?action=set-password&t=${encodeURIComponent(token)}`
     : `${SITE}/membros/`;
 
+  const isPlus = tier === 'plus';
+  const tierLabel = isPlus ? 'Premium Plus' : 'Premium Básico';
+  const tierSubtitle = isPlus
+    ? 'Biblioteca + encontros ao vivo + grupo VIP'
+    : 'Biblioteca completa · Acesso vitalício';
+
+  const bulletList = isPlus ? `
+          <li>Os 14 guias premium (LGPD, NR-1, Reforma Tributária, Saúde Mental, Terceirizados, Carregadores e mais)</li>
+          <li>Todo material novo que eu lançar — pra sempre, sem pagar de novo</li>
+          <li><strong>Encontro mensal ao vivo</strong> comigo (60 minutos) — data e link na Área de Membros</li>
+          <li><strong>Grupo WhatsApp VIP</strong> — comunidade fechada só pra quem é Plus</li>
+          <li>Certificado de participação (em breve)</li>` : `
+          <li>Os 14 guias premium (LGPD, NR-1, Reforma Tributária, Saúde Mental, Terceirizados, Carregadores e mais)</li>
+          <li>Todo material novo que eu lançar — pra sempre, sem pagar de novo</li>
+          <li>Certificado de participação (em breve)</li>
+          <li style="opacity:0.6">Encontros ao vivo + grupo VIP ficam no plano Plus (upgrade disponível na Área de Membros)</li>`;
+
   const html = `<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"/></head>
 <body style="margin:0;padding:0;background:#F2EFE9;font-family:Georgia,'Bodoni Moda',serif">
@@ -333,13 +359,13 @@ async function sendPremiumWelcomeEmail({email, nome, sessionAmount, isNewLead}) 
     <table cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:560px;background:#F7F5F2">
       <tr><td style="padding:32px 40px 18px;border-bottom:1px solid #E8E2D8">
         <p style="margin:0;font-family:'Bodoni Moda',Georgia,serif;font-style:italic;font-size:20px;color:#1A1C29">Bastidores da Sindicatura</p>
-        <p style="margin:6px 0 0;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#B89579;font-weight:600">Biblioteca Premium</p>
+        <p style="margin:6px 0 0;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#B89579;font-weight:600">Biblioteca ${tierLabel}</p>
       </td></tr>
       <tr><td style="padding:40px">
         <p style="margin:0 0 8px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#819470;font-weight:700">✓ Pagamento confirmado</p>
-        <h1 style="font-family:'Bodoni Moda',Georgia,serif;font-weight:400;font-size:32px;line-height:1.1;margin:0 0 18px;color:#1A1C29">Bem-vindo(a) à Biblioteca Premium, ${firstName}.</h1>
+        <h1 style="font-family:'Bodoni Moda',Georgia,serif;font-weight:400;font-size:32px;line-height:1.1;margin:0 0 18px;color:#1A1C29">Bem-vindo(a) à Biblioteca ${tierLabel}, ${firstName}.</h1>
         <p style="font-size:18px;line-height:1.5;color:#1A1C29;margin:0 0 22px;font-family:'Bodoni Moda',Georgia,serif;font-style:italic">
-          Acesso vitalício liberado.
+          ${tierSubtitle}.
         </p>
         <p style="font-size:15px;line-height:1.65;color:#1A1C29;margin:0 0 22px">
           ${valorFmt ? `Recebemos o pagamento de <strong>${valorFmt}</strong>. ` : ''}A partir de agora você tem acesso completo aos <strong>14 guias Bastidores</strong>, mais todo material novo que eu lançar daqui pra frente.
@@ -354,11 +380,7 @@ async function sendPremiumWelcomeEmail({email, nome, sessionAmount, isNewLead}) 
         <p style="font-size:13px;line-height:1.6;color:#1A1C29;margin:0 0 8px">
           <strong>O que você tem acesso agora:</strong>
         </p>
-        <ul style="font-size:13px;line-height:1.7;color:#1A1C29;margin:0 0 18px;padding-left:20px">
-          <li>Os 14 guias premium (LGPD, NR-1, Reforma Tributária, Saúde Mental, Terceirizados, Carregadores e mais)</li>
-          <li>Todo material novo que eu lançar — pra sempre, sem pagar de novo</li>
-          <li>Certificado de participação (em breve)</li>
-          <li>Encontros ao vivo + grupo VIP (em breve)</li>
+        <ul style="font-size:13px;line-height:1.7;color:#1A1C29;margin:0 0 18px;padding-left:20px">${bulletList}
         </ul>
         <p style="font-size:13px;line-height:1.6;color:#1A1C29;margin:18px 0 0;font-style:italic">
           Qualquer dúvida, é só responder este e-mail.<br><br>
@@ -379,7 +401,7 @@ async function sendPremiumWelcomeEmail({email, nome, sessionAmount, isNewLead}) 
     body: JSON.stringify({
       from: FROM,
       to: [email],
-      subject: '✓ Biblioteca Premium liberada · Bastidores da Sindicatura',
+      subject: `✓ Biblioteca ${tierLabel} liberada · Bastidores da Sindicatura`,
       html,
       reply_to: 'contato@dicadajumoreira.com.br',
     }),

@@ -52,6 +52,7 @@ export default async (req) => {
         createdAt: lead.createdAt || '',
         premium: !!lead.premium,
         premiumAt: lead.premiumAt || null,
+        premiumTier: lead.premiumTier || (lead.premium ? 'basico' : null),
       },
     });
   } catch (err) {

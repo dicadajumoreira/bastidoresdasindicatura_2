@@ -1,16 +1,20 @@
 // Netlify Function v2 · POST /api/create-premium-checkout
 //
 // Cria sessao de Stripe Checkout pra Biblioteca Premium.
-// Produto unico (R$ 297 cartao / R$ 267,30 Pix) com acesso vitalicio
-// aos 14 PDFs principais + atualizacoes futuras + certificado.
+// Dois tiers:
+//   - basico (R$ 97 cartao em 12x / R$ 87,30 Pix): 14 PDFs + atualizacoes
+//   - plus   (R$ 197 cartao em 12x / R$ 177,30 Pix): tudo do basico +
+//            encontro mensal ao vivo (60min) + grupo WhatsApp VIP
 //
-// Body: { nome, email, whatsapp, metodo: 'card'|'pix' }
+// Body: { nome, email, whatsapp, tier: 'basico'|'plus', metodo: 'card'|'pix' }
 // Resposta: { url: 'https://checkout.stripe.com/...' }
 //
 // Variaveis de ambiente esperadas no Netlify:
-//   STRIPE_SECRET_KEY           — sk_live_... ou sk_test_...
-//   STRIPE_PRICE_PREMIUM_CARD   — price_... (R$ 297, parcelado ate 12x)
-//   STRIPE_PRICE_PREMIUM_PIX    — price_... (R$ 267,30 a vista)
+//   STRIPE_SECRET_KEY                 — sk_live_... ou sk_test_...
+//   STRIPE_PRICE_PREMIUM_BASICO_CARD  — price_... (R$ 97, 12x)
+//   STRIPE_PRICE_PREMIUM_BASICO_PIX   — price_... (R$ 87,30 a vista)
+//   STRIPE_PRICE_PREMIUM_PLUS_CARD    — price_... (R$ 197, 12x)
+//   STRIPE_PRICE_PREMIUM_PLUS_PIX     — price_... (R$ 177,30 a vista)
 
 import Stripe from 'stripe';
 
@@ -21,8 +25,10 @@ export const config = {
 const SITE = 'https://bastidoresdasindicatura.com.br';
 
 const PRICE_MAP = {
-  card: 'STRIPE_PRICE_PREMIUM_CARD',
-  pix:  'STRIPE_PRICE_PREMIUM_PIX',
+  'basico-card': 'STRIPE_PRICE_PREMIUM_BASICO_CARD',
+  'basico-pix':  'STRIPE_PRICE_PREMIUM_BASICO_PIX',
+  'plus-card':   'STRIPE_PRICE_PREMIUM_PLUS_CARD',
+  'plus-pix':    'STRIPE_PRICE_PREMIUM_PLUS_PIX',
 };
 
 export default async (req) => {
@@ -35,8 +41,9 @@ export default async (req) => {
   let body;
   try { body = await req.json(); } catch { return json({error: 'JSON invalido'}, 400); }
 
+  const tier = body.tier === 'plus' ? 'plus' : 'basico';
   const metodo = body.metodo === 'pix' ? 'pix' : 'card';
-  const priceVar = PRICE_MAP[metodo];
+  const priceVar = PRICE_MAP[`${tier}-${metodo}`];
   const priceId = process.env[priceVar];
   if (!priceId) return json({error: `Variavel ${priceVar} nao configurada no Netlify`}, 500);
 
@@ -44,6 +51,7 @@ export default async (req) => {
     nome: String(body.nome || '').trim().slice(0, 120),
     email: String(body.email || '').trim().toLowerCase().slice(0, 200),
     whatsapp: String(body.whatsapp || '').replace(/\D/g, '').slice(0, 20),
+    tier,
     metodo,
   };
   if (!cliente.nome || !cliente.email) {
@@ -62,6 +70,7 @@ export default async (req) => {
       locale: 'pt-BR',
       metadata: {
         produto: 'premium-biblioteca',
+        tier,
         nome: cliente.nome,
         email: cliente.email,
         whatsapp: cliente.whatsapp,
@@ -70,6 +79,7 @@ export default async (req) => {
       payment_intent_data: {
         metadata: {
           produto: 'premium-biblioteca',
+          tier,
           metodo,
           nome: cliente.nome,
           whatsapp: cliente.whatsapp,

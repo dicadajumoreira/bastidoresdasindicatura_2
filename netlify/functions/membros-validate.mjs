@@ -57,6 +57,7 @@ export default async (req) => {
     mentoriaConfig,
     premium: !!lookup.lead.premium,
     premiumAt: lookup.lead.premiumAt || null,
+    premiumTier: lookup.lead.premiumTier || (lookup.lead.premium ? 'basico' : null),
   });
 };
 
