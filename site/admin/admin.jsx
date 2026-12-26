@@ -4022,7 +4022,7 @@ const MATERIAL_BROADCASTS = [
   {
     origem: 'carregadores',
     nome: 'Carregadores elétricos em condomínios',
-    eyebrow: 'Volume 21 · Guia prático',
+    eyebrow: 'Volume 18 · Guia prático',
     titulo: 'Carregador: O que o síndico precisa saber antes de aprovar.',
     desc: 'O carro elétrico chegou na garagem e veio com pressa. 27 capítulos + 4 modelos prontos sobre marco regulatório (NBR 17019, NBR 5410, IEC 61851-1, LIGABOM 029/2025), aprovação interna, fluxo de assembleia, checklist e termo de responsabilidade.',
     landingPath: '/carregadores/',
@@ -4031,7 +4031,7 @@ const MATERIAL_BROADCASTS = [
   {
     origem: 'terceirizados',
     nome: 'Terceirizados em Condomínios',
-    eyebrow: 'Volume 20 · Guia prático',
+    eyebrow: 'Volume 17 · Guia prático',
     titulo: 'O que ninguém fiscaliza até dar problema.',
     desc: 'Um guia prático pra o síndico evitar passivo trabalhista, falha contratual, acidente e desvio de função. 30 capítulos sobre risco, contrato, fiscalização, jornada, LGPD — mais 4 bônus práticos.',
     landingPath: '/terceirizados/',
@@ -4040,7 +4040,7 @@ const MATERIAL_BROADCASTS = [
   {
     origem: 'saude-mental',
     nome: 'Saúde Mental do Síndico',
-    eyebrow: 'Volume 09 · Guia editorial',
+    eyebrow: 'Volume 08 · Guia editorial',
     titulo: 'A profissão que todo mundo cobra mas poucos compreendem.',
     desc: 'Um guia sobre o custo emocional invisível da profissão, com 10 capítulos, autoavaliação com +50 itens e plano de ação de 30 dias.',
     landingPath: '/saude-mental/',
@@ -4049,7 +4049,7 @@ const MATERIAL_BROADCASTS = [
   {
     origem: 'gestao-sob-ataque',
     nome: 'Gestão sob Ataque',
-    eyebrow: 'Volume 07 · Guia editorial',
+    eyebrow: 'Volume 09 · Guia editorial',
     titulo: 'Quando a oposição saudável vira sabotagem.',
     desc: '20 capítulos pra atravessar boatos, grupos inflamados e tentativas de destituição. Com 10 modelos prontos de resposta e checklist de proteção da gestão.',
     landingPath: '/gestao-sob-ataque/',
@@ -4058,7 +4058,7 @@ const MATERIAL_BROADCASTS = [
   {
     origem: 'conflitos',
     nome: 'Conflitos absurdos em condomínio',
-    eyebrow: 'Volume 08 · Guia editorial',
+    eyebrow: 'Volume 07 · Guia editorial',
     titulo: 'O que ninguém te conta sobre conflito no condomínio.',
     desc: 'Os casos mais absurdos de conflito real em condomínio, com método pra desarmar antes de virarem crise.',
     landingPath: '/conflitos/',
@@ -4121,7 +4121,7 @@ const MATERIAL_BROADCASTS = [
   {
     origem: 'bombeiro',
     nome: 'O Bombeiro · Série Arquétipos',
-    eyebrow: 'Volume 12 · Série Arquétipos',
+    eyebrow: 'Volume 11 · Série Arquétipos',
     titulo: 'Você vive apagando incêndio?',
     desc: 'Diagnóstico pra síndicos que vivem correndo atrás de problema. Matriz de prioridades, método 30-30-30 e plano de 30 dias.',
     landingPath: '/bombeiro/',
@@ -4130,7 +4130,7 @@ const MATERIAL_BROADCASTS = [
   {
     origem: 'politico',
     nome: 'O Político · Série Arquétipos',
-    eyebrow: 'Volume 13 · Série Arquétipos',
+    eyebrow: 'Volume 12 · Série Arquétipos',
     titulo: 'Quer agradar todo mundo? Tem preço.',
     desc: 'Pra síndicos bem-intencionados que estão perdendo autoridade na busca por consenso. Equilibrar ser aprovado e ser respeitado.',
     landingPath: '/politico/',
@@ -4139,7 +4139,7 @@ const MATERIAL_BROADCASTS = [
   {
     origem: 'solitario',
     nome: 'O Solitário · Série Arquétipos',
-    eyebrow: 'Volume 14 · Série Arquétipos',
+    eyebrow: 'Volume 13 · Série Arquétipos',
     titulo: 'Você carrega o condomínio sozinho?',
     desc: 'Pra síndicos dedicados que viraram o gargalo da gestão. Delegação, processo e fim do modo herói.',
     landingPath: '/solitario/',
@@ -4148,7 +4148,7 @@ const MATERIAL_BROADCASTS = [
   {
     origem: 'burocrata',
     nome: 'O Burocrata · Série Arquétipos',
-    eyebrow: 'Volume 15 · Série Arquétipos',
+    eyebrow: 'Volume 14 · Série Arquétipos',
     titulo: 'Você informa, mas não conecta?',
     desc: 'Pra síndicos organizados que escrevem comunicado impecável e ninguém lê. Transforme informação em conexão.',
     landingPath: '/burocrata/',
@@ -4157,7 +4157,7 @@ const MATERIAL_BROADCASTS = [
   {
     origem: 'estrategista',
     nome: 'O Estrategista · Série Arquétipos',
-    eyebrow: 'Volume 16 · Série Arquétipos',
+    eyebrow: 'Volume 15 · Série Arquétipos',
     titulo: 'Os bastidores das gestões que viram referência.',
     desc: 'Pra quem já opera em modo estratégico e quer sustentar esse jeito de trabalhar. Visão dos 5 horizontes e plano de 12 meses.',
     landingPath: '/estrategista/',
@@ -4166,7 +4166,7 @@ const MATERIAL_BROADCASTS = [
   {
     origem: 'sargento',
     nome: 'O Sargento · Série Arquétipos',
-    eyebrow: 'Volume 17 · Série Arquétipos',
+    eyebrow: 'Volume 16 · Série Arquétipos',
     titulo: 'Obedecido ou seguido?',
     desc: 'Pra síndicos firmes que confundem autoridade com medo. 10 sinais de alerta e os 5 pilares da autoridade verdadeira.',
     landingPath: '/sargento/',
@@ -4424,13 +4424,13 @@ const MEMBROS_INVITE_HTML = `<table cellpadding="0" cellspacing="0" border="0" w
         <h1 style="font-family:'Bodoni Moda',Georgia,serif;font-weight:400;font-size:34px;line-height:1.05;margin:0 0 18px;color:#1A1C29">{{nome}}, sua <em>biblioteca</em> tá pronta.</h1>
 
         <p style="font-size:16px;line-height:1.6;color:#1A1C29;margin:0 0 16px">
-          A <strong>Área de Membros</strong> do Bastidores acabou de crescer. Chegaram <strong>4 guias novos</strong> — Reforma Tributária (Vol. 23), LGPD (Vol. 22), Copa do Mundo no Condomínio (Vol. 18) e Reputação do Síndico (Vol. 10) — reunidos com toda a biblioteca que já publicamos.
+          A <strong>Área de Membros</strong> do Bastidores acabou de crescer. Chegaram <strong>4 guias novos</strong> — Copa do Mundo no Condomínio (Vol. 22), Reputação do Síndico (Vol. 21), Reforma Tributária (Vol. 20) e LGPD (Vol. 19) — reunidos com toda a biblioteca que já publicamos.
         </p>
 
         <table cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:22px 0;background:#FBF8F2;border-left:3px solid #B89579">
           <tr><td style="padding:18px 22px">
             <p style="margin:0 0 10px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#B89579;font-weight:700">O que tem dentro</p>
-            <p style="margin:0 0 6px;font-size:14px;line-height:1.6;color:#1A1C29">• <strong>Novidades</strong> · Reforma Tributária (Vol. 23), LGPD (Vol. 22), Copa do Mundo no Condomínio (Vol. 18), Reputação do Síndico (Vol. 10)</p>
+            <p style="margin:0 0 6px;font-size:14px;line-height:1.6;color:#1A1C29">• <strong>Novidades</strong> · Copa do Mundo no Condomínio (Vol. 22), Reputação do Síndico (Vol. 21), Reforma Tributária (Vol. 20), LGPD (Vol. 19)</p>
             <p style="margin:0 0 6px;font-size:14px;line-height:1.6;color:#1A1C29">• <strong>Guias editoriais</strong> · Carregadores elétricos, Terceirizados, Saúde Mental, Conflitos, Gestão sob Ataque, NR-1, 50 Frases</p>
             <p style="margin:0 0 6px;font-size:14px;line-height:1.6;color:#1A1C29">• <strong>E-books</strong> · Síndico Profissional, IA em Condomínios</p>
             <p style="margin:0 0 6px;font-size:14px;line-height:1.6;color:#1A1C29">• <strong>Manuais e checklists</strong> · WhatsApp do condomínio, Organização de assembleia</p>
