@@ -435,7 +435,7 @@ async function sendWelcomeEmail({email, nome, modalidade, sessionAmount}) {
     <table cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:560px;background:#F7F5F2">
       <tr><td style="padding:32px 40px 18px;border-bottom:1px solid #E8E2D8">
         <p style="margin:0;font-family:'Bodoni Moda',Georgia,serif;font-style:italic;font-size:20px;color:#1A1C29">Bastidores da Sindicatura</p>
-        <p style="margin:6px 0 0;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#B89579;font-weight:600">Mentoria · Turma 01 · 2026</p>
+        <p style="margin:6px 0 0;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#B89579;font-weight:600">Mentoria · Turma 01 · 2027</p>
       </td></tr>
       <tr><td style="padding:40px">
         <p style="margin:0 0 8px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#819470;font-weight:700">✓ Pagamento confirmado</p>
@@ -444,7 +444,7 @@ async function sendWelcomeEmail({email, nome, modalidade, sessionAmount}) {
           Sua vaga na modalidade ${planoLabel} está garantida.
         </p>
         <p style="font-size:15px;line-height:1.65;color:#1A1C29;margin:0 0 26px">
-          ${valorFmt ? `Recebemos o pagamento de <strong>${valorFmt}</strong>. ` : ''}Você já está oficialmente inscrito(a) na Mentoria Bastidores da Sindicatura — Turma 01 · 2026.
+          ${valorFmt ? `Recebemos o pagamento de <strong>${valorFmt}</strong>. ` : ''}Você já está oficialmente inscrito(a) na Mentoria Bastidores da Sindicatura — Turma 01 · 2027.
         </p>
         <p style="font-size:15px;line-height:1.65;color:#1A1C29;margin:0 0 22px">
           <strong>Próximo passo:</strong> crie sua senha na Área de Membros pra acessar a Sala da Mentoria, o calendário das aulas e todos os materiais exclusivos.
@@ -457,7 +457,7 @@ async function sendWelcomeEmail({email, nome, modalidade, sessionAmount}) {
         </p>
         <hr style="border:none;border-top:1px dashed #E8E2D8;margin:28px 0">
         <p style="font-size:13px;line-height:1.6;color:#1A1C29;margin:0 0 8px">
-          As aulas começam em <strong>setembro de 2026</strong>, terças às 07h30 (horário de Brasília). O link do Microsoft Teams está disponível na sua área de membros assim que você criar a senha.
+          As aulas começam em <strong>março de 2027</strong>, terças às 07h30 (horário de Brasília). O link do Microsoft Teams está disponível na sua área de membros assim que você criar a senha.
         </p>
         <p style="font-size:13px;line-height:1.6;color:#1A1C29;margin:18px 0 0;font-style:italic">
           Qualquer dúvida, é só responder este e-mail.<br><br>
