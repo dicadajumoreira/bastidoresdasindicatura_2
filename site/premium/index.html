@@ -419,7 +419,7 @@
         card: 97, cardParc: 97 / 12,
         pix: 87.30,
         features: [
-          {t: 'Os 14 guias Bastidores — acesso vitalício'},
+          {t: 'Os 14 guias Bastidores, acesso pra sempre'},
           {t: 'Todo material novo que lançarmos (pra sempre, sem pagar de novo)'},
           {t: 'Área de Membros privativa com login'},
           {t: 'Certificado de participação (em breve)', future: true},
@@ -437,7 +437,7 @@
           {t: 'Tudo que vem no Básico'},
           {t: 'Encontro mensal ao vivo comigo (60 minutos)'},
           {t: 'Encontros gravados ficam disponíveis na Área de Membros'},
-          {t: 'Grupo WhatsApp VIP — comunidade fechada'},
+          {t: 'Grupo VIP no WhatsApp (comunidade fechada)'},
           {t: 'Prioridade no atendimento por WhatsApp'},
           {t: 'Certificado de participação (em breve)', future: true},
         ],
@@ -463,12 +463,12 @@
     ];
 
     const FAQ = [
-      {q: 'Qual a diferença entre Básico e Plus?', a: 'Básico (R$ 97) te dá acesso vitalício aos 14 guias e a todo material novo. Plus (R$ 197) acrescenta um encontro mensal ao vivo comigo (60 minutos) + grupo WhatsApp VIP + acesso ao acervo gravado dos encontros. Se amanhã quiser subir pro Plus, dá — a diferença é creditada.'},
-      {q: 'Já baixei alguns PDFs gratuitamente. Vale a pena pagar?', a: 'Vale se você quer todos os 14 de uma vez + tudo que eu lançar daqui pra frente. O que você já baixou grátis continua seu, pra sempre. O Premium te dá acesso automático a cada guia novo sem precisar preencher formulário de novo, organizado em uma biblioteca com login.'},
-      {q: 'Quanto tempo dura o acesso?', a: 'Pra sempre. Um pagamento único, acesso vitalício. Nada de assinatura mensal.'},
-      {q: 'Como funcionam os encontros do Plus?', a: 'Um encontro ao vivo por mês, 60 minutos, no Microsoft Teams. Agenda divulgada na Área de Membros. Todos ficam gravados na sua biblioteca pra rever quando quiser — então se faltar em um, não perde o conteúdo.'},
-      {q: 'Posso pedir reembolso?', a: 'Garantia de 7 dias. Se não gostar, é só mandar um e-mail pra contato@dicadajumoreira.com.br e devolvo 100%.'},
-      {q: 'Como funciona o pagamento?', a: 'Via Stripe (mesma plataforma de empresas tipo Amazon e Shopify). Pix libera na hora com ~10% de desconto; cartão em até 12x sem juros libera assim que o pagamento é confirmado.'},
+      {q: 'Qual a diferença entre Básico e Plus?', a: 'No Básico (R$ 97) você tem os 14 guias pra sempre e todo material novo que eu for lançando. No Plus (R$ 197), além disso tem um encontro meu ao vivo por mês (60 minutos), o grupo VIP no WhatsApp e os encontros ficam gravados na sua biblioteca. Se depois você quiser subir do Básico pro Plus, a diferença é creditada.'},
+      {q: 'Já baixei alguns PDFs gratuitamente. Vale a pena pagar?', a: 'Depende. Os PDFs que você já baixou continuam seus. Quem paga o Premium quer o resto, não precisar preencher formulário pra cada guia novo, e saber que vai receber o que eu lançar de novo sem pensar nisso. Tudo numa biblioteca com login.'},
+      {q: 'Quanto tempo dura o acesso?', a: 'Pra sempre. Paga uma vez, acesso pra sempre. Nada de mensalidade.'},
+      {q: 'Como funcionam os encontros do Plus?', a: 'Uma vez por mês, 60 minutos, no Microsoft Teams. Calendário na Área de Membros. Fica tudo gravado lá dentro — se você faltar, vê depois.'},
+      {q: 'Posso pedir reembolso?', a: 'Garantia de 7 dias. Se não gostar, manda um e-mail pra contato@dicadajumoreira.com.br e eu devolvo tudo.'},
+      {q: 'Como funciona o pagamento?', a: 'Via Stripe, o processador do Shopify e vários outros. Pix libera na hora com 10% off. Cartão libera assim que o pagamento é aprovado, em até 12x sem juros.'},
     ];
 
     const fmtBRL = (v) => 'R$ ' + v.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
@@ -546,7 +546,7 @@
             <span className="pr-hero-eyebrow">Biblioteca Premium · Acesso vitalício</span>
             <h1 className="pr-hero-title">Toda a Biblioteca, <em>pra sempre.</em></h1>
             <p className="pr-hero-lead">
-              Os 14 guias Bastidores reunidos num só lugar, com acesso vitalício. E todo material novo que eu lançar daqui pra frente entra automaticamente na sua biblioteca — sem pagar de novo.
+              Os 14 guias juntos num lugar só, com acesso pra sempre. Todo material novo que eu lançar daqui pra frente também entra na sua biblioteca. Você não paga de novo.
             </p>
             <a href="#planos" className="pr-hero-anchor">
               <span>Escolher meu plano</span>

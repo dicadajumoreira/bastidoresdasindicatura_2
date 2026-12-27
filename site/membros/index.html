@@ -474,6 +474,42 @@
       overflow: hidden;
     }
 
+    /* Cadeado: material bloqueado */
+    .mb-poster-locked .mb-poster-thumb {
+      filter: grayscale(0.5) brightness(0.55);
+    }
+    .mb-poster-locked:hover .mb-poster-thumb {
+      filter: grayscale(0.2) brightness(0.75);
+    }
+    .mb-poster-lock {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      background: rgba(10,11,16,0.85);
+      border: 1px solid rgba(218,189,169,0.4);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--sand);
+      transition: transform 220ms, background 220ms;
+    }
+    .mb-poster-locked:hover .mb-poster-lock {
+      background: var(--sand-deep);
+      color: #fff;
+      transform: translate(-50%, -50%) scale(1.08);
+    }
+    .mb-poster-lock-label {
+      position: absolute;
+      bottom: 8px; left: 8px; right: 8px;
+      text-align: center;
+      font-size: 9px; font-weight: 800;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--sand);
+      background: rgba(10,11,16,0.75);
+      padding: 4px 6px;
+      pointer-events: none;
+    }
+
     .mb-poster-quiz .mb-poster-thumb {
       background: linear-gradient(135deg, var(--sand-deep) 0%, var(--sand) 100%);
       display: flex; align-items: center; justify-content: center;
@@ -1157,7 +1193,7 @@
       volume: 'Quiz',
       eyebrow: 'Arquétipos · Descubra seu perfil',
       titulo: 'Que tipo de síndico você é?',
-      desc: 'Faça o quiz de 10 perguntas pra descobrir seu arquétipo de gestão. No fim, libero aqui o e-book do seu perfil — só pra você.',
+      desc: 'Faça o quiz de 10 perguntas pra descobrir seu arquétipo de gestão. No fim, libero aqui o e-book do seu perfil, só pra você.',
       pdf: null,
       landing: '/quiz/',
       tags: ['arquetipos'],
@@ -1343,6 +1379,7 @@
                       premium: !!fresh.premium,
                       premiumAt: fresh.premiumAt || data.premiumAt || null,
                       premiumTier: fresh.premiumTier || data.premiumTier || null,
+                      origens: Array.isArray(fresh.origens) ? fresh.origens : (data.origens || []),
                     };
                     sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next));
                     setMember(next);
@@ -1353,6 +1390,44 @@
           }
         } catch {}
         setLoading(false);
+      }, []);
+
+      // Revalida ao voltar o foco pra pegar inscricoes novas que o membro
+      // fez em outra aba (novas origens desbloqueiam cadeados na hora).
+      React.useEffect(() => {
+        const onFocus = async () => {
+          if (document.visibilityState !== 'visible') return;
+          const saved = sessionStorage.getItem(STORAGE_KEY);
+          if (!saved) return;
+          try {
+            const data = JSON.parse(saved);
+            if (!data.token || Date.now() >= data.exp) return;
+            const {ok, data: fresh} = await post('/.netlify/functions/membros-validate', {token: data.token});
+            if (ok && fresh.ok) {
+              const next = {
+                ...data,
+                nome: fresh.nome || data.nome,
+                perfil: fresh.perfil || data.perfil || null,
+                perfil_nome: fresh.perfil_nome || data.perfil_nome || null,
+                mentoria: !!fresh.mentoria,
+                mentoriaModalidade: fresh.mentoriaModalidade || data.mentoriaModalidade || null,
+                mentoriaConfig: fresh.mentoriaConfig || data.mentoriaConfig || null,
+                premium: !!fresh.premium,
+                premiumAt: fresh.premiumAt || data.premiumAt || null,
+                premiumTier: fresh.premiumTier || data.premiumTier || null,
+                origens: Array.isArray(fresh.origens) ? fresh.origens : (data.origens || []),
+              };
+              sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+              setMember(next);
+            }
+          } catch {}
+        };
+        document.addEventListener('visibilitychange', onFocus);
+        window.addEventListener('focus', onFocus);
+        return () => {
+          document.removeEventListener('visibilitychange', onFocus);
+          window.removeEventListener('focus', onFocus);
+        };
       }, []);
 
       const doLogin = async (e) => {
@@ -1380,6 +1455,7 @@
           premium: !!data.premium,
           premiumAt: data.premiumAt || null,
           premiumTier: data.premiumTier || null,
+          origens: Array.isArray(data.origens) ? data.origens : [],
           exp: Date.now() + 7 * 24 * 60 * 60 * 1000,
         };
         sessionStorage.setItem(STORAGE_KEY, JSON.stringify(session));
@@ -1466,18 +1542,40 @@
       const ATUACOES = ['Síndico profissional', 'Síndico morador', 'Gestor condominial', 'Administradora', 'Conselheiro', 'Outro'];
       const UFS = ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'];
 
-      // Catálogo dinâmico baseado no perfil do membro:
-      // - sem quiz feito → grupo Arquétipos mostra só o QUIZ_CARD
-      // - quiz feito → grupo Arquétipos mostra SÓ o arquétipo correspondente
+      // Catálogo: mostra TODOS os materiais. Bloqueio e desbloqueio
+      // sao decididos em `isUnlocked(m)` abaixo.
       const userPerfil = member && (member.perfil_nome || member.perfil) ? String(member.perfil_nome || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '') : null;
       const arquetipoCard = userPerfil
         ? MATERIAIS.find((m) => m.tags.includes('arquetipos') && m.arquetipoKey === userPerfil)
         : null;
+      // Inclui todos os 22 materiais + Quiz card se o membro ainda nao fez
       const visibleMateriais = [
-        ...MATERIAIS.filter((m) => !m.tags.includes('arquetipos')),
-        ...(arquetipoCard ? [arquetipoCard] : (userPerfil ? [] : [QUIZ_CARD])),
+        ...MATERIAIS,
+        ...(userPerfil ? [] : [QUIZ_CARD]),
       ];
       const filtered = filtro === 'todos' ? visibleMateriais : visibleMateriais.filter((m) => m.tags.includes(filtro));
+
+      // === Bloqueio / Desbloqueio ===
+      // - Premium (Basico ou Plus) desbloqueia TUDO
+      // - Quiz sempre desbloqueado (eh gratis)
+      // - Arquetipos: desbloqueado SE for o arquetipo do membro
+      // - Guias/E-books/Manuais/Checklists: desbloqueado SE o email do
+      //   membro estiver na lista de origens (lead ja se inscreveu antes)
+      const memberOrigensSet = React.useMemo(
+        () => new Set((member && Array.isArray(member.origens)) ? member.origens.map(String) : []),
+        [member]
+      );
+      const originFromLanding = (landing) => String(landing || '').replace(/\//g, '');
+      const isUnlocked = (m) => {
+        if (!m) return false;
+        if (member && member.premium) return true;
+        if (m.isQuiz) return true;
+        if (m.tags && m.tags.includes('arquetipos')) {
+          return !!(arquetipoCard && m.arquetipoKey === arquetipoCard.arquetipoKey);
+        }
+        const origem = originFromLanding(m.landing);
+        return memberOrigensSet.has(origem);
+      };
 
       // === LOADING ===
       if (loading) {
@@ -1620,7 +1718,7 @@
                   Bem-vindo(a), <em>{firstName}</em>.
                 </h2>
                 <p className="mb-mentoria-lead">
-                  Você está oficialmente inscrito(a) na <strong style={{color: 'var(--offwhite)'}}>Mentoria Bastidores da Sindicatura · Turma 01 · 2026</strong>. Sua Sala da Mentoria já está liberada na sua área de membros — abaixo você vê o calendário completo das aulas e os links de acesso.
+                  Você está oficialmente inscrito(a) na <strong style={{color: 'var(--offwhite)'}}>Mentoria Bastidores da Sindicatura · Turma 01 · 2026</strong>. Sua Sala da Mentoria já está liberada na sua área de membros. Abaixo você vê o calendário completo das aulas e os links de acesso.
                 </p>
                 <div className="mb-mentoria-meta-grid">
                   <div className="mb-mentoria-meta-item">
@@ -1665,7 +1763,7 @@
               <span className="mb-mentoria-eyebrow">Mentoria Bastidores da Sindicatura · Turma 01 · 2026</span>
               <h2 className="mb-mentoria-title">Quer ir <em>além</em> dos materiais?</h2>
               <p className="mb-mentoria-lead">
-                Olá, <strong style={{color: 'var(--sand)'}}>{firstName}</strong>. Você já tem acesso à biblioteca completa — mas a Mentoria é onde acontece a transformação real. Encontros ao vivo todas as terças, comunidade pequena que se conhece e suporte direto comigo. <strong>Turma 01 começa em setembro de 2026 · vagas limitadas.</strong>
+                Olá, <strong style={{color: 'var(--sand)'}}>{firstName}</strong>. A biblioteca inteira já é sua. A Mentoria é onde o conteúdo vira prática: encontros ao vivo todas as terças, turma pequena, que se conhece, e suporte direto comigo. <strong>Turma 01 começa em setembro de 2026 · vagas limitadas.</strong>
               </p>
               <ul style={{margin: '14px 0 18px', padding: 0, listStyle: 'none', fontSize: 13, lineHeight: 1.6, color: 'rgba(247,245,242,0.78)'}}>
                 <li style={{marginBottom: 6}}>✓ 12 aulas ao vivo no Microsoft Teams</li>
@@ -1725,6 +1823,7 @@
                         premium: !!fresh.premium,
                         premiumAt: fresh.premiumAt || member.premiumAt || null,
                         premiumTier: fresh.premiumTier || member.premiumTier || null,
+                        origens: Array.isArray(fresh.origens) ? fresh.origens : (member.origens || []),
                       };
                       sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next));
                       setMember(next);
@@ -1832,7 +1931,7 @@
                         </>
                       ) : (
                         <>
-                          Turma 01 começa em <strong style={{color: 'var(--sand)'}}>setembro de 2026</strong> · <strong style={{color: 'var(--sand)'}}>{member.mentoriaConfig.horario || 'Terças, 07h30 às 09h00 (Brasília)'}</strong>. {aulasFuturas} {aulasFuturas === 1 ? 'aula' : 'aulas'} confirmadas no calendário abaixo — quando você garantir sua vaga, tudo isto aqui desbloqueia.
+                          Turma 01 começa em <strong style={{color: 'var(--sand)'}}>setembro de 2026</strong> · <strong style={{color: 'var(--sand)'}}>{member.mentoriaConfig.horario || 'Terças, 07h30 às 09h00 (Brasília)'}</strong>. {aulasFuturas} {aulasFuturas === 1 ? 'aula' : 'aulas'} já confirmadas no calendário abaixo. Quando garantir sua vaga, tudo isto aqui desbloqueia.
                         </>
                       )}
                     </p>
@@ -1935,25 +2034,37 @@
           )}
 
           {loggedView === 'library' && (() => {
-            const featured = visibleMateriais.find((m) => !m.isQuiz) || visibleMateriais[0];
-            const rows = buildRows(visibleMateriais, userPerfil);
+            // Featured: priorizar materiais que o membro JA TEM.
+            // Se ele nao tem nenhum, mostra o mais recente (como teaser de upgrade).
+            const unlockedFirst = visibleMateriais.filter((m) => !m.isQuiz && isUnlocked(m));
+            const featured = unlockedFirst[0] || visibleMateriais.find((m) => !m.isQuiz) || visibleMateriais[0];
+            const featuredUnlocked = featured && isUnlocked(featured);
+            // Row "Seus materiais" (so pra quem NAO e Premium e tem pelo menos 1 desbloqueado)
+            const seusMateriais = (!member.premium && unlockedFirst.length > 0) ? unlockedFirst : null;
+            // Dentro de cada row categorizada, ordenar desbloqueados primeiro
+            const sortByUnlock = (items) => {
+              const a = items.filter((m) => isUnlocked(m));
+              const b = items.filter((m) => !isUnlocked(m));
+              return [...a, ...b];
+            };
+            const rows = buildRows(visibleMateriais, userPerfil).map((r) => ({...r, items: sortByUnlock(r.items)}));
             return (
               <>
                 {featured && (
                   <section className="mb-featured">
                     <div
                       className="mb-featured-thumb"
-                      style={featured.thumb ? {cursor: 'pointer'} : {}}
-                      onClick={() => featured.thumb && setPreview(featured)}
+                      style={{cursor: 'pointer', ...(featuredUnlocked ? {} : {filter: 'grayscale(0.4) brightness(0.65)'})}}
+                      onClick={() => setPreview(featured)}
                     >
                       {featured.thumb && <img src={featured.thumb} alt={featured.titulo} />}
                     </div>
                     <div className="mb-featured-content">
-                      <span className="mb-featured-badge">Novidade · {featured.volume}</span>
+                      <span className="mb-featured-badge">{featuredUnlocked ? `${featured.volume} · Em destaque` : `${featured.volume} · Pra desbloquear`}</span>
                       <h1 className="mb-featured-title">{featured.titulo}</h1>
                       <p className="mb-featured-desc">{featured.desc}</p>
                       <div className="mb-featured-actions">
-                        {featured.pdf && (
+                        {featuredUnlocked && featured.pdf && (
                           <a className="mb-featured-cta" href={featured.pdf} target="_blank" rel="noreferrer" onClick={() => markSeen(featured.volume)}>
                             Ler agora
                             <svg width="14" height="10" viewBox="0 0 18 12" fill="none">
@@ -1961,8 +2072,53 @@
                             </svg>
                           </a>
                         )}
-                        <button className="mb-featured-cta is-ghost" onClick={() => setPreview(featured)}>Ver detalhes</button>
+                        {!featuredUnlocked && featured.landing && !featured.tags.includes('arquetipos') && (
+                          <a className="mb-featured-cta" href={featured.landing} target="_blank" rel="noreferrer">
+                            Desbloquear grátis
+                          </a>
+                        )}
+                        {!featuredUnlocked && (
+                          <a className="mb-featured-cta is-ghost" href="/premium/">
+                            Liberar tudo com o Premium
+                          </a>
+                        )}
+                        {featuredUnlocked && (
+                          <button className="mb-featured-cta is-ghost" onClick={() => setPreview(featured)}>Ver detalhes</button>
+                        )}
                       </div>
+                    </div>
+                  </section>
+                )}
+
+                {seusMateriais && (
+                  <section className="mb-row">
+                    <div className="mb-row-head">
+                      <h2 className="mb-row-title">Seus <em>materiais</em></h2>
+                      <span className="mb-row-count">{seusMateriais.length} liberado{seusMateriais.length === 1 ? '' : 's'}</span>
+                    </div>
+                    <div className="mb-row-scroll">
+                      {seusMateriais.map((m) => {
+                        const isNew = NEW_VOLUMES.has(m.volume);
+                        const isDone = seen.has(m.volume);
+                        return (
+                          <button key={'seus-' + m.volume} className="mb-poster" onClick={() => setPreview(m)}>
+                            <div className="mb-poster-thumb">
+                              {m.thumb && <img src={m.thumb} alt={m.titulo} loading="lazy" />}
+                              <span className="mb-poster-vol-corner">{m.volume}</span>
+                              {isNew && <span className="mb-poster-badge">Novo</span>}
+                              {isDone && <span className="mb-poster-done" title="Você já leu" />}
+                              <div className="mb-poster-overlay">
+                                <span className="mb-poster-overlay-vol">{m.volume}</span>
+                                <h3 className="mb-poster-overlay-title">{m.titulo}</h3>
+                              </div>
+                            </div>
+                            <div className="mb-poster-caption">
+                              <span className="mb-poster-caption-eyebrow">{m.eyebrow}</span>
+                              <div className="mb-poster-caption-title">{m.titulo}</div>
+                            </div>
+                          </button>
+                        );
+                      })}
                     </div>
                   </section>
                 )}
@@ -1973,7 +2129,7 @@
                       <span className="mb-upgrade-banner-eyebrow">Biblioteca Premium · Acesso vitalício</span>
                       <h2 className="mb-upgrade-banner-title">Quer garantir <em>tudo que vier</em> no futuro?</h2>
                       <p className="mb-upgrade-banner-desc">
-                        Com o Premium você passa a receber automaticamente todo guia novo que eu lançar daqui pra frente — mais certificado, encontros ao vivo e grupo VIP. A partir de R$ 97, pagamento único.
+                        Com o Premium você recebe todo guia novo que eu for lançando, sem precisar preencher formulário de novo. Tem também certificado, encontros ao vivo e grupo VIP. A partir de R$ 97, você paga uma vez só.
                       </p>
                     </div>
                     <a className="mb-upgrade-banner-cta" href="/premium/">
@@ -1995,8 +2151,14 @@
                       {row.items.map((m) => {
                         const isNew = NEW_VOLUMES.has(m.volume);
                         const isDone = seen.has(m.volume);
+                        const unlocked = isUnlocked(m);
                         return (
-                          <button key={m.volume} className={'mb-poster' + (m.isQuiz ? ' mb-poster-quiz' : '')} onClick={() => setPreview(m)}>
+                          <button
+                            key={m.volume}
+                            className={'mb-poster' + (m.isQuiz ? ' mb-poster-quiz' : '') + (unlocked ? '' : ' mb-poster-locked')}
+                            onClick={() => setPreview(m)}
+                            title={unlocked ? m.titulo : 'Material bloqueado, clique pra desbloquear'}
+                          >
                             <div className="mb-poster-thumb">
                               {m.isQuiz ? (
                                 <span className="mb-poster-thumb-icon">?</span>
@@ -2004,12 +2166,26 @@
                                 <img src={m.thumb} alt={m.titulo} loading="lazy" />
                               ) : null}
                               <span className="mb-poster-vol-corner">{m.volume}</span>
-                              {isNew && <span className="mb-poster-badge">Novo</span>}
-                              {isDone && <span className="mb-poster-done" title="Você já leu" />}
-                              <div className="mb-poster-overlay">
-                                <span className="mb-poster-overlay-vol">{m.volume}</span>
-                                <h3 className="mb-poster-overlay-title">{m.titulo}</h3>
-                              </div>
+                              {isNew && unlocked && <span className="mb-poster-badge">Novo</span>}
+                              {isDone && unlocked && <span className="mb-poster-done" title="Você já leu" />}
+                              {!unlocked && (
+                                <>
+                                  <span className="mb-poster-lock" aria-hidden="true">
+                                    <svg width="18" height="20" viewBox="0 0 18 20" fill="none">
+                                      <path d="M4 9V6a5 5 0 0 1 10 0v3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/>
+                                      <rect x="2" y="9" width="14" height="10" rx="1.5" stroke="currentColor" strokeWidth="1.6"/>
+                                      <circle cx="9" cy="14" r="1.2" fill="currentColor"/>
+                                    </svg>
+                                  </span>
+                                  <span className="mb-poster-lock-label">Bloqueado</span>
+                                </>
+                              )}
+                              {unlocked && (
+                                <div className="mb-poster-overlay">
+                                  <span className="mb-poster-overlay-vol">{m.volume}</span>
+                                  <h3 className="mb-poster-overlay-title">{m.titulo}</h3>
+                                </div>
+                              )}
                             </div>
                             <div className="mb-poster-caption">
                               <span className="mb-poster-caption-eyebrow">{m.eyebrow}</span>
@@ -2022,56 +2198,93 @@
                   </section>
                 ))}
 
-                {preview && (
-                  <div className="mb-modal-bd" onClick={() => setPreview(null)}>
-                    <div className="mb-modal" onClick={(e) => e.stopPropagation()}>
-                      <button className="mb-modal-close" onClick={() => setPreview(null)}>×</button>
-                      <div className="mb-modal-poster">
-                        {preview.isQuiz ? (
-                          <div style={{width:'100%',height:'100%',display:'flex',alignItems:'center',justifyContent:'center',background:'linear-gradient(135deg, var(--sand-deep), var(--sand))'}}>
-                            <span style={{fontFamily:'Bodoni Moda,Georgia,serif',fontStyle:'italic',fontSize:72,color:'#fff'}}>?</span>
-                          </div>
-                        ) : preview.thumb ? (
-                          <img src={preview.thumb} alt={preview.titulo} />
-                        ) : null}
-                      </div>
-                      <div className="mb-modal-body">
-                        <div className="mb-modal-eyebrow">{preview.eyebrow}</div>
-                        <h2 className="mb-modal-title">{preview.titulo}</h2>
-                        <p className="mb-modal-desc">{preview.desc}</p>
-                        <div className="mb-modal-actions">
+                {preview && (() => {
+                  const unlocked = isUnlocked(preview);
+                  return (
+                    <div className="mb-modal-bd" onClick={() => setPreview(null)}>
+                      <div className="mb-modal" onClick={(e) => e.stopPropagation()}>
+                        <button className="mb-modal-close" onClick={() => setPreview(null)}>×</button>
+                        <div className="mb-modal-poster" style={!unlocked ? {filter: 'grayscale(0.4) brightness(0.65)'} : {}}>
                           {preview.isQuiz ? (
-                            <a className="mb-featured-cta" href={preview.landing} target="_blank" rel="noreferrer" onClick={() => setPreview(null)}>
-                              Fazer o Quiz
-                            </a>
-                          ) : (
-                            <>
-                              {preview.pdf && (
-                                <a className="mb-featured-cta" href={preview.pdf} target="_blank" rel="noreferrer" onClick={() => {markSeen(preview.volume); setPreview(null);}}>
-                                  Ler agora
-                                </a>
-                              )}
-                              {preview.landing && (
-                                <a className="mb-featured-cta is-ghost" href={preview.landing} target="_blank" rel="noreferrer">
-                                  Ver página
-                                </a>
-                              )}
-                              {seen.has(preview.volume) ? (
-                                <button className="mb-featured-cta is-ghost" onClick={() => {unmarkSeen(preview.volume); setPreview(null);}}>
-                                  Marcar como não lido
-                                </button>
-                              ) : (
-                                <button className="mb-featured-cta is-ghost" onClick={() => {markSeen(preview.volume); setPreview(null);}}>
-                                  Marcar como lido
-                                </button>
-                              )}
-                            </>
+                            <div style={{width:'100%',height:'100%',display:'flex',alignItems:'center',justifyContent:'center',background:'linear-gradient(135deg, var(--sand-deep), var(--sand))'}}>
+                              <span style={{fontFamily:'Bodoni Moda,Georgia,serif',fontStyle:'italic',fontSize:72,color:'#fff'}}>?</span>
+                            </div>
+                          ) : preview.thumb ? (
+                            <img src={preview.thumb} alt={preview.titulo} />
+                          ) : null}
+                        </div>
+                        <div className="mb-modal-body">
+                          {!unlocked && (
+                            <div style={{display:'inline-flex',alignItems:'center',gap:8,background:'rgba(218,189,169,0.14)',color:'var(--sand)',padding:'6px 12px',fontSize:10,letterSpacing:'0.22em',textTransform:'uppercase',fontWeight:800,marginBottom:14}}>
+                              <svg width="12" height="14" viewBox="0 0 18 20" fill="none" aria-hidden="true">
+                                <path d="M4 9V6a5 5 0 0 1 10 0v3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
+                                <rect x="2" y="9" width="14" height="10" rx="1.5" stroke="currentColor" strokeWidth="1.8"/>
+                                <circle cx="9" cy="14" r="1.3" fill="currentColor"/>
+                              </svg>
+                              Material bloqueado
+                            </div>
                           )}
+                          <div className="mb-modal-eyebrow">{preview.eyebrow}</div>
+                          <h2 className="mb-modal-title">{preview.titulo}</h2>
+                          <p className="mb-modal-desc">{preview.desc}</p>
+
+                          {!unlocked && !preview.isQuiz && (
+                            <p style={{fontSize:13,color:'rgba(247,245,242,0.55)',marginTop:-10,marginBottom:22,fontStyle:'italic'}}>
+                              {preview.tags && preview.tags.includes('arquetipos')
+                                ? 'Esse arquétipo é liberado só pra quem fez o quiz e descobriu que esse é o perfil dele. Ou você pode liberar todos os arquétipos de uma vez com o Premium.'
+                                : 'Pra desbloquear, preencha o formulário na página do material (você recebe o PDF na hora, é grátis). Ou libere todos de uma vez com o Premium.'}
+                            </p>
+                          )}
+
+                          <div className="mb-modal-actions">
+                            {preview.isQuiz ? (
+                              <a className="mb-featured-cta" href={preview.landing} target="_blank" rel="noreferrer" onClick={() => setPreview(null)}>
+                                Fazer o Quiz
+                              </a>
+                            ) : !unlocked ? (
+                              <>
+                                {preview.tags && preview.tags.includes('arquetipos') ? (
+                                  <a className="mb-featured-cta" href="/quiz/" target="_blank" rel="noreferrer" onClick={() => setPreview(null)}>
+                                    Fazer o Quiz
+                                  </a>
+                                ) : preview.landing && (
+                                  <a className="mb-featured-cta" href={preview.landing} target="_blank" rel="noreferrer" onClick={() => setPreview(null)}>
+                                    Desbloquear grátis
+                                  </a>
+                                )}
+                                <a className="mb-featured-cta is-ghost" href="/premium/" onClick={() => setPreview(null)}>
+                                  Liberar tudo com o Premium
+                                </a>
+                              </>
+                            ) : (
+                              <>
+                                {preview.pdf && (
+                                  <a className="mb-featured-cta" href={preview.pdf} target="_blank" rel="noreferrer" onClick={() => {markSeen(preview.volume); setPreview(null);}}>
+                                    Ler agora
+                                  </a>
+                                )}
+                                {preview.landing && (
+                                  <a className="mb-featured-cta is-ghost" href={preview.landing} target="_blank" rel="noreferrer">
+                                    Ver página
+                                  </a>
+                                )}
+                                {seen.has(preview.volume) ? (
+                                  <button className="mb-featured-cta is-ghost" onClick={() => {unmarkSeen(preview.volume); setPreview(null);}}>
+                                    Marcar como não lido
+                                  </button>
+                                ) : (
+                                  <button className="mb-featured-cta is-ghost" onClick={() => {markSeen(preview.volume); setPreview(null);}}>
+                                    Marcar como lido
+                                  </button>
+                                )}
+                              </>
+                            )}
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                )}
+                  );
+                })()}
               </>
             );
           })()}

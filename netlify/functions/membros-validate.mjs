@@ -58,6 +58,7 @@ export default async (req) => {
     premium: !!lookup.lead.premium,
     premiumAt: lookup.lead.premiumAt || null,
     premiumTier: lookup.lead.premiumTier || (lookup.lead.premium ? 'basico' : null),
+    origens: Array.isArray(lookup.lead.origens) ? lookup.lead.origens : (lookup.lead.origem ? [lookup.lead.origem] : []),
   });
 };
 

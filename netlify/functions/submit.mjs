@@ -128,6 +128,11 @@ export default async (req) => {
       const idx = await idxStore.get('index', {type: 'json'});
       if (idx && idx.byEmail) {
         const existing = idx.byEmail[emailNorm];
+        // Une origens (array): acumula todas as landings onde o e-mail se
+        // inscreveu, pra Area de Membros saber o que esta desbloqueado.
+        const prevOrigens = Array.isArray(existing?.origens) ? existing.origens : [];
+        const nextOrigensSet = new Set(prevOrigens.map(String));
+        if (lead.origem) nextOrigensSet.add(String(lead.origem));
         idx.byEmail[emailNorm] = {
           id: lead.id,
           nome: lead.nome || (existing?.nome || ''),
@@ -139,6 +144,11 @@ export default async (req) => {
           perfil_nome: lead.perfil_nome || existing?.perfil_nome || null,
           // Preserva flag de Mentoria (definida pelo admin)
           mentoria: !!(lead.mentoria || existing?.mentoria),
+          // Preserva flag de Premium
+          premium: !!(lead.premium || existing?.premium),
+          premiumTier: (lead.premiumTier === 'plus' || existing?.premiumTier === 'plus')
+            ? 'plus' : (lead.premiumTier || existing?.premiumTier || null),
+          origens: Array.from(nextOrigensSet),
         };
         idx.count = Object.keys(idx.byEmail).length;
         idx.lastIncrementalAt = new Date().toISOString();

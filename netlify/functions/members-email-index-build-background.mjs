@@ -15,6 +15,13 @@ export const config = {
   ],
 };
 
+function unionArrays(a, b) {
+  const s = new Set();
+  (a || []).forEach(x => x && s.add(String(x)));
+  (b || []).forEach(x => x && s.add(String(x)));
+  return Array.from(s);
+}
+
 export default async (req) => {
   const leads = getStore({name: 'leads', consistency: 'strong'});
   const indexStore = getStore({name: 'members-email-index', consistency: 'strong'});
@@ -54,6 +61,9 @@ export default async (req) => {
           perfil_nome: v.perfil_nome || null,
           mentoria: !!v.mentoria,
           mentoriaModalidade: v.mentoria ? (v.mentoriaModalidade || null) : null,
+          premium: !!v.premium,
+          premiumTier: v.premiumTier || null,
+          origens: v.origem ? [v.origem] : [],
         };
         if (!existing) {
           byEmail[email] = base;
@@ -63,15 +73,29 @@ export default async (req) => {
           if (!base.perfil && existing.perfil) byEmail[email].perfil = existing.perfil;
           // Mentoria é OR: se qualquer entrada marca, o membro tem acesso
           byEmail[email].mentoria = base.mentoria || !!existing.mentoria;
+          byEmail[email].premium = base.premium || !!existing.premium;
+          // Mantem o tier maior (plus > basico)
+          byEmail[email].premiumTier = (base.premiumTier === 'plus' || existing.premiumTier === 'plus')
+            ? 'plus' : (base.premiumTier || existing.premiumTier || null);
+          // Une todas as origens dos dois registros
+          byEmail[email].origens = unionArrays(base.origens, existing.origens);
         } else if (isActive === existingActive) {
           if (!existing.perfil_nome && base.perfil_nome) byEmail[email].perfil_nome = base.perfil_nome;
           if (!existing.perfil && base.perfil) byEmail[email].perfil = base.perfil;
           byEmail[email].mentoria = !!existing.mentoria || base.mentoria;
+          byEmail[email].premium = !!existing.premium || base.premium;
+          byEmail[email].premiumTier = (existing.premiumTier === 'plus' || base.premiumTier === 'plus')
+            ? 'plus' : (existing.premiumTier || base.premiumTier || null);
+          byEmail[email].origens = unionArrays(existing.origens, base.origens);
           if (v.createdAt && (!existing.createdAt || v.createdAt > existing.createdAt)) {
+            const mergedOrigens = unionArrays(existing.origens, base.origens);
             byEmail[email] = {...base,
               perfil: existing.perfil || base.perfil,
               perfil_nome: existing.perfil_nome || base.perfil_nome,
               mentoria: !!existing.mentoria || base.mentoria,
+              premium: !!existing.premium || base.premium,
+              premiumTier: byEmail[email].premiumTier,
+              origens: mergedOrigens,
               nome: v.nome || existing.nome,
             };
           }

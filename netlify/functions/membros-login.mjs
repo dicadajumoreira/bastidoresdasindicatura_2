@@ -69,6 +69,7 @@ export default async (req) => {
     premium: !!lead.premium,
     premiumAt: lead.premiumAt || null,
     premiumTier: lead.premiumTier || (lead.premium ? 'basico' : null),
+    origens: Array.isArray(lead.origens) ? lead.origens : (lead.origem ? [lead.origem] : []),
   });
 };
 

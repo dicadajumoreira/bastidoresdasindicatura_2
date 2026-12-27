@@ -30,7 +30,7 @@ export async function findLeadByEmail(email) {
       if (entry.unsubscribed || entry.ativo === false) {
         return {lead: null, indexMissing: false};
       }
-      return {lead: {perfil: null, perfil_nome: null, mentoria: false, mentoriaModalidade: null, ...entry}, indexMissing: false};
+      return {lead: {perfil: null, perfil_nome: null, mentoria: false, mentoriaModalidade: null, premium: false, premiumTier: null, origens: [], ...entry}, indexMissing: false};
     }
   } catch (err) {
     console.error('[members-email-index] cache read failed:', err.message);
@@ -46,6 +46,9 @@ export async function findLeadByEmail(email) {
   let mentoria = false;
   let mentoriaModalidade = null;
   let anyInactive = false;
+  let premium = false;
+  let premiumTier = null;
+  const origensSet = new Set();
   try {
     const leads = getStore({name: 'leads', consistency: 'strong'});
     const list = await leads.list();
@@ -84,14 +87,25 @@ export async function findLeadByEmail(email) {
           if (v.mentoriaModalidade === 'executive') mentoriaModalidade = 'executive';
           else if (!mentoriaModalidade && v.mentoriaModalidade) mentoriaModalidade = v.mentoriaModalidade;
         }
+        if (v.premium === true) {
+          premium = true;
+          if (v.premiumTier === 'plus') premiumTier = 'plus';
+          else if (!premiumTier && v.premiumTier) premiumTier = v.premiumTier;
+        }
+        if (v.origem) origensSet.add(String(v.origem));
       }
-      if (lead && perfil_nome && mentoria) break;
+      // NAO faz early exit ate ter varrido todas as submissoes do
+      // e-mail: precisamos acumular todas as origens pra saber o
+      // que esta desbloqueado na Area de Membros.
     }
     if (lead) {
       lead.perfil = perfil;
       lead.perfil_nome = perfil_nome;
       lead.mentoria = mentoria;
       lead.mentoriaModalidade = mentoriaModalidade || (mentoria ? 'experience' : null);
+      lead.premium = premium;
+      lead.premiumTier = premiumTier || (premium ? 'basico' : null);
+      lead.origens = Array.from(origensSet);
     }
     // Se TODAS as aplicações do e-mail estão inativas, retornamos null
     // pra bloquear o login.
