@@ -12,6 +12,7 @@ import { sign } from '../lib/auth-token.mjs';
 import { verifyPassword } from '../lib/password.mjs';
 import { findLeadByEmail } from '../lib/members-email-index.mjs';
 import { loadMentoriaConfig } from '../lib/mentoria-config.mjs';
+import { ofertas } from '../lib/ofertas.mjs';
 
 export const config = {
   path: ['/api/membros-login', '/.netlify/functions/membros-login'],
@@ -71,6 +72,7 @@ export default async (req) => {
     premiumExpired: lead.premiumExpired,
     premiumExpiresAt: lead.premiumExpiresAt,
     plusExpiresAt: lead.plusExpiresAt,
+    ofertas: ofertas(lead),
     origens: Array.isArray(lead.origens) ? lead.origens : (lead.origem ? [lead.origem] : []),
   });
 };

@@ -174,7 +174,7 @@
 
       // Se já está logado, usa o email da sessão
       try {
-        const saved = sessionStorage.getItem('bs-membros-token');
+        const saved = localStorage.getItem('bs-membros-token');
         if (saved) {
           const data = JSON.parse(saved);
           if (data && data.email && data.exp && Date.now() < data.exp) {

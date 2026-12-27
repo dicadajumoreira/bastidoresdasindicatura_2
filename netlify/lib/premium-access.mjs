@@ -5,6 +5,9 @@
 //     ano só começa a contar nesse dia.
 //   - Quem compra de novo antes de vencer soma 1 ano ao que ainda tem.
 //   - O Plus dura o bastante pra caber 12 encontros (e a gravação do último).
+//   - No upgrade (Básico valendo que vira Plus pagando a diferença), a
+//     biblioteca acompanha o Plus, sem somar outro ano.
+//   - A Mentoria inclui o Plus por 1 ano, contado da inscrição.
 //   - Vencido, a conta continua: ficam abertos só os guias pedidos nos
 //     formulários do site.
 //
@@ -55,14 +58,22 @@ function datas(reg) {
   return {biblioteca: ms(reg.premiumExpiresAt), plus: ms(reg.plusExpiresAt)};
 }
 
-function calcular(atual, tier, agora) {
+// O mesmo, contando o Plus que vem com a Mentoria.
+function comMentoria(reg) {
+  const d = datas(reg);
+  if (!reg || !reg.mentoria) return d;
+  const m = calcular({biblioteca: 0, plus: 0}, 'plus', ms(reg.mentoriaAt));
+  return {biblioteca: Math.max(d.biblioteca, m.biblioteca), plus: Math.max(d.plus, m.plus)};
+}
+
+function calcular(atual, tier, agora, upgrade = false) {
   const inicio = (vence) => Math.max(vence > agora ? vence : agora, PRIMEIRO_ENCONTRO);
   let biblioteca = fimDoDia(maisUmAno(inicio(atual.biblioteca)));
   let plus = atual.plus;
   if (tier === 'plus') {
     const de = inicio(atual.plus);
     plus = fimDoDia(Math.max(maisUmAno(de), ultimoDosEncontros(de) + FOLGA_DA_GRAVACAO));
-    biblioteca = Math.max(biblioteca, plus);
+    biblioteca = Math.max(upgrade ? atual.biblioteca : biblioteca, plus);
   }
   return {biblioteca, plus};
 }
@@ -75,11 +86,13 @@ const campos = ({biblioteca, plus}) => ({
 });
 
 // Campos pra gravar depois de uma compra. `atual` é o que a pessoa já tem.
-export function registrarCompra(atual, tier, agora = Date.now()) {
-  return campos(calcular(datas(atual), tier, agora));
+export function registrarCompra(atual, tier, {agora = Date.now(), upgrade = false} = {}) {
+  return campos(calcular(comMentoria(atual), tier, agora, upgrade));
 }
 
 // A mesma pessoa pode ter vários cadastros: vale a maior data de cada um.
+// Só junta o que foi comprado. O Plus da Mentoria não entra aqui, pra sumir
+// junto se a Mentoria for desmarcada no painel.
 export function juntarAcesso(...registros) {
   const todas = registros.map(datas);
   return campos({
@@ -90,7 +103,7 @@ export function juntarAcesso(...registros) {
 
 // O que está valendo agora. É isto que os endpoints devolvem pro membro.
 export function acessoAtual(reg, agora = Date.now()) {
-  const {biblioteca, plus} = datas(reg);
+  const {biblioteca, plus} = comMentoria(reg);
   const premium = biblioteca >= agora;
   return {
     premium,

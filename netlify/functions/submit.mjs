@@ -28,7 +28,7 @@ const MATERIAL_ORIGENS = new Set(['checklist', 'ebook-ia', 'sindico-profissional
 
 // Só o próprio sistema escreve estes campos (compra, painel, descadastro).
 // Se vierem no corpo de um formulário, são ignorados.
-const CAMPOS_DO_SISTEMA = new Set(['id', 'createdAt', 'updatedAt', 'deletedAt', 'status', 'notes', 'ativo', 'unsubscribed', 'unsubscribedAt', 'mentoria', 'mentoriaModalidade', 'premium', 'premiumAt', 'premiumMetodo', 'premiumTier', 'premiumExpiresAt', 'plusExpiresAt', 'referredBy', 'stripeCustomerId', 'stripePayments']);
+const CAMPOS_DO_SISTEMA = new Set(['id', 'createdAt', 'updatedAt', 'deletedAt', 'status', 'notes', 'ativo', 'unsubscribed', 'unsubscribedAt', 'mentoria', 'mentoriaAt', 'mentoriaModalidade', 'premium', 'premiumAt', 'premiumMetodo', 'premiumTier', 'premiumExpiresAt', 'plusExpiresAt', 'referredBy', 'stripeCustomerId', 'stripePayments']);
 
 async function saveWithRetry(store, id, lead, tries = 4) {
   let lastErr;
@@ -152,6 +152,7 @@ export default async (req) => {
           perfil_nome: lead.perfil_nome || existing?.perfil_nome || null,
           // Preserva Mentoria e Premium, com as datas de acesso
           mentoria: !!existing?.mentoria,
+          mentoriaAt: existing?.mentoriaAt || null,
           mentoriaModalidade: existing?.mentoriaModalidade || null,
           ...juntarAcesso(existing),
           origens: Array.from(nextOrigensSet),

@@ -107,6 +107,7 @@ export default async (req) => {
           ...existing,
           nome: updated.nome || existing.nome || '',
           mentoria: !!updated.mentoria,
+          mentoriaAt: updated.mentoria ? (updated.mentoriaAt || null) : null,
           mentoriaModalidade: updated.mentoria ? (updated.mentoriaModalidade || existing.mentoriaModalidade || 'experience') : null,
           ativo: updated.ativo !== false,
           unsubscribed: !!updated.unsubscribed,

@@ -44,7 +44,7 @@
 
     let membersLabel = 'Área de Membros';
     try {
-      const saved = sessionStorage.getItem('bs-membros-token');
+      const saved = localStorage.getItem('bs-membros-token');
       if (saved) {
         const data = JSON.parse(saved);
         if (data && data.email && data.exp && Date.now() < data.exp) {
@@ -220,7 +220,7 @@
   };
   const alreadyMember = () => {
     try {
-      const saved = sessionStorage.getItem('bs-membros-token');
+      const saved = localStorage.getItem('bs-membros-token');
       if (!saved) return false;
       const data = JSON.parse(saved);
       return !!(data && data.email && data.exp && Date.now() < data.exp);

@@ -17,7 +17,7 @@
 //   STRIPE_PRICE_PREMIUM_PLUS_PIX     — price_... (R$ 177,30 a vista)
 
 import Stripe from 'stripe';
-import { pixAtivo, criarSessao } from '../lib/stripe-checkout.mjs';
+import { criarSessao, erroDoCheckout } from '../lib/stripe-checkout.mjs';
 
 export const config = {
   path: ['/api/create-premium-checkout', '/.netlify/functions/create-premium-checkout'],
@@ -73,13 +73,10 @@ export default async (req) => {
   const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
   try {
-    const params = {
-      mode: 'payment',
+    const session = await criarSessao(stripe, metodo, {email: cliente.email}, {
       line_items: [{price: priceId, quantity: 1}],
-      customer_email: cliente.email,
       success_url: `${SITE}/premium/obrigado/?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${SITE}/premium/`,
-      locale: 'pt-BR',
       metadata: {
         produto: 'premium-biblioteca',
         tier,
@@ -99,25 +96,12 @@ export default async (req) => {
           ...(referredBy ? {referredBy} : {}),
         },
       },
-    };
-
-    if (metodo === 'pix' && !(await pixAtivo(stripe))) {
-      return json({error: 'O Pix ainda não está disponível. Escolha cartão pra continuar.'}, 409);
-    }
-    if (metodo === 'pix') {
-      params.payment_method_types = ['pix'];
-    } else {
-      params.payment_method_types = ['card'];
-      params.payment_method_options = {
-        card: { installments: {enabled: true} },
-      };
-    }
-
-    const session = await criarSessao(stripe, params);
+    });
     return json({url: session.url});
   } catch (err) {
     console.error('[create-premium-checkout]', err.message);
-    return json({error: 'Não consegui abrir o pagamento agora. Tente de novo em um minuto ou escreva pra contato@dicadajumoreira.com.br.'}, 500);
+    const {status, error} = erroDoCheckout(err);
+    return json({error}, status);
   }
 };
 

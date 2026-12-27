@@ -62,6 +62,7 @@ export default async (req) => {
           perfil: v.perfil || null,
           perfil_nome: v.perfil_nome || null,
           mentoria: !!v.mentoria,
+          mentoriaAt: v.mentoria ? (v.mentoriaAt || null) : null,
           mentoriaModalidade: v.mentoria ? (v.mentoriaModalidade || null) : null,
           ...juntarAcesso(v),
           origens: v.origem ? [v.origem] : [],
@@ -75,6 +76,7 @@ export default async (req) => {
           if (!base.perfil && existing.perfil) byEmail[email].perfil = existing.perfil;
           // Mentoria é OR: se qualquer entrada marca, o membro tem acesso
           byEmail[email].mentoria = base.mentoria || !!existing.mentoria;
+          byEmail[email].mentoriaAt = base.mentoriaAt || existing.mentoriaAt;
           Object.assign(byEmail[email], juntarAcesso(base, existing));
           // Une todas as origens dos dois registros
           byEmail[email].origens = unionArrays(base.origens, existing.origens);
@@ -82,6 +84,7 @@ export default async (req) => {
           if (!existing.perfil_nome && base.perfil_nome) byEmail[email].perfil_nome = base.perfil_nome;
           if (!existing.perfil && base.perfil) byEmail[email].perfil = base.perfil;
           byEmail[email].mentoria = !!existing.mentoria || base.mentoria;
+          byEmail[email].mentoriaAt = existing.mentoriaAt || base.mentoriaAt;
           Object.assign(byEmail[email], juntarAcesso(existing, base));
           byEmail[email].origens = unionArrays(existing.origens, base.origens);
           if (v.createdAt && (!existing.createdAt || v.createdAt > existing.createdAt)) {
@@ -90,6 +93,8 @@ export default async (req) => {
               perfil: existing.perfil || base.perfil,
               perfil_nome: existing.perfil_nome || base.perfil_nome,
               mentoria: !!existing.mentoria || base.mentoria,
+              mentoriaAt: existing.mentoriaAt || base.mentoriaAt,
+              mentoriaModalidade: existing.mentoriaModalidade || base.mentoriaModalidade,
               ...juntarAcesso(existing, base),
               origens: mergedOrigens,
               nome: v.nome || existing.nome,

@@ -174,8 +174,15 @@ Upgrade de Básico → Plus é permitido (webhook detecta tier maior e nunca faz
    - Manda e-mail de boas-vindas diferenciado por tier (Plus menciona encontro mensal e grupo VIP)
 
 **Área de Membros:**
-- Badge "Premium" no header quando `member.premium === true`
-- Banner "Conhecer o Premium" na biblioteca pra quem ainda não é
+- Abas: Início, Encontros, Mentoria, Planos e Conta. Todas aparecem pra todo mundo; quem não tem acesso vê o conteúdo com cadeado e a oferta certa pro momento dela. No celular viram barra fixa embaixo.
+- Badge "Premium" ou "Plus" no header quando `member.premium === true`
+- **Compra e upgrade acontecem aqui dentro.** `membros-checkout.mjs` cria a sessão da Stripe com o nome e e-mail da conta. O que cada pessoa pode comprar é decidido em `netlify/lib/ofertas.mjs` e chega na tela em `member.ofertas`; a tela nunca decide sozinha. Upgrade (Básico → Plus, Experience → Executive) cobra só a diferença, calculada dos preços da Stripe. Nos últimos 30 dias do Básico o que aparece é renovação ou Plus cheio.
+- **Preços na tela:** constante `COMPRAS` em `site/membros/index.html`. O valor cobrado vem da Stripe; mudou lá, muda aqui.
+- **Volta do pagamento:** `/membros/?compra=ok` espera o webhook e libera sozinha; `?compra=cancelada` avisa que nada foi cobrado. `?ir=planos|encontros|mentoria` abre direto numa aba (serve pra e-mail).
+- **A Mentoria inclui o Plus por 1 ano**, a contar da inscrição (`mentoriaAt`). Conta feita em `premium-access.mjs`.
+- **Sessão:** fica no `localStorage` por 7 dias (`bs-membros-token`) e confere o acesso com o servidor ao abrir e ao voltar pra aba. Não existe botão de atualizar.
+- **Progresso** (abertos, lidos, minha lista): `membros-progresso.mjs`, store `member-progress`, igual em todos os aparelhos.
+- Guia de época (ex.: Copa) leva `sazonal: true` no `MATERIAIS` e não vira destaque.
 - Backend (`membros-login`, `membros-validate`, `membros-get-profile`) devolve `premium` + `premiumAt`
 - Aba **Meu cadastro** permite editar nome, endereço (CEP, rua, número, complemento, bairro, cidade, UF, país), documento (CPF/CNPJ), WhatsApp, Instagram/LinkedIn/Facebook/site, bio, atuação, condomínio onde atua, data de nascimento. Endpoints: `membros-get-profile` + `membros-update-profile`.
 - Botão **"Abrir portal de pagamento"** (só aparece pra quem tem `premium` ou `mentoria`) chama `/api/membros-stripe-portal`, que cria uma sessão do Stripe Customer Portal e redireciona. Lá o membro troca cartão, vê faturas e baixa recibos.
@@ -205,7 +212,7 @@ Reaproveita `STRIPE_SECRET_KEY` e `STRIPE_WEBHOOK_SECRET` já configurados.
 Coletivos, on-line pelo Microsoft Teams, toda primeira quinta-feira do mês, às 8h de Brasília (60 min), com a Ju Moreira e convidados. O primeiro é em 4 de março de 2027, depois do Carnaval. Cada compra do Plus dá direito a 12 encontros ao vivo, e o prazo do acesso é calculado pra caber os 12. Gravação e material de apoio entram na Área de Membros em até 72 horas.
 
 - **Painel:** `/admin` → Encontros (`EncontrosPanel` em `admin.jsx`). Link do Teams único + lista de encontros (data, tema, convidados, gravação, materiais). O botão "Adicionar encontro" já sugere a próxima primeira quinta-feira.
-- **Membro:** aba "Encontros" em `/membros/` (`EncontrosView`), só pra `premiumTier === 'plus'`.
+- **Membro:** aba "Encontros" em `/membros/` (`EncontrosView`). Quem não é Plus vê as datas e os temas com cadeado; link e gravação nem saem do servidor.
 - **Backend:** `encontros-config.mjs` (admin), `membros-encontros.mjs` (membro Plus), `netlify/lib/encontros-config.mjs`. Store: `encontros-config`, chave `config`.
 - **O repositório é público:** nunca colocar link do Teams ou de gravação no código. Só pelo painel.
 - **Endpoint de admin novo:** usar `verifyAdminRequest(req, secret)` de `auth-token.mjs`.

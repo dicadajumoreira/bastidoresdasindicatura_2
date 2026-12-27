@@ -259,97 +259,9 @@
       color: rgba(247, 245, 242, 0.7); margin: 0 0 12px; max-width: 580px;
     }
 
-    .mb-filters {
-      display: flex; gap: 8px; padding: 0 40px;
-      max-width: 1080px; margin: 16px auto 24px; flex-wrap: wrap;
-    }
-    .mb-filter {
-      background: transparent; border: 1px solid rgba(247, 245, 242, 0.14);
-      color: rgba(247, 245, 242, 0.65); padding: 8px 14px;
-      font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
-      cursor: pointer; font-family: inherit; font-weight: 600;
-      transition: all 120ms;
-    }
-    .mb-filter:hover { color: var(--offwhite); border-color: var(--sand, #DABDA9); }
-    .mb-filter.is-on { background: var(--sand, #DABDA9); color: var(--onix); border-color: var(--sand, #DABDA9); }
-
     /* ============================================================ */
     /*  NETFLIX-STYLE GALLERY                                       */
     /* ============================================================ */
-
-    .mb-featured {
-      max-width: 1240px;
-      margin: 0 auto 32px;
-      padding: 0 40px;
-      display: grid;
-      grid-template-columns: 220px 1fr;
-      gap: 32px;
-      align-items: center;
-    }
-    .mb-featured-thumb {
-      position: relative;
-      aspect-ratio: 2 / 3;
-      background: #0e0f16;
-      box-shadow: 0 20px 48px rgba(0,0,0,0.5);
-      overflow: hidden;
-    }
-    .mb-featured-thumb img {
-      width: 100%; height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .mb-featured-content { color: var(--offwhite); }
-    .mb-featured-badge {
-      display: inline-block;
-      font-size: 10px; letter-spacing: 0.3em;
-      text-transform: uppercase; font-weight: 800;
-      color: var(--sand);
-      margin-bottom: 14px;
-    }
-    .mb-featured-title {
-      font-family: 'Bodoni Moda', Georgia, serif;
-      font-style: italic; font-weight: 400;
-      font-size: 42px; line-height: 1.05;
-      margin: 0 0 14px;
-    }
-    .mb-featured-desc {
-      font-size: 14px; line-height: 1.6;
-      color: rgba(247,245,242,0.7);
-      max-width: 620px;
-      margin: 0 0 22px;
-    }
-    .mb-featured-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-    .mb-featured-cta {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: var(--offwhite);
-      color: var(--onix);
-      padding: 14px 22px;
-      font-size: 12px; font-weight: 800;
-      letter-spacing: 0.18em; text-transform: uppercase;
-      text-decoration: none; border: none;
-      cursor: pointer; font-family: inherit;
-      transition: all 120ms;
-    }
-    .mb-featured-cta:hover { transform: translateY(-1px); }
-    .mb-featured-cta.is-ghost {
-      background: rgba(247,245,242,0.08);
-      color: var(--offwhite);
-      border: 1px solid rgba(247,245,242,0.2);
-    }
-
-    @media (max-width: 720px) {
-      .mb-featured {
-        grid-template-columns: 1fr;
-        padding: 0 20px;
-        text-align: center;
-      }
-      .mb-featured-thumb {
-        max-width: 180px;
-        margin: 0 auto;
-      }
-      .mb-featured-title { font-size: 28px; }
-      .mb-featured-actions { justify-content: center; }
-    }
 
     /* ---- Row (linha horizontal estilo Netflix) ---- */
     .mb-row {
@@ -379,6 +291,7 @@
       display: flex; gap: 14px;
       overflow-x: auto;
       scrollbar-width: none;
+      align-items: flex-start;
       padding: 6px 40px 20px 0;
       scroll-snap-type: x mandatory;
     }
@@ -472,7 +385,7 @@
     .mb-tools {
       display: flex; gap: 20px; flex-wrap: wrap; align-items: center;
       margin: 0 0 24px;
-      padding: 0 20px;
+      padding: 0 40px;
     }
     .mb-search {
       position: relative; flex: 1 1 320px; max-width: 460px;
@@ -586,17 +499,6 @@
       pointer-events: none;
     }
 
-    .mb-poster-quiz .mb-poster-thumb {
-      background: linear-gradient(135deg, var(--sand-deep) 0%, var(--sand) 100%);
-      display: flex; align-items: center; justify-content: center;
-    }
-    .mb-poster-quiz .mb-poster-thumb-icon {
-      font-family: 'Bodoni Moda', Georgia, serif;
-      font-style: italic;
-      color: #fff;
-      font-size: 48px;
-    }
-
     /* ---- Modal de detalhe ---- */
     .mb-modal-bd {
       position: fixed; inset: 0;
@@ -667,7 +569,6 @@
     @media (max-width: 720px) {
       .mb-topbar { padding: 16px 20px; flex-wrap: wrap; gap: 12px; }
       .mb-hero { padding: 40px 20px 24px; }
-      .mb-filters { padding: 0 20px; }
       .mb-row { padding: 0 0 0 20px; }
       .mb-row-head { padding-right: 20px; }
       .mb-row-scroll { padding-right: 20px; gap: 10px; }
@@ -1191,7 +1092,7 @@
     /* Estado bloqueado: aula visível como teaser pra quem não comprou.
        Datas visíveis (info pública), conteúdo abafado, CTA "reservar". */
     .mb-aula.is-locked {
-      opacity: 0.55;
+      opacity: 0.9;
       background: rgba(247, 245, 242, 0.015);
       border-color: rgba(247, 245, 242, 0.07);
     }
@@ -1237,6 +1138,268 @@
       .mb-aula-action { text-align: left; }
       .mb-aula-cta { width: 100%; box-sizing: border-box; justify-content: center; }
     }
+    /* ============================================================ */
+    /*  ÁREA LOGADA: BARRA FIXA, DESTAQUE, PLANOS E COMPRA          */
+    /* ============================================================ */
+    .mb-topbar {
+      position: sticky; top: 0; z-index: 20;
+      padding: 16px 40px;
+      background: rgba(26, 28, 41, 0.94);
+      backdrop-filter: blur(10px);
+    }
+    .mb-nav-link { text-decoration: none; }
+    button.mb-poster:focus-visible, .mb-data:focus-visible, .mb-nav-link:focus-visible,
+    .mb-tab:focus-visible, .mb-btn:focus-visible, .mb-metodo:focus-visible {
+      outline: 2px solid var(--sand); outline-offset: 3px;
+    }
+
+    .mb-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      min-height: 48px; box-sizing: border-box;
+      padding: 14px 24px;
+      background: var(--sand); color: var(--onix);
+      border: 1px solid var(--sand);
+      font-family: inherit; font-size: 12px; font-weight: 800;
+      letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none;
+      cursor: pointer; transition: background 140ms, opacity 140ms;
+    }
+    .mb-btn:hover { background: var(--offwhite); border-color: var(--offwhite); }
+    .mb-btn.is-ghost { background: rgba(247,245,242,0.06); color: var(--offwhite); border-color: rgba(247,245,242,0.3); }
+    .mb-btn.is-ghost:hover { background: rgba(247,245,242,0.16); }
+    .mb-btn:disabled { opacity: 0.55; cursor: default; }
+
+    /* Destaque: a capa vira cenário */
+    .mb-destaque {
+      position: relative; overflow: hidden;
+      min-height: 440px;
+      display: flex; align-items: center;
+      margin-bottom: 28px;
+      background: #0e0f16;
+    }
+    .mb-destaque-fundo {
+      position: absolute; inset: -40px;
+      background-size: cover; background-position: center 20%;
+      filter: blur(28px) brightness(0.55); opacity: 0.8;
+    }
+    .mb-destaque::after {
+      content: ''; position: absolute; inset: 0;
+      background:
+        linear-gradient(90deg, rgba(14,15,22,0.94) 0%, rgba(14,15,22,0.72) 48%, rgba(14,15,22,0.25) 100%),
+        linear-gradient(0deg, var(--onix) 0%, rgba(26,28,41,0) 34%);
+    }
+    .mb-destaque-in {
+      position: relative; z-index: 1;
+      width: 100%; max-width: 1500px; box-sizing: border-box;
+      padding: 48px 40px 56px;
+      display: flex; align-items: center; justify-content: space-between; gap: 56px;
+    }
+    .mb-destaque-texto { max-width: 600px; }
+    .mb-destaque-selo {
+      display: block; margin-bottom: 14px;
+      font-size: 11px; font-weight: 800; letter-spacing: 0.24em; text-transform: uppercase;
+      color: var(--sand);
+    }
+    .mb-destaque-titulo {
+      font-family: 'Bodoni Moda', Georgia, serif; font-style: italic; font-weight: 400;
+      font-size: clamp(32px, 5vw, 58px); line-height: 1.02;
+      margin: 0 0 16px; color: var(--offwhite); text-wrap: balance;
+    }
+    .mb-destaque-desc {
+      font-size: 15px; line-height: 1.6; color: rgba(247,245,242,0.82);
+      margin: 0 0 26px; max-width: 540px;
+    }
+    .mb-destaque-acoes { display: flex; gap: 12px; flex-wrap: wrap; }
+    .mb-destaque-capa {
+      flex: 0 0 230px; padding: 0; border: none; background: none; cursor: pointer;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+    }
+    .mb-destaque-capa img { display: block; width: 100%; height: auto; }
+    .mb-destaque-capa.is-locked img { filter: grayscale(0.4) brightness(0.65); }
+
+    /* Setas das fileiras (só com mouse) */
+    .mb-fileira { position: relative; }
+    .mb-seta { display: none; }
+    @media (hover: hover) and (min-width: 721px) {
+      .mb-seta {
+        position: absolute; top: 0; bottom: 14px; z-index: 5; width: 46px;
+        display: flex; align-items: center; justify-content: center;
+        border: none; cursor: pointer; color: var(--offwhite);
+        opacity: 0; transition: opacity 160ms;
+      }
+      .mb-seta.is-esq { left: -40px; background: linear-gradient(90deg, rgba(14,15,22,0.92), rgba(14,15,22,0)); }
+      .mb-seta.is-dir { right: 0; background: linear-gradient(270deg, rgba(14,15,22,0.92), rgba(14,15,22,0)); }
+      .mb-fileira:hover .mb-seta, .mb-seta:focus-visible { opacity: 1; }
+    }
+
+    /* Cartão de data (encontros e aulas) */
+    .mb-data {
+      flex: 0 0 236px; min-height: 172px; box-sizing: border-box;
+      scroll-snap-align: start;
+      display: flex; flex-direction: column; text-align: left;
+      padding: 18px 18px 16px;
+      background: linear-gradient(160deg, rgba(218,189,169,0.16), rgba(247,245,242,0.04));
+      border: 1px solid rgba(218,189,169,0.28);
+      color: var(--offwhite); font-family: inherit; cursor: pointer;
+      transition: border-color 160ms, transform 160ms;
+    }
+    .mb-data:hover { border-color: var(--sand); transform: translateY(-3px); }
+    .mb-data.is-hoje { border-color: #a8d4a8; background: linear-gradient(160deg, rgba(129,148,112,0.34), rgba(129,148,112,0.1)); }
+    .mb-data.is-locked { background: rgba(247,245,242,0.03); border-color: rgba(247,245,242,0.14); }
+    .mb-data-topo { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: auto; }
+    .mb-data-dia { font-family: 'Bodoni Moda', Georgia, serif; font-size: 40px; line-height: 0.95; font-variant-numeric: lining-nums; }
+    .mb-data-mes { display: block; margin-top: 4px; font-family: inherit; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--sand); }
+    .mb-data-titulo { margin-top: 18px; font-size: 15px; line-height: 1.35; font-weight: 600; }
+    .mb-data-sub { margin-top: 5px; font-size: 12px; line-height: 1.45; color: rgba(247,245,242,0.66); }
+    .mb-data.is-locked .mb-data-dia, .mb-data.is-locked .mb-data-titulo { color: rgba(247,245,242,0.62); }
+    .mb-cadeado { color: var(--sand); flex-shrink: 0; }
+
+    /* Convite e faixa da Mentoria no meio da biblioteca */
+    .mb-upgrade-banner { max-width: none; box-sizing: border-box; margin: 4px 40px 40px; }
+    .mb-upgrade-banner-title { font-size: 26px; }
+    .mb-upgrade-banner-desc { font-size: 14px; max-width: 640px; }
+
+    /* Planos */
+    .mb-planos { max-width: 1160px; margin: 0 auto; padding: 44px 40px 72px; }
+    .mb-planos-titulo {
+      font-family: 'Bodoni Moda', Georgia, serif; font-style: italic; font-weight: 400;
+      font-size: clamp(32px, 5vw, 50px); line-height: 1.05; margin: 0 0 12px; text-wrap: balance;
+    }
+    .mb-planos-titulo em { font-style: normal; color: var(--sand); }
+    .mb-planos-lead { font-size: 15px; line-height: 1.6; color: rgba(247,245,242,0.76); margin: 0 0 34px; max-width: 640px; }
+    .mb-planos-grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: stretch; }
+    .mb-planos-grade.is-dois { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .mb-plano {
+      position: relative; display: flex; flex-direction: column;
+      padding: 30px 26px 26px;
+      background: rgba(247,245,242,0.04);
+      border: 1px solid rgba(247,245,242,0.14);
+    }
+    .mb-plano.is-destaque { border-color: var(--sand); background: linear-gradient(170deg, rgba(218,189,169,0.16), rgba(247,245,242,0.04) 60%); }
+    .mb-plano.is-atual { border-color: rgba(168,212,168,0.55); }
+    .mb-plano-selo {
+      position: absolute; top: -11px; left: 26px; padding: 5px 10px;
+      background: var(--sand); color: var(--onix);
+      font-size: 10px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+    }
+    .mb-plano.is-atual .mb-plano-selo { background: #a8d4a8; }
+    .mb-plano-nome { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; color: var(--sand); margin: 0 0 12px; }
+    .mb-plano-preco { font-family: 'Bodoni Moda', Georgia, serif; font-size: 40px; line-height: 1; margin: 0; font-variant-numeric: lining-nums; }
+    .mb-plano-nota { font-size: 13px; line-height: 1.5; color: rgba(247,245,242,0.7); margin: 10px 0 0; min-height: 40px; }
+    .mb-plano-itens { list-style: none; margin: 20px 0 26px; padding: 20px 0 0; border-top: 1px solid rgba(247,245,242,0.12); font-size: 14px; line-height: 1.5; }
+    .mb-plano-itens li { position: relative; padding-left: 24px; margin-bottom: 10px; color: rgba(247,245,242,0.88); }
+    .mb-plano-itens li::before { content: ''; position: absolute; left: 2px; top: 6px; width: 10px; height: 5px; border-left: 2px solid var(--sand); border-bottom: 2px solid var(--sand); transform: rotate(-45deg); }
+    .mb-plano-pe { margin-top: auto; }
+    .mb-plano-pe .mb-btn { width: 100%; }
+    .mb-plano-status { display: block; min-height: 48px; box-sizing: border-box; padding: 14px 0; text-align: center; font-size: 13px; color: rgba(247,245,242,0.72); border: 1px solid rgba(247,245,242,0.12); }
+    .mb-planos-rodape { margin: 26px 0 0; font-size: 13px; line-height: 1.6; color: rgba(247,245,242,0.62); }
+
+    /* Compra em um passo */
+    .mb-compra {
+      position: relative; width: 100%; max-width: 480px; box-sizing: border-box;
+      padding: 36px 34px 30px;
+      background: #14161f; border: 1px solid rgba(218,189,169,0.3); color: var(--offwhite);
+    }
+    .mb-compra-nome { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; color: var(--sand); margin: 0 40px 10px 0; }
+    .mb-compra-preco { font-family: 'Bodoni Moda', Georgia, serif; font-size: 46px; line-height: 1; margin: 0; font-variant-numeric: lining-nums; }
+    .mb-compra-prazo { font-size: 14px; line-height: 1.55; color: rgba(247,245,242,0.8); margin: 12px 0 0; }
+    .mb-compra .mb-plano-itens { margin: 18px 0 20px; padding-top: 18px; }
+    .mb-metodos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 18px; }
+    .mb-metodo {
+      padding: 14px; text-align: left; cursor: pointer; font-family: inherit;
+      background: rgba(247,245,242,0.04); color: var(--offwhite);
+      border: 1px solid rgba(247,245,242,0.2); font-size: 14px; font-weight: 700;
+    }
+    .mb-metodo span { display: block; margin-top: 4px; font-size: 12px; font-weight: 400; color: rgba(247,245,242,0.7); }
+    .mb-metodo.is-on { border-color: var(--sand); background: rgba(218,189,169,0.14); }
+    .mb-compra .mb-btn { width: 100%; }
+    .mb-compra-micro { font-size: 12px; line-height: 1.6; color: rgba(247,245,242,0.6); margin: 14px 0 0; }
+    .mb-compra-micro a { color: var(--sand); }
+
+    /* Volta do pagamento */
+    .mb-volta { max-width: 620px; margin: 0 auto; padding: 96px 24px 120px; text-align: center; }
+    .mb-volta .mb-planos-lead { margin: 0 auto 30px; }
+    .mb-volta .mb-destaque-acoes { justify-content: center; }
+    .mb-giro {
+      width: 42px; height: 42px; margin: 0 auto 28px; border-radius: 50%;
+      border: 2px solid rgba(218,189,169,0.25); border-top-color: var(--sand);
+      animation: mb-gira 900ms linear infinite;
+    }
+    @keyframes mb-gira { to { transform: rotate(360deg); } }
+    .mb-aviso {
+      max-width: 1160px; margin: 20px auto 0; padding: 14px 18px; box-sizing: border-box;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      background: rgba(218,189,169,0.12); border-left: 3px solid var(--sand); font-size: 14px; line-height: 1.5;
+    }
+
+    .mb-parecidos { grid-column: 1 / -1; padding: 0 36px 34px; }
+    .mb-parecidos h3 { font-size: 13px; font-weight: 700; color: rgba(247,245,242,0.7); margin: 0 0 12px; padding-top: 24px; border-top: 1px solid rgba(247,245,242,0.1); }
+    .mb-parecidos div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .mb-parecidos button { padding: 0; border: none; background: none; cursor: pointer; }
+    .mb-parecidos img { display: block; width: 100%; height: auto; }
+    .mb-parecidos .is-locked img { filter: grayscale(0.5) brightness(0.55); }
+
+    .mb-link-agenda { background: none; border: none; padding: 8px 0; color: var(--sand); font-family: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
+
+    /* Barra de baixo, só no celular */
+    .mb-tabbar { display: none; }
+    .mb-saudacao-cel, .mb-so-cel { display: none; }
+
+    @media (max-width: 900px) {
+      .mb-planos-grade, .mb-planos-grade.is-dois { grid-template-columns: 1fr; gap: 26px; }
+      .mb-plano-nota { min-height: 0; }
+    }
+    @media (max-width: 720px) {
+      .mb-topbar { padding: 12px 20px; flex-wrap: nowrap; }
+      .mb-nav, .mb-user .mb-logout { display: none; }
+      .mb-user { width: auto; }
+      .mb-saudacao-cel { display: inline; white-space: nowrap; font-size: 13px; color: rgba(247,245,242,0.8); }
+      .mb-brand-l1 { white-space: nowrap; }
+      .mb-so-cel { display: flex; gap: 12px; margin: 0 20px 48px; }
+      .mb-so-cel .mb-btn { flex: 1; }
+      .mb-tools { padding: 0 20px; }
+      .mb-mentoria-banner { margin: 24px 20px 0; }
+      .mb-profile-wrap { padding: 0; }
+      .mb-profile-card { padding: 28px 20px; margin: 0 20px 28px; }
+      .mb-profile-row { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+      .mb-profile-row input, .mb-profile-row select { min-width: 0; max-width: 100%; box-sizing: border-box; }
+      .mb-tabbar {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+        display: grid; grid-template-columns: repeat(5, 1fr);
+        background: #10121b; border-top: 1px solid rgba(247,245,242,0.12);
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+      .mb-tab {
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+        min-height: 58px; padding: 6px 0; background: none; border: none; cursor: pointer;
+        color: rgba(247,245,242,0.62); font-family: inherit; font-size: 11px; font-weight: 600;
+      }
+      .mb-tab.is-on { color: var(--sand); }
+      body.mb-logado { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
+      .mb-destaque { min-height: 0; }
+      .mb-destaque::after { background: linear-gradient(0deg, var(--onix) 4%, rgba(14,15,22,0.72) 55%, rgba(14,15,22,0.5) 100%); }
+      .mb-destaque-in { flex-direction: column; align-items: center; gap: 22px; padding: 26px 20px 30px; text-align: center; }
+      .mb-destaque-capa { order: -1; flex: none; width: 150px; }
+      .mb-destaque-acoes { justify-content: center; }
+      .mb-destaque-desc { font-size: 14px; margin-bottom: 20px; }
+      .mb-data { flex-basis: 204px; }
+      .mb-upgrade-banner { margin: 4px 20px 32px; }
+      .mb-planos { padding: 32px 20px 56px; }
+      .mb-modal-bd { padding: 0; align-items: flex-end; }
+      .mb-modal { max-height: 92vh; overflow-y: auto; }
+      .mb-modal-poster { aspect-ratio: auto; height: 210px; max-height: none; display: flex; align-items: center; justify-content: center; }
+      .mb-modal-poster img { width: auto; height: 180px; margin-top: 18px; object-fit: contain; }
+      .mb-modal-actions .mb-btn { width: 100%; }
+      .mb-parecidos { padding: 0 22px 28px; }
+      .mb-parecidos div { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .mb-parecidos button:nth-child(4) { display: none; }
+      .mb-compra { max-width: none; max-height: 92vh; overflow-y: auto; padding: 30px 22px calc(24px + env(safe-area-inset-bottom)); }
+      .mb-volta { padding: 64px 20px 80px; }
+      .mb-aviso { margin: 14px 20px 0; width: auto; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .mb-giro { animation-duration: 3s; }
+      .mb-poster, .mb-poster-thumb img, .mb-data { transition: none; }
+    }
   </style>
 </head>
 <body>
@@ -1255,7 +1418,7 @@
     };
 
     const MATERIAIS = [
-      {volume:'V22', eyebrow:'Volume 22 · Guia da Copa do Mundo', titulo:'As 50 confusões da Copa no condomínio', desc:'Guia jurídico e prático para atravessar a Copa sem crise. 50 situações típicas (fachada, WhatsApp, segurança, barulho, áreas comuns, famílias, exageros) com base legal, matriz jurídica, kit de comunicados prontos, plano de ação em 7 marcos e 5 checklists operacionais.', pdf:'/vault/copa-condominio.pdf', thumb:'/vault/thumbs/copa-condominio.jpg', landing:'/copa-condominio/', tags:['guia']},
+      {volume:'V22', sazonal: true, eyebrow:'Volume 22 · Guia da Copa do Mundo', titulo:'As 50 confusões da Copa no condomínio', desc:'Guia jurídico e prático para atravessar a Copa sem crise. 50 situações típicas (fachada, WhatsApp, segurança, barulho, áreas comuns, famílias, exageros) com base legal, matriz jurídica, kit de comunicados prontos, plano de ação em 7 marcos e 5 checklists operacionais.', pdf:'/vault/copa-condominio.pdf', thumb:'/vault/thumbs/copa-condominio.jpg', landing:'/copa-condominio/', tags:['guia']},
       {volume:'V21', eyebrow:'Volume 21 · Carreira em sindicatura', titulo:'Tudo o que pode destruir a reputação de um síndico', desc:'Guia da carreira em sindicatura. 18 capítulos sobre o que corrói a reputação profissional (comunicação, registro, WhatsApp, prestação de contas, conselho, favorecimento, crises), com 5 testes diagnósticos, diagnóstico completo de risco reputacional e plano de ação de 30 dias.', pdf:'/vault/reputacao-sindico.pdf', thumb:'/vault/thumbs/reputacao-sindico.jpg', landing:'/reputacao-sindico/', tags:['guia']},
       {volume:'V20', eyebrow:'Volume 20 · Guia técnico', titulo:'Reforma Tributária nos Condomínios', desc:'O que já está definido e o que ainda depende de regulamentação. Guia técnico baseado na LC 214/2025 e no Decreto 12.955/2026. Regra dos 80%, regime regular opcional, energia com geração compartilhada e checklist prático. Data de corte: agosto/2026.', pdf:'/vault/reforma-tributaria.pdf', thumb:'/vault/thumbs/reforma-tributaria.jpg', landing:'/reforma-tributaria/', tags:['guia']},
       {volume:'V19', eyebrow:'Volume 19 · Guia definitivo', titulo:'LGPD em Condomínios', desc:'O manual de quem vive a Sindicatura. 16 capítulos + 25 falhas mapeadas em cinco áreas críticas (cadastro, portaria, câmeras, comunicação e fornecedor). Sem juridiquês, com o que o síndico precisa olhar, cobrar e documentar antes que o vazamento bata na porta da assembleia.', pdf:'/vault/lgpd.pdf', thumb:'/vault/thumbs/lgpd.jpg', landing:'/lgpd/', tags:['guia']},
@@ -1270,14 +1433,6 @@
       {volume:'V03', eyebrow:'Volume 03 · E-book', titulo:'Síndico Profissional', desc:'O caminho pra construir uma carreira sólida como síndico profissional.', pdf:'/vault/sindico-profissional.pdf', thumb:'/vault/thumbs/sindico-profissional.jpg', landing:'/sindico-profissional/', tags:['ebook']},
       {volume:'V02', eyebrow:'Volume 02 · E-book', titulo:'Inteligência Artificial em Condomínios', desc:'Casos de uso, ferramentas e protocolos pra integrar IA na gestão condominial.', pdf:'/vault/ebook-ia.pdf', thumb:'/vault/thumbs/ebook-ia.jpg', landing:'/ebook-ia/', tags:['ebook']},
       {volume:'V01', eyebrow:'Volume 01 · Checklist', titulo:'Como organizar uma assembleia', desc:'Checklist completo: do edital ao registro. Cabe no bolso, evita refazer.', pdf:'/vault/checklist.pdf', thumb:'/vault/thumbs/checklist.jpg', landing:'/checklist/', tags:['checklist']},
-    ];
-
-    const FILTROS = [
-      {id:'todos', label:'Todos'},
-      {id:'guia', label:'Guias'},
-      {id:'ebook', label:'E-books'},
-      {id:'manual', label:'Manuais'},
-      {id:'checklist', label:'Checklists'},
     ];
 
     // 3 lançamentos mais recentes recebem badge "Novo" na capa (Netflix-style)
@@ -1330,6 +1485,344 @@
     };
     const dataBR = (iso) => new Date(iso).toLocaleDateString('pt-BR', {timeZone: 'America/Sao_Paulo'});
 
+    // Sessão guardada no navegador. Mistura o que o servidor acabou de
+    // responder com o que já estava salvo.
+    const sessaoDe = (fresh, atual = {}) => ({
+      ...atual,
+      nome: fresh.nome || atual.nome || '',
+      perfil: fresh.perfil || atual.perfil || null,
+      perfil_nome: fresh.perfil_nome || atual.perfil_nome || null,
+      mentoria: 'mentoria' in fresh ? !!fresh.mentoria : !!atual.mentoria,
+      mentoriaModalidade: fresh.mentoriaModalidade || (fresh.mentoria ? atual.mentoriaModalidade : null) || null,
+      mentoriaConfig: fresh.mentoriaConfig || atual.mentoriaConfig || null,
+      ...planoDe(fresh, atual),
+      // O que esta pessoa pode comprar hoje. Quem decide é o servidor.
+      ofertas: Array.isArray(fresh.ofertas) ? fresh.ofertas : (atual.ofertas || []),
+      origens: Array.isArray(fresh.origens) ? fresh.origens : (atual.origens || []),
+    });
+
+    // Resumo do acesso, pra perceber quando uma compra foi liberada.
+    const acessoDe = (m) => [m.premiumTier, m.premiumExpiresAt, m.plusExpiresAt, m.mentoria, m.mentoriaModalidade].join('|');
+
+    const ler = (chave) => { try { return JSON.parse(localStorage.getItem(chave)); } catch { return null; } };
+    const gravar = (chave, valor) => { try { localStorage.setItem(chave, JSON.stringify(valor)); } catch {} };
+
+    const COMPRA_KEY = 'bs-compra-em-andamento';
+    const PROG_KEY = 'bs-membros-progresso';
+    const PROG_CONTA_KEY = 'bs-membros-progresso-conta'; // o que a conta tinha na última sincronia
+
+    // === O que está à venda aqui dentro ===
+    // O valor cobrado sai sempre da Stripe. Mudou preço lá, mude aqui também.
+    const brl = (v) => 'R$ ' + v.toLocaleString('pt-BR', v % 1 ? {minimumFractionDigits: 2} : {});
+    const ANTES_DO_INICIO = Date.now() < Date.parse('2027-03-04T00:00:00-03:00');
+    const UM_ANO = ANTES_DO_INICIO
+      ? '1 ano de acesso, contado a partir de 4 de março de 2027. Você já entra hoje.'
+      : '1 ano de acesso, contado de hoje.';
+    const ITENS_PLUS = [
+      '12 encontros on-line e ao vivo, comigo e convidados, um por mês',
+      'Gravação e material de apoio aqui em até 72 horas',
+      'Grupo VIP no WhatsApp',
+      'Prioridade no atendimento por WhatsApp',
+    ];
+    const COMPRAS = {
+      basico: {
+        nome: 'Premium Básico', preco: 97, pix: 87.3, prazo: UM_ANO,
+        itens: ['Todos os guias abertos', 'Todo guia novo que eu lançar nesse período', 'Certificado de participação (em breve)'],
+      },
+      plus: {
+        nome: 'Premium Plus', preco: 197, pix: 177.3, prazo: UM_ANO,
+        itens: ['Tudo que vem no Básico', ...ITENS_PLUS],
+      },
+      'upgrade-plus': {
+        nome: 'Do Básico pro Plus', preco: 100, pix: 90,
+        prazo: `Você paga só a diferença. São 12 encontros a partir de ${ANTES_DO_INICIO ? '4 de março de 2027' : 'agora'}, e a biblioteca fica aberta junto com eles.`,
+        itens: ITENS_PLUS,
+      },
+      experience: {
+        nome: 'Mentoria Experience', preco: 4997, pix: 4497.3,
+        prazo: 'Turma 01, de março a maio de 2027. Terças, das 07h30 às 09h00 (horário de Brasília).',
+        itens: ['12 aulas em grupo, on-line e ao vivo', 'Gravações e materiais de cada aula aqui', 'Comunidade fechada de síndicos profissionais', 'Plano Plus incluído por 1 ano'],
+      },
+      executive: {
+        nome: 'Mentoria Executive', preco: 8997, pix: 8097.3,
+        prazo: 'Turma 01, de março a maio de 2027. Terças, das 07h30 às 09h00 (horário de Brasília).',
+        itens: ['Tudo que vem na Experience', '2 sessões particulares comigo, em datas a combinar', 'Plano Plus incluído por 1 ano'],
+      },
+      'upgrade-executive': {
+        nome: 'Da Experience pra Executive', preco: 4000, pix: 3600,
+        prazo: 'Você paga só a diferença e continua na mesma turma.',
+        itens: ['2 sessões particulares comigo, em datas a combinar'],
+      },
+    };
+
+    // === Datas dos encontros e das aulas, sempre em Brasília ===
+    const agoraBR = () => new Date().toLocaleString('sv-SE', {timeZone: 'America/Sao_Paulo'});
+    const jaPassou = (data) => `${data} 10:00:00` <= agoraBR(); // encontros e aulas acabam às 9h
+    const ehHoje = (data) => data === agoraBR().slice(0, 10) && !jaPassou(data);
+    const encontroNaAgenda = (e, link) => ({
+      id: 'encontro', data: e.data, de: '110000', ate: '120000', link,
+      titulo: `Encontro com a Ju Moreira${e.tema ? `: ${e.tema}` : ''}`,
+    });
+    const aulaNaAgenda = (a, link) => ({
+      id: 'aula', data: a.data, de: '103000', ate: '120000', link,
+      titulo: `Mentoria Bastidores da Sindicatura: ${a.titulo}`,
+    });
+
+    // Baixa um arquivo .ics, que abre na agenda do celular ou do computador.
+    const porNaAgenda = (eventos) => {
+      const texto = (s) => String(s).replace(/([\\;,])/g, '\\$1');
+      const carimbo = new Date().toISOString().replace(/[-:]|\.\d+/g, '');
+      const linhas = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Bastidores da Sindicatura//Membros//PT'];
+      eventos.forEach((e) => {
+        const dia = e.data.replace(/-/g, '');
+        linhas.push(
+          'BEGIN:VEVENT', `UID:${e.id}-${dia}@bastidoresdasindicatura.com.br`, `DTSTAMP:${carimbo}`,
+          `DTSTART:${dia}T${e.de}Z`, `DTEND:${dia}T${e.ate}Z`, `SUMMARY:${texto(e.titulo)}`,
+          e.link ? `LOCATION:${texto(e.link)}` : 'LOCATION:On-line. O link fica na Área de Membros',
+          'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Começa em 30 minutos', 'TRIGGER:-PT30M', 'END:VALARM', 'END:VEVENT',
+        );
+      });
+      linhas.push('END:VCALENDAR');
+      const url = URL.createObjectURL(new Blob([linhas.join('\r\n')], {type: 'text/calendar'}));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'bastidores-agenda.ics';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    };
+
+    const Cadeado = ({size = 16}) => (
+      <svg className="mb-cadeado" width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M4 7V5a4 4 0 018 0v2m-9 0h10v8H3V7z" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
+      </svg>
+    );
+
+    // Fileira que corre pro lado, com setas pra quem usa mouse.
+    const Fileira = ({titulo, contagem, children}) => {
+      const ref = React.useRef(null);
+      const [tem, setTem] = React.useState({esq: false, dir: false});
+      const medir = React.useCallback(() => {
+        const el = ref.current;
+        if (!el) return;
+        const novo = {esq: el.scrollLeft > 8, dir: el.scrollLeft + el.clientWidth < el.scrollWidth - 8};
+        setTem((v) => (v.esq === novo.esq && v.dir === novo.dir ? v : novo));
+      }, []);
+      const total = React.Children.count(children);
+      React.useEffect(() => {
+        medir();
+        window.addEventListener('resize', medir);
+        return () => window.removeEventListener('resize', medir);
+      }, [medir, total]);
+      const rolar = (lado) => ref.current.scrollBy({left: lado * ref.current.clientWidth * 0.8, behavior: 'smooth'});
+      const Seta = ({lado}) => (
+        <button type="button" tabIndex={-1} aria-hidden="true" className={'mb-seta ' + (lado < 0 ? 'is-esq' : 'is-dir')} onClick={() => rolar(lado)}>
+          <svg width="16" height="28" viewBox="0 0 16 28" fill="none"><path d={lado < 0 ? 'M14 2L3 14l11 12' : 'M2 2l11 12L2 26'} stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
+        </button>
+      );
+      return (
+        <section className="mb-row">
+          <div className="mb-row-head">
+            <h2 className="mb-row-title">{titulo}</h2>
+            {contagem && <span className="mb-row-count">{contagem}</span>}
+          </div>
+          <div className="mb-fileira">
+            {tem.esq && <Seta lado={-1} />}
+            <div className="mb-row-scroll" ref={ref} onScroll={medir}>{children}</div>
+            {tem.dir && <Seta lado={1} />}
+          </div>
+        </section>
+      );
+    };
+
+    const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+    const CartaoData = ({data, titulo, sub, trancado, onClick}) => {
+      const hoje = ehHoje(data);
+      return (
+        <button type="button" className={'mb-data' + (trancado ? ' is-locked' : hoje ? ' is-hoje' : '')} onClick={onClick}>
+          <span className="mb-data-topo">
+            <span className="mb-data-dia">{Number(data.slice(8))}<span className="mb-data-mes">{hoje && !trancado ? 'Hoje' : `${MESES[Number(data.slice(5, 7)) - 1]} ${data.slice(0, 4)}`}</span></span>
+            {trancado && <Cadeado size={18} />}
+          </span>
+          <span className="mb-data-titulo">{titulo}</span>
+          <span className="mb-data-sub">{sub}</span>
+        </button>
+      );
+    };
+
+    // === Planos ===
+    const Plano = ({nome, preco, nota, itens, selo, destaque, atual, status, botao, onClick}) => (
+      <article className={'mb-plano' + (atual ? ' is-atual' : destaque ? ' is-destaque' : '')}>
+        {selo && <span className="mb-plano-selo">{selo}</span>}
+        <h2 className="mb-plano-nome">{nome}</h2>
+        <p className="mb-plano-preco">{preco}</p>
+        <p className="mb-plano-nota">{nota}</p>
+        <ul className="mb-plano-itens">{itens.map((t) => <li key={t}>{t}</li>)}</ul>
+        <div className="mb-plano-pe">
+          {botao ? <button type="button" className={'mb-btn' + (destaque ? '' : ' is-ghost')} onClick={onClick}>{botao}</button>
+            : <span className="mb-plano-status">{status}</span>}
+        </div>
+      </article>
+    );
+
+    const PlanosView = ({member, comprar, irPara}) => {
+      const pode = (p) => member.ofertas.includes(p);
+      const tier = member.premium ? member.premiumTier : null;
+      const jaTeve = tier || member.premiumExpired;
+      const upgrade = pode('upgrade-plus');
+      const produtoPlus = upgrade ? 'upgrade-plus' : 'plus';
+      const executive = member.mentoriaModalidade === 'executive';
+      return (
+        <div className="mb-planos">
+          <h1 className="mb-planos-titulo">
+            {!tier ? <>Escolha como você quer <em>entrar.</em></>
+              : tier === 'basico' ? <>Seu plano é o <em>Básico.</em></>
+              : <>Seu plano é o <em>Plus.</em></>}
+          </h1>
+          <p className="mb-planos-lead">
+            {!tier ? 'Um pagamento só, sem cobrança automática. Seu nome e e-mail já estão aqui, então é escolher e pagar.'
+              : `Vale até ${dataBR(tier === 'plus' ? member.plusExpiresAt : member.premiumExpiresAt)}. Não tem cobrança automática: eu aviso 30 dias antes e você decide.`}
+          </p>
+          <div className="mb-planos-grade">
+            <Plano
+              nome="Premium Básico" preco={brl(97)} nota="A biblioteca inteira, por 1 ano."
+              itens={COMPRAS.basico.itens}
+              atual={tier === 'basico'} selo={tier === 'basico' ? 'Seu plano' : null}
+              status={tier === 'plus' ? 'Já vem no seu Plus' : 'Plano em uso'}
+              botao={pode('basico') && (tier === 'basico' || (!tier && jaTeve) ? 'Renovar por 1 ano' : 'Quero o Básico')}
+              onClick={() => comprar('basico')}
+            />
+            <Plano
+              nome="Premium Plus" preco={upgrade ? `+ ${brl(100)}` : brl(197)}
+              nota={upgrade ? 'Você já tem o Básico, então paga só a diferença.' : 'A biblioteca mais os encontros comigo, por 1 ano.'}
+              itens={COMPRAS.plus.itens}
+              destaque={tier !== 'plus' || pode('plus')} atual={tier === 'plus'}
+              selo={tier === 'plus' ? 'Seu plano' : 'Mais completo'} status="Plano em uso"
+              botao={pode(produtoPlus) && (upgrade ? 'Virar Plus' : tier === 'plus' ? 'Renovar por 1 ano' : 'Quero o Plus')}
+              onClick={() => comprar(produtoPlus)}
+            />
+            <Plano
+              nome="Mentoria Bastidores"
+              preco={member.mentoria ? (executive ? 'Executive' : 'Experience') : <><small style={{fontSize: 15}}>a partir de</small> {brl(4997)}</>}
+              nota="Turma 01, de março a maio de 2027."
+              itens={['12 aulas em grupo, on-line e ao vivo', 'Gravações e materiais de cada aula', 'Opção com 2 sessões particulares comigo', 'Plano Plus incluído por 1 ano']}
+              atual={member.mentoria} selo={member.mentoria ? 'Sua turma' : null}
+              botao={member.mentoria ? 'Abrir a Mentoria' : 'Conhecer a Mentoria'}
+              onClick={() => irPara('mentoria')}
+            />
+          </div>
+          <p className="mb-planos-rodape">
+            Básico e Plus têm garantia de 7 dias: não gostou, escreva pra <a href="mailto:contato@dicadajumoreira.com.br" style={{color: 'var(--sand)'}}>contato@dicadajumoreira.com.br</a> e eu devolvo tudo.
+          </p>
+        </div>
+      );
+    };
+
+    // Compra em um passo: escolhe o meio de pagamento e vai pra Stripe.
+    let pixDisponivel = null; // pergunta pro servidor uma vez por visita
+    const Compra = ({produto, member, fechar}) => {
+      const p = COMPRAS[produto];
+      const [pix, setPix] = React.useState(!!pixDisponivel);
+      const [metodo, setMetodo] = React.useState('card');
+      const [busy, setBusy] = React.useState(false);
+      const [erro, setErro] = React.useState('');
+      React.useEffect(() => {
+        if (pixDisponivel === null) {
+          fetch('/api/formas-pagamento').then((r) => r.json()).then((d) => { pixDisponivel = !!d.pix; setPix(pixDisponivel); }).catch(() => {});
+        }
+        // Voltou da Stripe pelo botão do navegador: libera o botão de novo.
+        const voltou = (e) => { if (e.persisted) setBusy(false); };
+        window.addEventListener('pageshow', voltou);
+        return () => window.removeEventListener('pageshow', voltou);
+      }, []);
+
+      const pagar = async () => {
+        setErro('');
+        setBusy(true);
+        try {
+          const {ok, data} = await post('/.netlify/functions/membros-checkout', {token: member.token, produto, metodo});
+          if (ok && data.url) {
+            gravar(COMPRA_KEY, {produto, antes: acessoDe(member)});
+            window.location.href = data.url;
+            return;
+          }
+          setErro(data.error || 'Não consegui abrir o pagamento. Tente de novo.');
+        } catch {
+          setErro('Sem conexão. Confira sua internet e tente de novo.');
+        }
+        setBusy(false);
+      };
+
+      const valor = metodo === 'pix' ? p.pix : p.preco;
+      return (
+        <div className="mb-modal-bd" onClick={fechar}>
+          <div className="mb-compra" role="dialog" aria-modal="true" aria-label={`Comprar ${p.nome}`} onClick={(e) => e.stopPropagation()}>
+            <button type="button" className="mb-modal-close" onClick={fechar} aria-label="Fechar" autoFocus>×</button>
+            <h2 className="mb-compra-nome">{p.nome}</h2>
+            <p className="mb-compra-preco">{brl(valor)}</p>
+            <p className="mb-compra-prazo">{p.prazo}</p>
+            <ul className="mb-plano-itens">{p.itens.map((t) => <li key={t}>{t}</li>)}</ul>
+            {pix && (
+              <div className="mb-metodos">
+                <button type="button" className={'mb-metodo' + (metodo === 'card' ? ' is-on' : '')} aria-pressed={metodo === 'card'} onClick={() => setMetodo('card')}>Cartão<span>{brl(p.preco)}</span></button>
+                <button type="button" className={'mb-metodo' + (metodo === 'pix' ? ' is-on' : '')} aria-pressed={metodo === 'pix'} onClick={() => setMetodo('pix')}>Pix, 10% off<span>{brl(p.pix)}</span></button>
+              </div>
+            )}
+            <button type="button" className="mb-btn" disabled={busy} onClick={pagar}>{busy ? 'Abrindo o pagamento...' : 'Ir pro pagamento'}</button>
+            {erro && <div className="mb-msg-err" role="alert">{erro}</div>}
+            <p className="mb-compra-micro">
+              Pagamento único, na página segura da Stripe, com o e-mail {member.email}. Depois você volta pra cá com tudo liberado. Ao comprar você aceita a <a href="/politica-de-privacidade/" target="_blank" rel="noreferrer">política de privacidade</a>.
+            </p>
+          </div>
+        </div>
+      );
+    };
+
+    // Tela da volta do pagamento. Espera a confirmação da Stripe e libera
+    // sozinha, sem a pessoa precisar atualizar a página.
+    const VoltaDaCompra = ({status, produto, nome, encontros, irPara}) => {
+      const mentoria = /experience|executive/.test(produto || '');
+      const plus = /plus/.test(produto || '');
+      if (status !== 'pronto') {
+        return (
+          <div className="mb-volta" role="status">
+            <div className="mb-giro" />
+            <h1 className="mb-planos-titulo">Liberando seu <em>acesso.</em></h1>
+            <p className="mb-planos-lead">
+              {status === 'demora'
+                ? 'A confirmação do pagamento está demorando mais que o normal. Pode usar a área normalmente: assim que ela chegar, tudo abre sozinho e você recebe um e-mail.'
+                : 'Estou esperando a confirmação do pagamento. Costuma levar alguns segundos, e a página muda sozinha.'}
+            </p>
+            {status === 'demora' && <button type="button" className="mb-btn is-ghost" onClick={() => irPara('library')}>Ir pra biblioteca</button>}
+          </div>
+        );
+      }
+      const agenda = (encontros.lista || []).filter((e) => !jaPassou(e.data));
+      return (
+        <div className="mb-volta">
+          <h1 className="mb-planos-titulo">{mentoria ? <>Sua vaga é <em>sua,</em> {nome}.</> : <>Tudo <em>aberto,</em> {nome}.</>}</h1>
+          <p className="mb-planos-lead">
+            {mentoria ? 'O calendário das aulas já está na aba Mentoria, e o plano Plus veio junto: guias e encontros estão liberados.'
+              : plus ? 'Os guias e os encontros estão liberados. Já deixa as datas na sua agenda, assim você não perde nenhum.'
+              : 'Todos os guias estão liberados. Os próximos que eu lançar entram aqui sozinhos.'}
+            {' '}O comprovante vai pro seu e-mail.
+          </p>
+          <div className="mb-destaque-acoes">
+            {mentoria ? <button type="button" className="mb-btn" onClick={() => irPara('mentoria')}>Abrir a Mentoria</button>
+              : <button type="button" className="mb-btn" onClick={() => irPara('library')}>Abrir a biblioteca</button>}
+            {plus && agenda.length > 0 && <button type="button" className="mb-btn is-ghost" onClick={() => porNaAgenda(agenda.map((e) => encontroNaAgenda(e, encontros.teamsLink)))}>Pôr os encontros na agenda</button>}
+          </div>
+        </div>
+      );
+    };
+
+    const ABAS = [
+      {id: 'library', label: 'Início', icone: 'M3 10.5L12 3l9 7.5V21h-6v-6H9v6H3z'},
+      {id: 'encontros', label: 'Encontros', icone: 'M4 6h16v15H4zM4 10.5h16M8 3v5M16 3v5'},
+      {id: 'mentoria', label: 'Mentoria', icone: 'M12 4L2 9l10 5 10-5zM6 11.5V17c3.5 2.7 8.500 2.7 12 0v-5.500'},
+      {id: 'planos', label: 'Planos', icone: 'M12 3l2.7 5.600 6.100.9-4.400 4.300 1 6.100L12 17l-5.400 2.900 1-6.100L3.200 9.500l6.100-.9z'},
+      {id: 'profile', label: 'Conta', icone: 'M12 12a4.200 4.200 0 100-8.400 4.200 4.200 0 000 8.400zM4 21c.8-4 4-6 8-6s7.200 2 8 6'},
+    ];
+
     const post = async (path, body) => {
       const res = await fetch(path, {
         method: 'POST',
@@ -1340,82 +1833,80 @@
       return {ok: res.ok, data};
     };
 
-    // Encontros mensais on-line do plano Plus. Busca os dados toda vez que
-    // a aba abre, pra gravação nova aparecer sem precisar sair e entrar.
-    const EncontrosView = ({token}) => {
-      const [state, setState] = React.useState({status: 'loading'});
-
-      const load = React.useCallback(async () => {
-        setState({status: 'loading'});
-        try {
-          const {ok, data} = await post('/.netlify/functions/membros-encontros', {token});
-          setState(ok ? {status: 'ok', teamsLink: data.teamsLink, encontros: data.encontros || []} : {status: 'error', error: data.error});
-        } catch {
-          setState({status: 'error', error: 'Sem conexão. Confira sua internet e tente de novo.'});
-        }
-      }, [token]);
-      React.useEffect(() => { load(); }, [load]);
-
-      // Data e hora de Brasília, seja qual for o fuso do computador do membro.
-      const agora = new Date().toLocaleString('sv-SE', {timeZone: 'America/Sao_Paulo'});
-      const hoje = agora.slice(0, 10);
-      const hora = Number(agora.slice(11, 13));
-      const encerrado = (e) => e.data < hoje || (e.data === hoje && hora >= 10);
-
-      const encontros = state.encontros || [];
-      const proximos = encontros.filter((e) => !encerrado(e));
-      const passados = encontros.filter(encerrado).reverse();
+    // Encontros mensais on-line do plano Plus. Quem ainda não é Plus vê a
+    // agenda com cadeado e pode virar Plus ali mesmo.
+    const EncontrosView = ({dados, recarregar, produtoPlus, comprar}) => {
+      const {status, bloqueado, teamsLink, lista} = dados;
+      const proximos = lista.filter((e) => !jaPassou(e.data));
+      const passados = bloqueado ? [] : lista.filter((e) => jaPassou(e.data)).reverse();
       const proximo = proximos[0];
+      const upgrade = produtoPlus === 'upgrade-plus';
 
       return (
-        <div className="mb-mentoria-area">
+        <div className="mb-mentoria-area" style={{paddingBottom: 56}}>
           <span className="mb-mentoria-area-eyebrow">Plano Plus · On-line pelo Microsoft Teams</span>
           <h2 className="mb-mentoria-area-title">Encontros <em>ao vivo.</em></h2>
 
-          {state.status === 'loading' && <p className="mb-mentoria-card-desc">Carregando os encontros...</p>}
+          {status === 'loading' && <p className="mb-mentoria-card-desc">Carregando os encontros...</p>}
 
-          {state.status === 'error' && (
+          {status === 'error' && (
             <div className="mb-mentoria-card">
-              <p className="mb-mentoria-card-desc">{state.error || 'Não consegui carregar os encontros.'}</p>
-              <button type="button" className="mb-aula-cta" onClick={load}>Tentar de novo</button>
+              <p className="mb-mentoria-card-desc">{dados.error || 'Não consegui carregar os encontros.'}</p>
+              <button type="button" className="mb-aula-cta" onClick={recarregar}>Tentar de novo</button>
             </div>
           )}
 
-          {state.status === 'ok' && (
+          {status === 'ok' && (
             <>
-              <div className="mb-mentoria-card is-active">
-                <div className="mb-mentoria-card-info">
-                  <div className="mb-mentoria-card-text">
-                    <span className="mb-mentoria-card-eyebrow">Próximo encontro</span>
-                    <p className="mb-mentoria-card-name">
-                      {proximo ? (proximo.tema || 'Tema em breve') : 'Data em breve'}
-                    </p>
-                    <p className="mb-mentoria-card-desc">
-                      {proximo && <><strong style={{color: 'var(--sand)'}}>{formatDateLabel(proximo.data)} · 8h</strong>{proximo.convidados && <> · Com {proximo.convidados}</>}<br /></>}
-                      Seu plano dá direito a 12 encontros on-line e ao vivo, um por mês: toda primeira quinta-feira, às 8h (horário de Brasília), com 60 minutos. A gravação e o material de apoio entram aqui em até 72 horas.
+              {bloqueado ? (
+                <section className="mb-upgrade-banner" style={{margin: '0 0 28px'}}>
+                  <div className="mb-upgrade-banner-text">
+                    <h2 className="mb-upgrade-banner-title">Uma hora comigo e convidados, <em>todo mês.</em></h2>
+                    <p className="mb-upgrade-banner-desc">
+                      Toda primeira quinta-feira, às 8h (horário de Brasília), sobre um tema da sindicatura. São 12 encontros on-line, com gravação e material de apoio em até 72 horas.
+                      {upgrade ? ' Você já tem o Básico, então paga só a diferença.' : ' O Plus traz também todos os guias.'}
                     </p>
                   </div>
+                  <button type="button" className="mb-btn" onClick={() => comprar(produtoPlus)}>{upgrade ? `Virar Plus por ${brl(100)}` : `Quero o Plus por ${brl(197)}`}</button>
+                </section>
+              ) : (
+                <div className="mb-mentoria-card is-active">
+                  <div className="mb-mentoria-card-info">
+                    <div className="mb-mentoria-card-text">
+                      <span className="mb-mentoria-card-eyebrow">{proximo && ehHoje(proximo.data) ? 'É hoje' : 'Próximo encontro'}</span>
+                      <p className="mb-mentoria-card-name">
+                        {proximo ? (proximo.tema || 'Tema em breve') : 'Data em breve'}
+                      </p>
+                      <p className="mb-mentoria-card-desc">
+                        {proximo && <><strong style={{color: 'var(--sand)'}}>{formatDateLabel(proximo.data)} · 8h</strong>{proximo.convidados && <> · Com {proximo.convidados}</>}<br /></>}
+                        Seu plano dá direito a 12 encontros on-line e ao vivo, um por mês: toda primeira quinta-feira, às 8h (horário de Brasília), com 60 minutos. A gravação e o material de apoio entram aqui em até 72 horas.
+                      </p>
+                      {proximos.length > 0 && (
+                        <button type="button" className="mb-link-agenda" onClick={() => porNaAgenda(proximos.map((e) => encontroNaAgenda(e, teamsLink)))}>Pôr todos na minha agenda</button>
+                      )}
+                    </div>
+                  </div>
+                  {proximo && teamsLink ? (
+                    <a className="mb-mentoria-card-cta" href={teamsLink} target="_blank" rel="noreferrer">Entrar no Teams</a>
+                  ) : (
+                    <span className="mb-mentoria-card-cta" style={{opacity: 0.7, cursor: 'default'}}>Link em breve</span>
+                  )}
                 </div>
-                {proximo && state.teamsLink ? (
-                  <a className="mb-mentoria-card-cta" href={state.teamsLink} target="_blank" rel="noreferrer">Entrar no Teams</a>
-                ) : (
-                  <span className="mb-mentoria-card-cta" style={{opacity: 0.7, cursor: 'default'}}>Link em breve</span>
-                )}
-              </div>
+              )}
 
-              {encontros.length > 0 && (
+              {lista.length > 0 && (
                 <div className="mb-aulas-grid">
                   <div className="mb-aulas-head">
-                    <span className="mb-aulas-eyebrow">Agenda e gravações</span>
+                    <span className="mb-aulas-eyebrow">{bloqueado ? 'Agenda' : 'Agenda e gravações'}</span>
                     <h3 className="mb-aulas-title">Todos os <em>encontros.</em></h3>
                   </div>
                   <div className="mb-aulas-list">
                     {[...proximos, ...passados].map((e, i) => {
-                      const passou = encerrado(e);
-                      const aoVivo = !passou && e.data === hoje;
+                      const passou = jaPassou(e.data);
+                      const aoVivo = ehHoje(e.data);
                       const materiais = e.materiais || [];
                       return (
-                        <div key={e.data + i} className={'mb-aula' + (aoVivo ? ' is-today' : '') + (e.recordingLink ? ' has-recording' : '')}>
+                        <div key={e.data + i} className={'mb-aula' + (bloqueado ? ' is-locked' : aoVivo ? ' is-today' : '') + (e.recordingLink ? ' has-recording' : '')}>
                           <div className="mb-aula-date">
                             <span className="mb-aula-num">{passou ? 'Realizado' : aoVivo ? 'Hoje' : 'Próximo'}</span>
                             <span className="mb-aula-day">{formatDateLabel(e.data)}</span>
@@ -1444,10 +1935,12 @@
                             )}
                           </div>
                           <div className="mb-aula-action">
-                            {e.recordingLink ? (
+                            {bloqueado ? (
+                              <span className="mb-aula-status is-locked"><Cadeado size={11} /> Só no Plus</span>
+                            ) : e.recordingLink ? (
                               <a href={e.recordingLink} target="_blank" rel="noreferrer" className="mb-aula-cta is-recording">Assistir gravação</a>
-                            ) : aoVivo && state.teamsLink ? (
-                              <a href={state.teamsLink} target="_blank" rel="noreferrer" className="mb-aula-cta is-live">Entrar agora</a>
+                            ) : aoVivo && teamsLink ? (
+                              <a href={teamsLink} target="_blank" rel="noreferrer" className="mb-aula-cta is-live">Entrar agora</a>
                             ) : (
                               <span className={'mb-aula-status ' + (passou ? 'is-pending' : 'is-future')}>{passou ? 'Gravação em até 72 horas' : 'Em breve'}</span>
                             )}
@@ -1493,67 +1986,91 @@
       const [pwdErr, setPwdErr] = React.useState('');
       const [pwdDone, setPwdDone] = React.useState(false);
 
-      const [filtro, setFiltro] = React.useState('todos');
       const [busca, setBusca] = React.useState('');
 
-      // Biblioteca Netflix-style: preview modal + progresso visto/nao visto
-      const SEEN_KEY = 'bs-materiais-lidos-v1';
-      const FAV_KEY = 'bs-materiais-favoritos-v1';
-      const [preview, setPreview] = React.useState(null);
-      const [seen, setSeen] = React.useState(() => {
-        try {
-          const raw = localStorage.getItem(SEEN_KEY);
-          return raw ? new Set(JSON.parse(raw)) : new Set();
-        } catch { return new Set(); }
+      // Progresso de leitura: o que abriu, o que já leu e a lista da pessoa.
+      // Fica no navegador (abre na hora) e na conta (vale em qualquer aparelho).
+      const [prog, setProg] = React.useState(() => ler(PROG_KEY) || {
+        abertos: [],
+        lidos: ler('bs-materiais-lidos-v1') || [],
+        lista: ler('bs-materiais-favoritos-v1') || [],
       });
-      const [favs, setFavs] = React.useState(() => {
-        try {
-          const raw = localStorage.getItem(FAV_KEY);
-          return raw ? new Set(JSON.parse(raw)) : new Set();
-        } catch { return new Set(); }
-      });
-      const persistSeen = (next) => {
-        try { localStorage.setItem(SEEN_KEY, JSON.stringify(Array.from(next))); } catch {}
-      };
-      const persistFavs = (next) => {
-        try { localStorage.setItem(FAV_KEY, JSON.stringify(Array.from(next))); } catch {}
-      };
-      const markSeen = (volume) => {
-        if (!volume) return;
-        setSeen((prev) => {
-          if (prev.has(volume)) return prev;
-          const next = new Set(prev); next.add(volume);
-          persistSeen(next);
-          return next;
-        });
-      };
-      const unmarkSeen = (volume) => {
-        setSeen((prev) => {
-          if (!prev.has(volume)) return prev;
-          const next = new Set(prev); next.delete(volume);
-          persistSeen(next);
-          return next;
-        });
-      };
-      const toggleFav = (volume) => {
-        if (!volume) return;
-        setFavs((prev) => {
-          const next = new Set(prev);
-          if (next.has(volume)) next.delete(volume); else next.add(volume);
-          persistFavs(next);
-          return next;
-        });
-      };
-      // Fecha modal com ESC
+      const naConta = React.useRef(null); // última versão que a conta tem
+      const seen = React.useMemo(() => new Set(prog.lidos), [prog]);
+      const favs = React.useMemo(() => new Set(prog.lista), [prog]);
+      const alternar = (campo, volume) => setProg((p) => ({
+        ...p,
+        [campo]: p[campo].includes(volume) ? p[campo].filter((v) => v !== volume) : [volume, ...p[campo]],
+      }));
+      const marcarAberto = (volume) => setProg((p) => ({...p, abertos: [volume, ...p.abertos.filter((v) => v !== volume)]}));
+
+      const token = member && member.token;
       React.useEffect(() => {
-        if (!preview) return;
-        const onKey = (e) => { if (e.key === 'Escape') setPreview(null); };
+        naConta.current = null;
+        if (!token) return;
+        post('/.netlify/functions/membros-progresso', {token}).then(({ok, data}) => {
+          if (!ok) return;
+          const {abertos, lidos, lista} = data.progresso || {};
+          naConta.current = data.progresso ? JSON.stringify({abertos, lidos, lista}) : '';
+          // Marcou algo e saiu da página antes de salvar? O daqui é mais novo.
+          const local = ler(PROG_KEY);
+          const ultima = ler(PROG_CONTA_KEY);
+          const pendente = !!ultima && ultima !== JSON.stringify(local);
+          if (data.progresso && !pendente) {
+            gravar(PROG_CONTA_KEY, naConta.current);
+            setProg({abertos, lidos, lista});
+          } else {
+            setProg({...local});
+          }
+        }).catch(() => {});
+      }, [token]);
+      React.useEffect(() => {
+        gravar(PROG_KEY, prog);
+        const agora = JSON.stringify(prog);
+        if (!token || naConta.current === null || naConta.current === agora) return;
+        const t = setTimeout(() => {
+          post('/.netlify/functions/membros-progresso', {token, progresso: prog})
+            .then(({ok}) => { if (ok) { naConta.current = agora; gravar(PROG_CONTA_KEY, agora); } }).catch(() => {});
+        }, 700);
+        return () => clearTimeout(t);
+      }, [prog, token]);
+
+      // === Navegação ===
+      // Cada aba e cada janela aberta entra no histórico, então o botão
+      // voltar do celular fecha a janela em vez de sair da Área de Membros.
+      const [loggedView, setLoggedView] = React.useState(() => (window.history.state && window.history.state.view) || 'library');
+      const [camada, setCamada] = React.useState(null); // {guia} ou {compra}
+      const irPara = (view) => {
+        window.history[camada ? 'replaceState' : 'pushState']({view}, '');
+        setCamada(null);
+        // Saiu da tela de espera: continua conferindo o pagamento por trás.
+        setVolta((v) => (v && (v.status === 'esperando' || v.status === 'demora') ? {...v, oculta: true} : null));
+        setLoggedView(view);
+        window.scrollTo(0, 0);
+      };
+      const abrir = (c) => {
+        if (!camada) window.history.pushState({view: loggedView}, '');
+        setCamada(c);
+      };
+      const comprar = (produto) => abrir({compra: produto});
+      const fechar = () => window.history.back();
+      React.useEffect(() => {
+        const voltar = (e) => {
+          setCamada(null);
+          setLoggedView((e.state && e.state.view) || 'library');
+        };
+        window.addEventListener('popstate', voltar);
+        return () => window.removeEventListener('popstate', voltar);
+      }, []);
+      React.useEffect(() => {
+        document.body.style.overflow = camada ? 'hidden' : '';
+        if (!camada) return;
+        const onKey = (e) => { if (e.key === 'Escape') fechar(); };
         window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
-      }, [preview]);
+      }, [camada]);
+      React.useEffect(() => { document.body.classList.toggle('mb-logado', !!member); }, [!!member]);
 
-      // 'loggedView' controla qual tela mostrar após login: biblioteca ou perfil
-      const [loggedView, setLoggedView] = React.useState('library');
       const [profileData, setProfileData] = React.useState(null);
       const [profileBusy, setProfileBusy] = React.useState(false);
       const [profileErr, setProfileErr] = React.useState('');
@@ -1563,16 +2080,63 @@
       const [payments, setPayments] = React.useState(null);
       const [paymentsBusy, setPaymentsBusy] = React.useState(false);
 
-      // Se o aluno perder o acesso a mentoria enquanto esta na aba
-      // Mentoria, volta pra biblioteca (a aba some do nav tambem).
+      // Pergunta pro servidor o que esta pessoa tem hoje. Roda ao abrir, ao
+      // voltar pra aba e depois de uma compra: nada precisa de "atualizar".
+      const revalidar = React.useCallback(async () => {
+        const atual = ler(STORAGE_KEY);
+        if (!atual || !atual.token || Date.now() >= atual.exp) return null;
+        try {
+          const {ok, data} = await post('/.netlify/functions/membros-validate', {token: atual.token});
+          const agora = ler(STORAGE_KEY);
+          if (!ok || !data.ok || !agora || agora.token !== atual.token) return null;
+          const next = sessaoDe(data, agora);
+          gravar(STORAGE_KEY, next);
+          setMember(next);
+          return next;
+        } catch { return null; }
+      }, []);
+
+      // Volta da Stripe: {status: 'esperando' | 'demora' | 'pronto' | 'cancelada', produto, antes}
+      const [volta, setVolta] = React.useState(null);
+      const esperando = !!volta && (volta.status === 'esperando' || volta.status === 'demora');
       React.useEffect(() => {
-        if (loggedView === 'mentoria' && member && !member.mentoria) {
-          setLoggedView('library');
+        if (!esperando || !token) return;
+        let timer;
+        let vivo = true;
+        let tentativas = 0;
+        const conferir = async () => {
+          const novo = await revalidar();
+          if (!vivo) return;
+          if (novo && (novo.premium || novo.mentoria) && acessoDe(novo) !== volta.antes) {
+            localStorage.removeItem(COMPRA_KEY);
+            setPayments(null);
+            setVolta((v) => ({...v, status: 'pronto', oculta: false}));
+            return;
+          }
+          tentativas += 1;
+          if (tentativas === 20) setVolta((v) => v && {...v, status: 'demora'});
+          timer = setTimeout(conferir, tentativas < 20 ? 3000 : 15000);
+        };
+        conferir();
+        return () => { vivo = false; clearTimeout(timer); };
+      }, [esperando, token]);
+
+      // Encontros: a agenda aparece pra todo mundo, o link e as gravações só
+      // pra quem é Plus. Busca de novo quando o plano muda ou a aba abre.
+      const tierHoje = member && member.premiumTier;
+      const [encontros, setEncontros] = React.useState({status: 'loading', lista: []});
+      const carregarEncontros = React.useCallback(async () => {
+        if (!token) return;
+        try {
+          const {ok, data} = await post('/.netlify/functions/membros-encontros', {token});
+          setEncontros(ok
+            ? {status: 'ok', bloqueado: !!data.bloqueado, teamsLink: data.teamsLink, lista: data.encontros || []}
+            : {status: 'error', error: data.error, lista: []});
+        } catch {
+          setEncontros({status: 'error', error: 'Sem conexão. Confira sua internet e tente de novo.', lista: []});
         }
-        if (loggedView === 'encontros' && member && !(member.premium && member.premiumTier === 'plus')) {
-          setLoggedView('library');
-        }
-      }, [loggedView, member]);
+      }, [token]);
+      React.useEffect(() => { carregarEncontros(); }, [carregarEncontros, tierHoje, loggedView === 'encontros']);
 
       React.useEffect(() => {
         const url = new URL(window.location.href);
@@ -1587,71 +2151,28 @@
           return;
         }
 
-        // Tenta restaurar sessão E revalida no servidor pra pegar
-        // atualizações de perfil (ex.: pessoa fez o quiz desde o último
-        // login — o perfil_nome precisa ser atualizado na sessão).
-        try {
-          const saved = sessionStorage.getItem(STORAGE_KEY);
-          if (saved) {
-            const data = JSON.parse(saved);
-            if (data.email && data.token && data.exp && Date.now() < data.exp) {
-              // Mostra a sessão imediatamente
-              setMember(data);
-              // E revalida em paralelo pra atualizar perfil/nome
-              (async () => {
-                try {
-                  const {ok, data: fresh} = await post('/.netlify/functions/membros-validate', {token: data.token});
-                  if (ok && fresh.ok) {
-                    const next = {
-                      ...data,
-                      nome: fresh.nome || data.nome,
-                      perfil: fresh.perfil || data.perfil || null,
-                      perfil_nome: fresh.perfil_nome || data.perfil_nome || null,
-                      mentoria: !!fresh.mentoria,
-                      mentoriaModalidade: fresh.mentoriaModalidade || data.mentoriaModalidade || null,
-                      mentoriaConfig: fresh.mentoriaConfig || data.mentoriaConfig || null,
-                      ...planoDe(fresh, data),
-                      origens: Array.isArray(fresh.origens) ? fresh.origens : (data.origens || []),
-                    };
-                    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-                    setMember(next);
-                  }
-                } catch {}
-              })();
-            }
-          }
-        } catch {}
+        // ?compra=ok ou ?compra=cancelada: voltou da Stripe
+        // ?ir=planos (ou encontros, mentoria): link direto pra uma aba
+        const compra = url.searchParams.get('compra');
+        const ir = url.searchParams.get('ir');
+        if (compra) {
+          setVolta({...(ler(COMPRA_KEY) || {}), status: compra === 'ok' ? 'esperando' : 'cancelada'});
+          if (compra !== 'ok') setLoggedView('planos');
+        } else if (ABAS.some((a) => a.id === ir)) {
+          setLoggedView(ir);
+        }
+        if (compra || ir) window.history.replaceState({view: compra && compra !== 'ok' ? 'planos' : ir || 'library'}, '', '/membros/');
+
+        const saved = ler(STORAGE_KEY);
+        if (saved && saved.email && saved.token && saved.exp && Date.now() < saved.exp) {
+          setMember(sessaoDe({}, saved)); // mostra na hora
+          revalidar();                    // e confere com o servidor
+        }
         setLoading(false);
       }, []);
 
-      // Revalida ao voltar o foco pra pegar inscricoes novas que o membro
-      // fez em outra aba (novas origens desbloqueiam cadeados na hora).
       React.useEffect(() => {
-        const onFocus = async () => {
-          if (document.visibilityState !== 'visible') return;
-          const saved = sessionStorage.getItem(STORAGE_KEY);
-          if (!saved) return;
-          try {
-            const data = JSON.parse(saved);
-            if (!data.token || Date.now() >= data.exp) return;
-            const {ok, data: fresh} = await post('/.netlify/functions/membros-validate', {token: data.token});
-            if (ok && fresh.ok) {
-              const next = {
-                ...data,
-                nome: fresh.nome || data.nome,
-                perfil: fresh.perfil || data.perfil || null,
-                perfil_nome: fresh.perfil_nome || data.perfil_nome || null,
-                mentoria: !!fresh.mentoria,
-                mentoriaModalidade: fresh.mentoriaModalidade || data.mentoriaModalidade || null,
-                mentoriaConfig: fresh.mentoriaConfig || data.mentoriaConfig || null,
-                ...planoDe(fresh, data),
-                origens: Array.isArray(fresh.origens) ? fresh.origens : (data.origens || []),
-              };
-              sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-              setMember(next);
-            }
-          } catch {}
-        };
+        const onFocus = () => { if (document.visibilityState === 'visible') revalidar(); };
         document.addEventListener('visibilitychange', onFocus);
         window.addEventListener('focus', onFocus);
         return () => {
@@ -1659,6 +2180,11 @@
           window.removeEventListener('focus', onFocus);
         };
       }, []);
+
+      const limparProgresso = () => {
+        [PROG_KEY, PROG_CONTA_KEY, 'bs-materiais-lidos-v1', 'bs-materiais-favoritos-v1'].forEach((k) => localStorage.removeItem(k));
+        setProg({abertos: [], lidos: [], lista: []});
+      };
 
       const doLogin = async (e) => {
         e.preventDefault();
@@ -1673,20 +2199,15 @@
           setLoginErr(data.error || 'E-mail ou senha inválidos.');
           return;
         }
-        const session = {
+        const session = sessaoDe(data, {
           email: data.email,
-          nome: data.nome,
           token: data.token,
-          perfil: data.perfil || null,
-          perfil_nome: data.perfil_nome || null,
-          mentoria: !!data.mentoria,
-          mentoriaModalidade: data.mentoriaModalidade || null,
-          mentoriaConfig: data.mentoriaConfig || null,
-          ...planoDe(data),
-          origens: Array.isArray(data.origens) ? data.origens : [],
           exp: Date.now() + 7 * 24 * 60 * 60 * 1000,
-        };
-        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+        });
+        // Outra pessoa entrando no mesmo aparelho começa do zero.
+        const anterior = ler(STORAGE_KEY);
+        if (anterior && anterior.email !== session.email) limparProgresso();
+        gravar(STORAGE_KEY, session);
         setMember(session);
       };
 
@@ -1723,16 +2244,19 @@
       };
 
       const logout = () => {
-        sessionStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(STORAGE_KEY);
         setMember(null);
+        limparProgresso();
+        setCamada(null);
+        setVolta(null);
+        setPayments(null);
         setMode('login');
         setLoggedView('library');
         setProfileData(null);
         setLoginEmail(''); setLoginPassword(''); setLoginErr('');
       };
 
-      const openProfile = async () => {
-        setLoggedView('profile');
+      const carregarCadastro = async () => {
         setProfileErr(''); setProfileMsg('');
         // Carrega pagamentos em background (nao bloqueia o form)
         if (!payments && (member.premium || member.premiumExpired || member.mentoria)) {
@@ -1753,6 +2277,10 @@
         setProfileData({...data.lead, data_nascimento: dateForInput});
       };
 
+      React.useEffect(() => {
+        if (loggedView === 'profile' && token) carregarCadastro();
+      }, [loggedView, token]);
+
       const saveProfile = async (e) => {
         e.preventDefault();
         setProfileErr(''); setProfileMsg('');
@@ -1767,7 +2295,7 @@
         // Atualiza session com o novo nome
         if (data.lead.nome !== member.nome) {
           const session = {...member, nome: data.lead.nome};
-          sessionStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+          gravar(STORAGE_KEY, session);
           setMember(session);
         }
       };
@@ -1797,34 +2325,41 @@
       const ATUACOES = ['Síndico profissional', 'Síndico morador', 'Gestor condominial', 'Administradora', 'Conselheiro', 'Outro'];
       const UFS = ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'];
 
-      // Catálogo: mostra TODOS os materiais. Bloqueio e desbloqueio
-      // sao decididos em `isUnlocked(m)` abaixo.
-      const visibleMateriais = MATERIAIS;
-      const filtered = filtro === 'todos' ? visibleMateriais : visibleMateriais.filter((m) => m.tags.includes(filtro));
-
-      // === Prazo do plano ===
+      // === Plano da pessoa e convite certo pro momento dela ===
       const ePlus = !!member && member.premiumTier === 'plus';
       const venceEm = !!member && member.premium ? (ePlus ? member.plusExpiresAt : member.premiumExpiresAt) : null;
-      const vencendo = !!venceEm && Date.parse(venceEm) - Date.now() < 30 * 24 * 60 * 60 * 1000;
+      const pode = (p) => !!member && member.ofertas.includes(p);
+      const vencendo = !!venceEm && pode('basico');
+      const produtoPlus = pode('upgrade-plus') ? 'upgrade-plus' : 'plus';
       const convite = !member ? null
         : vencendo ? {
           eyebrow: `Seu acesso vai até ${dataBR(venceEm)}`,
           titulo: <>Quer ficar <em>mais 1 ano?</em></>,
-          desc: 'Se você renovar antes, o novo ano começa quando este termina. Use este mesmo e-mail na compra. Não tem cobrança automática.',
+          desc: 'Se você renovar agora, o novo ano começa quando este termina. Não tem cobrança automática.',
           cta: 'Renovar por 1 ano',
+          acao: () => comprar(ePlus ? 'plus' : 'basico'),
+        }
+        : pode('upgrade-plus') ? {
+          eyebrow: 'Você já tem o Básico',
+          titulo: <>Vem pros <em>encontros ao vivo.</em></>,
+          desc: `Por mais ${brl(100)} você vira Plus: 12 encontros on-line comigo e convidados, um por mês, com gravação, material de apoio e grupo VIP no WhatsApp. Você paga só a diferença.`,
+          cta: `Virar Plus por ${brl(100)}`,
+          acao: () => comprar('upgrade-plus'),
         }
         : member.premium ? null
         : member.premiumExpired ? {
           eyebrow: `Seu acesso venceu em ${dataBR(member.premiumExpiresAt)}`,
           titulo: <>Quer <em>abrir tudo</em> de novo?</>,
-          desc: 'Sua conta continua aqui, com os guias que você pediu pelos formulários. Pra ter a biblioteca completa por mais 1 ano, é só renovar com este mesmo e-mail.',
-          cta: 'Renovar por 1 ano',
+          desc: 'Sua conta continua aqui, com os guias que você pediu pelos formulários. Renovando, a biblioteca inteira volta na hora, por mais 1 ano.',
+          cta: 'Ver os planos',
+          acao: () => irPara('planos'),
         }
         : {
           eyebrow: 'Biblioteca Premium · 1 ano de acesso',
           titulo: <>Quer a biblioteca <em>inteira aberta?</em></>,
-          desc: 'Com o Premium você abre todos os guias por 1 ano e recebe os novos que eu lançar nesse período, sem preencher formulário de novo. No Plus, tem também 12 encontros on-line ao vivo e grupo VIP. A partir de R$ 97, você paga uma vez só, sem cobrança automática.',
-          cta: 'Conhecer o Premium',
+          desc: `Todos os guias, mais os que eu lançar nesse período, por ${brl(97)}. No Plus, por ${brl(197)}, tem também 12 encontros on-line ao vivo e grupo VIP. Você paga uma vez só.`,
+          cta: 'Ver os planos',
+          acao: () => irPara('planos'),
         };
 
       // === Bloqueio / Desbloqueio ===
@@ -1842,6 +2377,8 @@
         const origem = originFromLanding(m.landing);
         return memberOrigensSet.has(origem);
       };
+
+      const voltaEmTela = !!volta && volta.status !== 'cancelada' && !volta.oculta;
 
       // === LOADING ===
       if (loading) {
@@ -1931,7 +2468,7 @@
               <span className="mb-login-eyebrow">Bastidores da Sindicatura</span>
               <h1 className="mb-login-title">Área de <em>Membros.</em></h1>
               <p className="mb-login-lead">
-                Acesse com seu e-mail cadastrado e a senha que você escolheu.
+                {volta && volta.status === 'esperando' ? 'Pagamento enviado. Entre com seu e-mail e senha pra ver tudo liberado.' : 'Acesse com seu e-mail cadastrado e a senha que você escolheu.'}
               </p>
               <form onSubmit={doLogin}>
                 <label className="mb-field">
@@ -1958,95 +2495,50 @@
 
       // === ÁREA LOGADA ===
       const firstName = String(member.nome || '').trim().split(/\s+/)[0] || 'aí';
+      const eExecutive = member.mentoriaModalidade === 'executive';
+      const cfgMentoria = member.mentoriaConfig || {};
+      const aulas = (cfgMentoria.aulas || []).filter((a) => eExecutive || a.tipo !== 'particular');
+      const proximasAulas = member.mentoria ? aulas.filter((a) => a.data && !jaPassou(a.data)) : [];
+      const proximosEncontros = encontros.lista.filter((e) => !jaPassou(e.data));
 
-      // Banner da Mentoria · dois estados disparados pelo member.mentoria:
-      //   - inativo: convite com beneficios + CTA "Fazer minha aplicacao"
-      //   - ativo: confirmacao "Acesso ativado" com modalidade + primeira aula + horario
-      const MentoriaBanner = () => {
-        const isActive = !!member.mentoria;
-        const isExecutive = member.mentoriaModalidade === 'executive';
-        const cfg = member.mentoriaConfig || {};
-        const today = new Date().toISOString().slice(0, 10);
-        const visibleAulas = Array.isArray(cfg.aulas)
-          ? cfg.aulas.filter((a) => isExecutive || a.tipo !== 'particular')
-          : [];
-        const proxima = visibleAulas.find((a) => a.data >= today);
-        const totalAulas = visibleAulas.length;
-
-        if (isActive) {
-          return (
-            <section className={'mb-mentoria-banner is-active' + (isExecutive ? ' is-executive' : '')}>
-              <div className="mb-mentoria-text">
-                <span className="mb-mentoria-active-badge">
-                  ✓ Acesso ativado
-                </span>
-                <h2 className="mb-mentoria-title">
-                  Bem-vindo(a), <em>{firstName}</em>.
-                </h2>
-                <p className="mb-mentoria-lead">
-                  Você está oficialmente inscrito(a) na <strong style={{color: 'var(--offwhite)'}}>Mentoria Bastidores da Sindicatura · Turma 01 · 2027</strong>. Sua Sala da Mentoria já está liberada na sua área de membros. Abaixo você vê o calendário completo das aulas e os links de acesso.
-                </p>
-                <div className="mb-mentoria-meta-grid">
-                  <div className="mb-mentoria-meta-item">
-                    <span className="mb-mentoria-meta-label">Modalidade</span>
-                    <span className="mb-mentoria-meta-value">{isExecutive ? 'Executive' : 'Experience'}</span>
-                  </div>
-                  <div className="mb-mentoria-meta-item">
-                    <span className="mb-mentoria-meta-label">Aulas</span>
-                    <span className="mb-mentoria-meta-value">{totalAulas} encontros</span>
-                  </div>
-                  <div className="mb-mentoria-meta-item">
-                    <span className="mb-mentoria-meta-label">Horário</span>
-                    <span className="mb-mentoria-meta-value">{cfg.horario || 'Terças · 07h30 às 09h00'}</span>
-                  </div>
-                  {proxima && (
-                    <div className="mb-mentoria-meta-item">
-                      <span className="mb-mentoria-meta-label">{proxima.data === today ? 'Hoje' : 'Próxima aula'}</span>
-                      <span className="mb-mentoria-meta-value">{formatDateLabel(proxima.data)}</span>
-                    </div>
-                  )}
-                </div>
+      // Topo da aba Mentoria pra quem está inscrito
+      const TurmaAtiva = () => (
+        <section className={'mb-mentoria-banner is-active' + (eExecutive ? ' is-executive' : '')}>
+          <div className="mb-mentoria-text">
+            <span className="mb-mentoria-active-badge">✓ Acesso ativado</span>
+            <h2 className="mb-mentoria-title">Sua turma, <em>{firstName}</em>.</h2>
+            <p className="mb-mentoria-lead">
+              Você está na <strong style={{color: 'var(--offwhite)'}}>Mentoria Bastidores da Sindicatura, Turma 01 · 2027</strong>. O calendário e as gravações ficam aqui embaixo.{eExecutive && ' As 2 sessões particulares são em datas a combinar.'}{cfgMentoria.notes && ` ${cfgMentoria.notes}`}
+            </p>
+            <div className="mb-mentoria-meta-grid">
+              <div className="mb-mentoria-meta-item">
+                <span className="mb-mentoria-meta-label">Modalidade</span>
+                <span className="mb-mentoria-meta-value">{eExecutive ? 'Executive' : 'Experience'}</span>
               </div>
-              {cfg.teamsLink ? (
-                <a className="mb-mentoria-cta" href={cfg.teamsLink} target="_blank" rel="noreferrer" style={{background: isExecutive ? '#B89579' : '#819470'}}>
-                  Entrar na sala do Teams
-                  <svg width="14" height="10" viewBox="0 0 18 12" fill="none">
-                    <path d="M1 6h15M11 1l5 5-5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                  </svg>
-                </a>
-              ) : (
-                <span className="mb-mentoria-cta" style={{opacity: 0.7, background: 'rgba(247,245,242,0.08)', color: 'rgba(247,245,242,0.7)', cursor: 'default'}}>
-                  Link em breve
-                </span>
+              <div className="mb-mentoria-meta-item">
+                <span className="mb-mentoria-meta-label">Horário</span>
+                <span className="mb-mentoria-meta-value">{cfgMentoria.horario || 'Terças · 07h30 às 09h00'}</span>
+              </div>
+              {proximasAulas[0] && (
+                <div className="mb-mentoria-meta-item">
+                  <span className="mb-mentoria-meta-label">{ehHoje(proximasAulas[0].data) ? 'Hoje' : 'Próxima aula'}</span>
+                  <span className="mb-mentoria-meta-value">{formatDateLabel(proximasAulas[0].data)}</span>
+                </div>
               )}
-            </section>
-          );
-        }
-
-        return (
-          <section className="mb-mentoria-banner">
-            <div className="mb-mentoria-text">
-              <span className="mb-mentoria-eyebrow">Mentoria Bastidores da Sindicatura · Turma 01 · 2027</span>
-              <h2 className="mb-mentoria-title">Quer ir <em>além</em> dos materiais?</h2>
-              <p className="mb-mentoria-lead">
-                Olá, <strong style={{color: 'var(--sand)'}}>{firstName}</strong>. A biblioteca inteira já é sua. A Mentoria é onde o conteúdo vira prática: encontros on-line e ao vivo todas as terças, turma pequena, que se conhece, e suporte direto comigo. <strong>Turma 01 começa em março de 2027 · vagas limitadas.</strong>
-              </p>
-              <ul style={{margin: '14px 0 18px', padding: 0, listStyle: 'none', fontSize: 13, lineHeight: 1.6, color: 'rgba(247,245,242,0.78)'}}>
-                <li style={{marginBottom: 6}}>✓ 12 aulas ao vivo no Microsoft Teams</li>
-                <li style={{marginBottom: 6}}>✓ Plano Executive inclui 2 sessões particulares comigo</li>
-                <li style={{marginBottom: 6}}>✓ Todas as aulas gravadas e disponíveis aqui na sua área</li>
-                <li>✓ Comunidade fechada de síndicos profissionais</li>
-              </ul>
             </div>
-            <a className="mb-mentoria-cta" href="/#contato">
-              Entrar para a lista prioritária
-              <svg width="14" height="10" viewBox="0 0 18 12" fill="none">
-                <path d="M1 6h15M11 1l5 5-5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
-            </a>
-          </section>
-        );
-      };
+            {proximasAulas.length > 0 && (
+              <button type="button" className="mb-link-agenda" onClick={() => porNaAgenda(proximasAulas.map((a) => aulaNaAgenda(a, cfgMentoria.teamsLink)))}>Pôr todas as aulas na minha agenda</button>
+            )}
+          </div>
+          {cfgMentoria.teamsLink ? (
+            <a className="mb-mentoria-cta" href={cfgMentoria.teamsLink} target="_blank" rel="noreferrer">Entrar na sala do Teams</a>
+          ) : (
+            <span className="mb-mentoria-cta" style={{opacity: 0.7, background: 'rgba(247,245,242,0.08)', color: 'rgba(247,245,242,0.7)', cursor: 'default'}}>Link em breve</span>
+          )}
+        </section>
+      );
+
+      const guia = camada && camada.guia;
 
       return (
         <div className="mb-shell">
@@ -2055,118 +2547,63 @@
               <span className="mb-brand-l1">
                 Bastidores da Sindicatura
                 {member.premium && (
-                  <span className="mb-premium-badge" title={member.premiumTier === 'plus' ? 'Biblioteca Premium Plus' : 'Biblioteca Premium'}>
-                    {member.premiumTier === 'plus' ? 'Premium Plus' : 'Premium'}
-                  </span>
+                  <span className="mb-premium-badge">{ePlus ? 'Plus' : 'Premium'}</span>
                 )}
               </span>
               <span className="mb-brand-l2">Área de Membros</span>
             </div>
             <div className="mb-user">
-              <nav className="mb-nav">
-                <button className={'mb-nav-link' + (loggedView === 'library' ? ' is-on' : '')} onClick={() => setLoggedView('library')}>Biblioteca</button>
-                {member.mentoria && (
-                  <button className={'mb-nav-link' + (loggedView === 'mentoria' ? ' is-on' : '')} onClick={() => setLoggedView('mentoria')}>Mentoria</button>
-                )}
-                {member.premium && member.premiumTier === 'plus' && (
-                  <button className={'mb-nav-link' + (loggedView === 'encontros' ? ' is-on' : '')} onClick={() => setLoggedView('encontros')}>Encontros</button>
-                )}
-                <button className={'mb-nav-link' + (loggedView === 'profile' ? ' is-on' : '')} onClick={openProfile}>Meu cadastro</button>
-                <a className="mb-nav-link" href="/indique/" title="Convide uma síndica">Indicar</a>
+              <nav className="mb-nav" aria-label="Área de Membros">
+                {ABAS.map((a) => (
+                  <button key={a.id} type="button" className={'mb-nav-link' + (loggedView === a.id ? ' is-on' : '')} aria-current={loggedView === a.id ? 'page' : undefined} onClick={() => irPara(a.id)}>{a.label}</button>
+                ))}
+                <a className="mb-nav-link" href="/indique/">Indicar</a>
               </nav>
-              <span className="mb-user-name">Olá, <strong>{firstName}</strong></span>
-              <button
-                className="mb-logout"
-                title="Atualizar dados do cadastro (perfil, mentoria, modalidade)"
-                onClick={async () => {
-                  try {
-                    const {ok, data: fresh} = await post('/.netlify/functions/membros-validate', {token: member.token});
-                    if (ok && fresh.ok) {
-                      const next = {
-                        ...member,
-                        nome: fresh.nome || member.nome,
-                        perfil: fresh.perfil || null,
-                        perfil_nome: fresh.perfil_nome || null,
-                        mentoria: !!fresh.mentoria,
-                        mentoriaModalidade: fresh.mentoriaModalidade || null,
-                        mentoriaConfig: fresh.mentoriaConfig || member.mentoriaConfig || null,
-                        ...planoDe(fresh, member),
-                        origens: Array.isArray(fresh.origens) ? fresh.origens : (member.origens || []),
-                      };
-                      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-                      setMember(next);
-                    }
-                  } catch {}
-                }}
-              >↻ Atualizar</button>
+              {!member.premium && <span className="mb-saudacao-cel">Olá, {firstName}</span>}
               <button className="mb-logout" onClick={logout}>Sair</button>
             </div>
           </header>
 
-          {/* Banner da Mentoria · sempre visivel em TODAS as paginas,
-              dois estados:
-              - sem mentoria contratada: convite pra aplicacao (em todas
-                as paginas)
-              - com mentoria ativa: confirmacao "Acesso ativado" com
-                modalidade, total de aulas, horario e proxima aula */}
-          <MentoriaBanner />
+          <nav className="mb-tabbar" aria-label="Área de Membros">
+            {ABAS.map((a) => (
+              <button key={a.id} type="button" className={'mb-tab' + (loggedView === a.id ? ' is-on' : '')} aria-current={loggedView === a.id ? 'page' : undefined} onClick={() => irPara(a.id)}>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d={a.icone} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                {a.label}
+              </button>
+            ))}
+          </nav>
 
-          {/* Pagina MENTORIA · so visivel pra inscritos (member.mentoria
-              === true). Nao-inscritos nao tem essa aba no nav e nao
-              acessam esse bloco. Contem a Sala + Cronograma das aulas
-              + gravacoes. */}
-          {member.mentoria && loggedView === 'mentoria' && (
-          <div className="mb-mentoria-area">
-            <span className="mb-mentoria-area-eyebrow">Mentoria · Turma 01 · 2027</span>
-            <h2 className="mb-mentoria-area-title">Sala <em>ao vivo.</em></h2>
-            <div className={'mb-mentoria-card ' + (member.mentoria ? 'is-active' : 'is-locked')}>
-              <div className="mb-mentoria-card-info">
-                <div className="mb-mentoria-icon">
-                  {member.mentoria ? '✓' : '🔒'}
-                </div>
-                <div className="mb-mentoria-card-text">
-                  <span className="mb-mentoria-card-eyebrow">
-                    {member.mentoria ? 'Acesso liberado' : 'Acesso bloqueado'}
-                  </span>
-                  <p className="mb-mentoria-card-name">
-                    {member.mentoria ? 'Sala da Mentoria · Microsoft Teams' : 'Sala da Mentoria · Em breve'}
-                  </p>
-                  <p className="mb-mentoria-card-desc">
-                    {member.mentoria ? (
-                      <>
-                        Você está inscrito(a) na Turma 01 · <strong style={{color: 'var(--sand)'}}>Modalidade {member.mentoriaModalidade === 'executive' ? 'Executive' : 'Experience'}</strong>.
-                        Encontros on-line e ao vivo
-                        {member.mentoriaConfig && member.mentoriaConfig.horario && <> · <strong>{member.mentoriaConfig.horario}</strong></>}.
-                        {member.mentoriaModalidade === 'executive' && <> Inclui 2 sessões particulares.</>}
-                        {member.mentoriaConfig && member.mentoriaConfig.notes && <> {member.mentoriaConfig.notes}</>}
-                      </>
-                    ) : (
-                      'Esta área é exclusiva pra quem se inscreveu na Mentoria Bastidores da Sindicatura. Quando você confirmar sua vaga, esta sala libera automaticamente.'
-                    )}
-                  </p>
-                </div>
-              </div>
-              {member.mentoria && member.mentoriaConfig && member.mentoriaConfig.teamsLink ? (
-                <a className="mb-mentoria-card-cta" href={member.mentoriaConfig.teamsLink} target="_blank" rel="noreferrer">
-                  Entrar no Teams
-                  <svg width="12" height="10" viewBox="0 0 18 12" fill="none">
-                    <path d="M1 6h15M11 1l5 5-5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                  </svg>
-                </a>
-              ) : member.mentoria ? (
-                <span className="mb-mentoria-card-cta" style={{opacity: 0.7}}>
-                  Link em breve
-                </span>
-              ) : (
-                <span className="mb-mentoria-card-cta">
-                  Bloqueado
-                  <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
-                    <path d="M4 7V5a4 4 0 018 0v2m-9 0h10v8H3V7z" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
-                  </svg>
-                </span>
-              )}
+          {volta && volta.status === 'cancelada' && (
+            <div className="mb-aviso" role="status">
+              <span>Você voltou sem pagar, e nada foi cobrado. Os planos continuam aqui quando quiser.</span>
+              <button type="button" className="mb-modal-close" style={{position: 'static', flexShrink: 0}} onClick={() => setVolta(null)} aria-label="Fechar aviso">×</button>
             </div>
+          )}
 
+          {volta && volta.status !== 'cancelada' && (
+            <VoltaDaCompra status={volta.status} produto={volta.produto} nome={firstName} encontros={encontros} irPara={irPara} />
+          )}
+
+          {!voltaEmTela && loggedView === 'planos' && <PlanosView member={member} comprar={comprar} irPara={irPara} />}
+
+          {!voltaEmTela && loggedView === 'mentoria' && (member.mentoria ? <TurmaAtiva /> : (
+            <div className="mb-planos" style={{paddingBottom: 0}}>
+              <h1 className="mb-planos-titulo">Doze semanas pra sair do <em>improviso.</em></h1>
+              <p className="mb-planos-lead">
+                Aulas on-line e ao vivo comigo, toda terça de manhã, numa turma pequena, que se conhece. A Turma 01 começa em março de 2027, com vagas limitadas. <a href="/#contato" style={{color: 'var(--sand)'}}>Quer tirar uma dúvida antes?</a>
+              </p>
+              <div className="mb-planos-grade is-dois">
+                {['experience', 'executive'].map((p) => (
+                  <Plano key={p} nome={COMPRAS[p].nome} preco={brl(COMPRAS[p].preco)} nota={p === 'executive' ? 'As aulas em grupo e mais 2 sessões só com você.' : 'As 12 aulas em grupo.'}
+                    itens={COMPRAS[p].itens} destaque={p === 'executive'} selo={p === 'executive' ? 'Mais completa' : null}
+                    botao="Garantir minha vaga" onClick={() => comprar(p)} />
+                ))}
+              </div>
+            </div>
+          ))}
+
+          {!voltaEmTela && loggedView === 'mentoria' && (
+          <div className="mb-mentoria-area" style={{paddingBottom: 56}}>
             {/* Cronograma das aulas · sempre visivel pra todo membro
                 logado. Pra inscritos: aulas abertas, com link ao vivo
                 no dia, gravacoes depois. Pra nao-inscritos: teaser com
@@ -2180,7 +2617,7 @@
               // Inscritos Experience nao veem particulares. Nao-inscritos
               // veem so as de grupo (12) como teaser.
               const visibleAulas = member.mentoriaConfig.aulas.filter((a) => isExecutive || a.tipo !== 'particular');
-              const today = new Date().toISOString().slice(0, 10);
+              const today = agoraBR().slice(0, 10);
               const aulasFuturas = visibleAulas.filter((a) => a.data >= today).length;
               return (
                 <div className="mb-aulas-grid">
@@ -2229,7 +2666,7 @@
                           + (isParticular ? ' is-particular' : '')
                         }>
                           <div className="mb-aula-date">
-                            <span className="mb-aula-num">{isParticular ? 'PARTICULAR' : `Aula ${String(i + 1).padStart(2, '0')}`}</span>
+                            <span className="mb-aula-num">{isParticular ? 'PARTICULAR' : `Aula ${String(visibleAulas.slice(0, i + 1).filter((a) => a.tipo !== 'particular').length).padStart(2, '0')}`}</span>
                             <span className="mb-aula-day">{dateLabel}</span>
                             <span className="mb-aula-horario">{horarioLabel}</span>
                           </div>
@@ -2284,16 +2721,19 @@
                   </div>
                   {!isInscrito && (
                     <div className="mb-aulas-cta-locked">
-                      <p className="mb-aulas-cta-locked-text">
-                        <strong style={{color: 'var(--sand)'}}>Garanta sua vaga na Mentoria</strong> pra liberar o calendário completo, entrar nas aulas ao vivo no Teams e assistir as gravações depois.
-                      </p>
-                      <a className="mb-aulas-cta-locked-btn" href="/#contato">
-                        Entrar para a lista prioritária
-                        <svg width="12" height="10" viewBox="0 0 18 12" fill="none">
-                          <path d="M1 6h15M11 1l5 5-5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                        </svg>
-                      </a>
+                      <p className="mb-aulas-cta-locked-text">Com a sua vaga, o calendário, o link das aulas e as gravações abrem aqui na hora.</p>
+                      <button type="button" className="mb-btn" onClick={() => window.scrollTo({top: 0, behavior: 'smooth'})}>Escolher minha modalidade</button>
                     </div>
+                  )}
+                  {pode('upgrade-executive') && (
+                    <section className="mb-upgrade-banner" style={{margin: '28px 0 0', maxWidth: 'none'}}>
+                      <div className="mb-upgrade-banner-text">
+                        <span className="mb-upgrade-banner-eyebrow">Da Experience pra Executive</span>
+                        <h2 className="mb-upgrade-banner-title">Quer 2 sessões <em>só comigo?</em></h2>
+                        <p className="mb-upgrade-banner-desc">Você continua na mesma turma e ganha duas sessões particulares, em datas a combinar. Paga só a diferença.</p>
+                      </div>
+                      <button type="button" className="mb-btn" onClick={() => comprar('upgrade-executive')}>Virar Executive por {brl(4000)}</button>
+                    </section>
                   )}
                 </div>
               );
@@ -2301,70 +2741,48 @@
           </div>
           )}
 
-          {loggedView === 'encontros' && <EncontrosView token={member.token} />}
+          {!voltaEmTela && loggedView === 'encontros' && <EncontrosView dados={encontros} recarregar={carregarEncontros} produtoPlus={produtoPlus} comprar={comprar} />}
 
-          {loggedView === 'library' && (() => {
-            // Featured: priorizar materiais que o membro JA TEM.
-            const unlockedFirst = visibleMateriais.filter((m) => isUnlocked(m));
-            const featured = unlockedFirst[0] || visibleMateriais[0];
-            const featuredUnlocked = featured && isUnlocked(featured);
-            const seusMateriais = (!member.premium && unlockedFirst.length > 0) ? unlockedFirst : null;
-            // Linha "Favoritos" (so se tiver pelo menos 1)
-            const favoritos = visibleMateriais.filter((m) => favs.has(m.volume));
-            // Busca livre por titulo/descricao/eyebrow (dentro do que ta na biblioteca)
-            const buscaNorm = String(busca || '').trim().toLowerCase();
-            const searching = buscaNorm.length > 0;
-            const searchResults = searching
-              ? visibleMateriais.filter((m) => (
-                  (m.titulo && m.titulo.toLowerCase().includes(buscaNorm)) ||
-                  (m.desc && m.desc.toLowerCase().includes(buscaNorm)) ||
-                  (m.eyebrow && m.eyebrow.toLowerCase().includes(buscaNorm))
-                ))
-              : [];
-            // Ordena desbloqueados primeiro dentro de cada row
-            const sortByUnlock = (items) => {
-              const a = items.filter((m) => isUnlocked(m));
-              const b = items.filter((m) => !isUnlocked(m));
-              return [...a, ...b];
-            };
-            const rows = buildRows(visibleMateriais).map((r) => ({...r, items: sortByUnlock(r.items)}));
+          {!voltaEmTela && loggedView === 'library' && (() => {
+            const liberados = MATERIAIS.filter(isUnlocked);
+            const lendo = prog.abertos.map((v) => MATERIAIS.find((m) => m.volume === v)).filter((m) => m && isUnlocked(m) && !seen.has(m.volume));
+            const minhaLista = prog.lista.map((v) => MATERIAIS.find((m) => m.volume === v)).filter(Boolean);
+            const lidos = liberados.filter((m) => seen.has(m.volume)).length;
 
-            // Progresso: total de materiais × quantos o membro desbloqueou
-            const totalMat = visibleMateriais.length;
-            const desbloqueados = unlockedFirst.length;
-            const lidos = visibleMateriais.filter((m) => seen.has(m.volume)).length;
+            const semAcento = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            const termo = semAcento(busca.trim());
+            const achados = termo ? MATERIAIS.filter((m) => semAcento(`${m.titulo} ${m.desc} ${m.eyebrow}`).includes(termo)) : [];
 
-            // Helper que renderiza um poster (reaproveitado em todas as rows)
+            // Destaque: aula ou encontro de hoje, o guia que a pessoa estava
+            // lendo, o próximo que ela ainda não leu. Nessa ordem.
+            const hoje = [
+              ...(ePlus ? proximosEncontros.map((e) => ({data: e.data, hora: '8h', nome: 'Encontro ao vivo', titulo: e.tema || 'Encontro com a Ju Moreira', com: e.convidados, link: encontros.teamsLink, aba: 'encontros'})) : []),
+              ...proximasAulas.map((a) => ({data: a.data, hora: '07h30', nome: 'Mentoria', titulo: a.titulo, link: cfgMentoria.teamsLink, aba: 'mentoria'})),
+            ].find((e) => ehHoje(e.data));
+            const perenes = (lista) => lista.filter((m) => !m.sazonal);
+            const destaque = lendo[0] || perenes(liberados).find((m) => !seen.has(m.volume)) || perenes(liberados)[0] || perenes(MATERIAIS)[0];
+            const destaqueAberto = isUnlocked(destaque);
+
+            const fotos = proximosEncontros.slice(0, 6);
+            const gravacoes = ePlus ? encontros.lista.filter((e) => e.recordingLink).reverse() : [];
+
             const renderPoster = (m, keyPrefix = '') => {
-              const isNew = NEW_VOLUMES.has(m.volume);
-              const isDone = seen.has(m.volume);
               const unlocked = isUnlocked(m);
-              const isFav = favs.has(m.volume);
               return (
                 <button
                   key={keyPrefix + m.volume}
+                  type="button"
                   className={'mb-poster' + (unlocked ? '' : ' mb-poster-locked')}
-                  onClick={() => setPreview(m)}
-                  title={unlocked ? m.titulo : 'Material bloqueado, clique pra desbloquear'}
+                  onClick={() => abrir({guia: m})}
+                  aria-label={unlocked ? m.titulo : `${m.titulo}, bloqueado`}
                 >
                   <div className="mb-poster-thumb">
-                    {m.thumb && <img src={m.thumb} alt={m.titulo} loading="lazy" />}
+                    {m.thumb && <img src={m.thumb} alt="" loading="lazy" />}
                     <span className="mb-poster-vol-corner">{m.volume}</span>
-                    {isNew && unlocked && <span className="mb-poster-badge">Novo</span>}
-                    {isDone && unlocked && <span className="mb-poster-done" title="Você já leu" />}
-                    {isFav && unlocked && <span className="mb-poster-fav" title="Favorito">★</span>}
-                    {!unlocked && (
-                      <>
-                        <span className="mb-poster-lock" aria-hidden="true">
-                          <svg width="18" height="20" viewBox="0 0 18 20" fill="none">
-                            <path d="M4 9V6a5 5 0 0 1 10 0v3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/>
-                            <rect x="2" y="9" width="14" height="10" rx="1.5" stroke="currentColor" strokeWidth="1.6"/>
-                            <circle cx="9" cy="14" r="1.2" fill="currentColor"/>
-                          </svg>
-                        </span>
-                        <span className="mb-poster-lock-label">Bloqueado</span>
-                      </>
-                    )}
+                    {unlocked && NEW_VOLUMES.has(m.volume) && !seen.has(m.volume) && <span className="mb-poster-badge">Novo</span>}
+                    {unlocked && seen.has(m.volume) && <span className="mb-poster-done" title="Você já leu" />}
+                    {unlocked && favs.has(m.volume) && <span className="mb-poster-fav" title="Na sua lista">★</span>}
+                    {!unlocked && <span className="mb-poster-lock"><Cadeado size={18} /></span>}
                     {unlocked && (
                       <div className="mb-poster-overlay">
                         <span className="mb-poster-overlay-vol">{m.volume}</span>
@@ -2379,216 +2797,194 @@
                 </button>
               );
             };
+            const fileiras = buildRows(MATERIAIS).filter((r) => r.items.length > 0)
+              .map((r) => ({...r, items: [...r.items.filter(isUnlocked), ...r.items.filter((m) => !isUnlocked(m))]}));
+
             return (
               <>
-                {featured && (
-                  <section className="mb-featured">
-                    <div
-                      className="mb-featured-thumb"
-                      style={{cursor: 'pointer', ...(featuredUnlocked ? {} : {filter: 'grayscale(0.4) brightness(0.65)'})}}
-                      onClick={() => setPreview(featured)}
-                    >
-                      {featured.thumb && <img src={featured.thumb} alt={featured.titulo} />}
-                    </div>
-                    <div className="mb-featured-content">
-                      <span className="mb-featured-badge">{featuredUnlocked ? `${featured.volume} · Em destaque` : `${featured.volume} · Pra desbloquear`}</span>
-                      <h1 className="mb-featured-title">{featured.titulo}</h1>
-                      <p className="mb-featured-desc">{featured.desc}</p>
-                      <div className="mb-featured-actions">
-                        {featuredUnlocked && featured.pdf && (
-                          <a className="mb-featured-cta" href={featured.pdf} target="_blank" rel="noreferrer" onClick={() => markSeen(featured.volume)}>
-                            Ler agora
-                            <svg width="14" height="10" viewBox="0 0 18 12" fill="none">
-                              <path d="M1 6h15M11 1l5 5-5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                            </svg>
-                          </a>
-                        )}
-                        {!featuredUnlocked && (
-                          <a className="mb-featured-cta" href="/premium/">
-                            Virar Premium
-                          </a>
-                        )}
-                        {featuredUnlocked && (
-                          <button className="mb-featured-cta is-ghost" onClick={() => setPreview(featured)}>Ver detalhes</button>
-                        )}
+                {hoje ? (
+                  <section className="mb-destaque">
+                    <div className="mb-destaque-in">
+                      <div className="mb-destaque-texto">
+                        <span className="mb-destaque-selo">Hoje, às {hoje.hora} · {hoje.nome}</span>
+                        <h1 className="mb-destaque-titulo">{hoje.titulo}</h1>
+                        <p className="mb-destaque-desc">{hoje.com ? `Com ${hoje.com}. ` : ''}On-line, pelo Microsoft Teams, no horário de Brasília.</p>
+                        <div className="mb-destaque-acoes">
+                          {hoje.link && <a className="mb-btn" href={hoje.link} target="_blank" rel="noreferrer">Entrar no Teams</a>}
+                          <button type="button" className="mb-btn is-ghost" onClick={() => irPara(hoje.aba)}>Ver a agenda</button>
+                        </div>
                       </div>
+                    </div>
+                  </section>
+                ) : (
+                  <section className="mb-destaque">
+                    <div className="mb-destaque-fundo" style={{backgroundImage: `url(${destaque.thumb})`}} />
+                    <div className="mb-destaque-in">
+                      <div className="mb-destaque-texto">
+                        <span className="mb-destaque-selo">
+                          {!destaqueAberto ? `Olá, ${firstName} · Este abre com o Premium`
+                            : destaque === lendo[0] ? `${firstName}, você estava lendo`
+                            : NEW_VOLUMES.has(destaque.volume) ? `${firstName}, este é novo` : `${firstName}, que tal este?`}
+                        </span>
+                        <h1 className="mb-destaque-titulo">{destaque.titulo}</h1>
+                        <p className="mb-destaque-desc">{destaque.desc}</p>
+                        <div className="mb-destaque-acoes">
+                          {destaqueAberto
+                            ? <a className="mb-btn" href={destaque.pdf} target="_blank" rel="noreferrer" onClick={() => marcarAberto(destaque.volume)}>Ler agora</a>
+                            : <button type="button" className="mb-btn" onClick={() => comprar('basico')}>Abrir tudo por {brl(97)}</button>}
+                          <button type="button" className="mb-btn is-ghost" onClick={() => abrir({guia: destaque})}>Mais detalhes</button>
+                        </div>
+                      </div>
+                      <button type="button" className={'mb-destaque-capa' + (destaqueAberto ? '' : ' is-locked')} onClick={() => abrir({guia: destaque})} aria-label={`Ver detalhes de ${destaque.titulo}`}>
+                        <img src={destaque.thumb} alt="" />
+                      </button>
                     </div>
                   </section>
                 )}
 
-                {/* Barra de busca + indicador de progresso */}
                 <section className="mb-tools">
                   <div className="mb-search">
                     <svg className="mb-search-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                       <circle cx="7" cy="7" r="5" stroke="currentColor" strokeWidth="1.5"/>
                       <path d="M11 11l3.5 3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
                     </svg>
-                    <input
-                      type="search"
-                      className="mb-search-input"
-                      placeholder="Buscar por título ou tema"
-                      value={busca}
-                      onChange={(e) => setBusca(e.target.value)}
-                    />
-                    {busca && (
-                      <button type="button" className="mb-search-clear" onClick={() => setBusca('')} aria-label="Limpar busca">×</button>
-                    )}
+                    <input type="search" className="mb-search-input" placeholder="Buscar por título ou tema" aria-label="Buscar guias" value={busca} onChange={(e) => setBusca(e.target.value)} />
+                    {busca && <button type="button" className="mb-search-clear" onClick={() => setBusca('')} aria-label="Limpar busca">×</button>}
                   </div>
                   <div className="mb-progress">
                     <div className="mb-progress-labels">
-                      <span>{desbloqueados} de {totalMat} desbloqueados</span>
+                      <span>{liberados.length} de {MATERIAIS.length} liberados</span>
                       <span>·</span>
                       <span>{lidos} {lidos === 1 ? 'lido' : 'lidos'}</span>
                     </div>
                     <div className="mb-progress-bar">
-                      <div className="mb-progress-fill" style={{width: `${Math.round((desbloqueados / Math.max(1, totalMat)) * 100)}%`}} />
-                      <div className="mb-progress-fill mb-progress-fill-read" style={{width: `${Math.round((lidos / Math.max(1, totalMat)) * 100)}%`}} />
+                      <div className="mb-progress-fill" style={{width: `${Math.round((liberados.length / MATERIAIS.length) * 100)}%`}} />
+                      <div className="mb-progress-fill mb-progress-fill-read" style={{width: `${Math.round((lidos / MATERIAIS.length) * 100)}%`}} />
                     </div>
                   </div>
                 </section>
 
-                {searching && (
-                  <section className="mb-row">
-                    <div className="mb-row-head">
-                      <h2 className="mb-row-title">Resultados de <em>"{busca}"</em></h2>
-                      <span className="mb-row-count">{searchResults.length} encontrado{searchResults.length === 1 ? '' : 's'}</span>
-                    </div>
-                    <div className="mb-row-scroll">
-                      {searchResults.length === 0 ? (
-                        <p className="mb-empty" style={{paddingLeft: 0}}>Nada encontrado. Tenta outra palavra.</p>
-                      ) : (
-                        searchResults.map((m) => renderPoster(m, 'srch-'))
-                      )}
-                    </div>
-                  </section>
-                )}
+                {termo ? (
+                  achados.length === 0
+                    ? <p className="mb-empty">Nada encontrado pra "{busca}". Tenta outra palavra.</p>
+                    : <Fileira titulo={<>Resultados de <em>"{busca}"</em></>} contagem={`${achados.length} encontrado${achados.length === 1 ? '' : 's'}`}>{achados.map((m) => renderPoster(m, 'busca-'))}</Fileira>
+                ) : (
+                  <>
+                    {lendo.length > (hoje ? 0 : 1) && <Fileira titulo={<>Você estava <em>lendo</em></>}>{lendo.map((m) => renderPoster(m, 'lendo-'))}</Fileira>}
+                    {minhaLista.length > 0 && <Fileira titulo={<>Minha <em>lista</em></>} contagem={String(minhaLista.length)}>{minhaLista.map((m) => renderPoster(m, 'lista-'))}</Fileira>}
+                    {!member.premium && liberados.length > 0 && <Fileira titulo={<>Seus <em>guias</em></>} contagem={`${liberados.length} liberado${liberados.length === 1 ? '' : 's'}`}>{liberados.map((m) => renderPoster(m, 'seus-'))}</Fileira>}
 
-                {!searching && favoritos.length > 0 && (
-                  <section className="mb-row">
-                    <div className="mb-row-head">
-                      <h2 className="mb-row-title">Seus <em>favoritos</em></h2>
-                      <span className="mb-row-count">{favoritos.length}</span>
-                    </div>
-                    <div className="mb-row-scroll">
-                      {favoritos.map((m) => renderPoster(m, 'fav-'))}
-                    </div>
-                  </section>
-                )}
-
-                {!searching && seusMateriais && (
-                  <section className="mb-row">
-                    <div className="mb-row-head">
-                      <h2 className="mb-row-title">Seus <em>materiais</em></h2>
-                      <span className="mb-row-count">{seusMateriais.length} liberado{seusMateriais.length === 1 ? '' : 's'}</span>
-                    </div>
-                    <div className="mb-row-scroll">
-                      {seusMateriais.map((m) => renderPoster(m, 'seus-'))}
-                    </div>
-                  </section>
-                )}
-
-                {convite && (
-                  <section className="mb-upgrade-banner">
-                    <div className="mb-upgrade-banner-text">
-                      <span className="mb-upgrade-banner-eyebrow">{convite.eyebrow}</span>
-                      <h2 className="mb-upgrade-banner-title">{convite.titulo}</h2>
-                      <p className="mb-upgrade-banner-desc">
-                        {convite.desc}
-                      </p>
-                    </div>
-                    <a className="mb-upgrade-banner-cta" href="/premium/#planos">
-                      {convite.cta}
-                      <svg width="12" height="10" viewBox="0 0 18 12" fill="none">
-                        <path d="M1 6h15M11 1l5 5-5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                      </svg>
-                    </a>
-                  </section>
-                )}
-
-                {!searching && rows.map((row) => row.items.length > 0 && (
-                  <section key={row.id} className="mb-row">
-                    <div className="mb-row-head">
-                      <h2 className="mb-row-title" dangerouslySetInnerHTML={{__html: row.title}} />
-                      <span className="mb-row-count">{row.items.length} material{row.items.length === 1 ? '' : 'is'}</span>
-                    </div>
-                    <div className="mb-row-scroll">
-                      {row.items.map((m) => renderPoster(m, row.id + '-'))}
-                    </div>
-                  </section>
-                ))}
-
-                {preview && (() => {
-                  const unlocked = isUnlocked(preview);
-                  return (
-                    <div className="mb-modal-bd" onClick={() => setPreview(null)}>
-                      <div className="mb-modal" onClick={(e) => e.stopPropagation()}>
-                        <button className="mb-modal-close" onClick={() => setPreview(null)}>×</button>
-                        <div className="mb-modal-poster" style={!unlocked ? {filter: 'grayscale(0.4) brightness(0.65)'} : {}}>
-                          {preview.thumb && <img src={preview.thumb} alt={preview.titulo} />}
+                    {convite && (
+                      <section className="mb-upgrade-banner">
+                        <div className="mb-upgrade-banner-text">
+                          <span className="mb-upgrade-banner-eyebrow">{convite.eyebrow}</span>
+                          <h2 className="mb-upgrade-banner-title">{convite.titulo}</h2>
+                          <p className="mb-upgrade-banner-desc">{convite.desc}</p>
                         </div>
-                        <div className="mb-modal-body">
-                          {!unlocked && (
-                            <div style={{display:'inline-flex',alignItems:'center',gap:8,background:'rgba(218,189,169,0.14)',color:'var(--sand)',padding:'6px 12px',fontSize:10,letterSpacing:'0.22em',textTransform:'uppercase',fontWeight:800,marginBottom:14}}>
-                              <svg width="12" height="14" viewBox="0 0 18 20" fill="none" aria-hidden="true">
-                                <path d="M4 9V6a5 5 0 0 1 10 0v3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
-                                <rect x="2" y="9" width="14" height="10" rx="1.5" stroke="currentColor" strokeWidth="1.8"/>
-                                <circle cx="9" cy="14" r="1.3" fill="currentColor"/>
-                              </svg>
-                              Material bloqueado
+                        <button type="button" className="mb-btn" onClick={convite.acao}>{convite.cta}</button>
+                      </section>
+                    )}
+
+                    {proximasAulas.length > 0 && (
+                      <Fileira titulo={<>Suas próximas <em>aulas</em></>}>
+                        {proximasAulas.slice(0, 6).map((a, i) => (
+                          <CartaoData key={a.data + i} data={a.data} titulo={a.titulo} sub={a.tipo === 'particular' ? 'Só você e a Ju' : 'On-line, das 07h30 às 09h00'} onClick={() => irPara('mentoria')} />
+                        ))}
+                      </Fileira>
+                    )}
+
+                    {fotos.length > 0 && (
+                      <Fileira titulo={<>Encontros <em>ao vivo</em></>} contagem={ePlus ? null : 'Plano Plus'}>
+                        {fotos.map((e) => (
+                          <CartaoData key={e.data} data={e.data} trancado={!ePlus} titulo={e.tema || 'Tema em breve'} sub={e.convidados ? `Com ${e.convidados}` : 'On-line, quinta-feira, às 8h'} onClick={() => irPara('encontros')} />
+                        ))}
+                      </Fileira>
+                    )}
+                    {gravacoes.length > 0 && (
+                      <Fileira titulo={<>Gravações dos <em>encontros</em></>}>
+                        {gravacoes.map((e) => (
+                          <CartaoData key={e.data} data={e.data} titulo={e.tema || 'Encontro com a Ju Moreira'} sub="Assistir à gravação" onClick={() => window.open(e.recordingLink, '_blank', 'noopener')} />
+                        ))}
+                      </Fileira>
+                    )}
+
+                    {fileiras.map((row, i) => (
+                      <React.Fragment key={row.id}>
+                        <Fileira titulo={<span dangerouslySetInnerHTML={{__html: row.title}} />} contagem={`${row.items.length} ${row.items.length === 1 ? 'guia' : 'guias'}`}>
+                          {row.items.map((m) => renderPoster(m, row.id + '-'))}
+                        </Fileira>
+                        {i === 1 && !member.mentoria && (
+                          <section className="mb-upgrade-banner">
+                            <div className="mb-upgrade-banner-text">
+                              <span className="mb-upgrade-banner-eyebrow">Mentoria · Turma 01 · Março de 2027</span>
+                              <h2 className="mb-upgrade-banner-title">O guia mostra o caminho. Na Mentoria, <em>eu vou junto.</em></h2>
+                              <p className="mb-upgrade-banner-desc">12 aulas on-line e ao vivo comigo, em turma pequena, com o plano Plus incluído. Na Executive tem também 2 sessões particulares. Vagas limitadas.</p>
                             </div>
-                          )}
-                          <div className="mb-modal-eyebrow">{preview.eyebrow}</div>
-                          <h2 className="mb-modal-title">{preview.titulo}</h2>
-                          <p className="mb-modal-desc">{preview.desc}</p>
-
-                          {!unlocked && (
-                            <p style={{fontSize:13,color:'rgba(247,245,242,0.55)',marginTop:-10,marginBottom:22,fontStyle:'italic'}}>
-                              Esse material faz parte da Biblioteca Premium. Pagamento único, 1 ano de acesso, e todo guia novo que eu lançar nesse período entra junto.
-                            </p>
-                          )}
-
-                          <div className="mb-modal-actions">
-                            {!unlocked ? (
-                              <a className="mb-featured-cta" href="/premium/" onClick={() => setPreview(null)}>
-                                Virar Premium
-                              </a>
-                            ) : (
-                              <>
-                                {preview.pdf && (
-                                  <a className="mb-featured-cta" href={preview.pdf} target="_blank" rel="noreferrer" onClick={() => {markSeen(preview.volume); setPreview(null);}}>
-                                    Ler agora
-                                  </a>
-                                )}
-                                {preview.landing && (
-                                  <a className="mb-featured-cta is-ghost" href={preview.landing} target="_blank" rel="noreferrer">
-                                    Ver página
-                                  </a>
-                                )}
-                                {seen.has(preview.volume) ? (
-                                  <button className="mb-featured-cta is-ghost" onClick={() => {unmarkSeen(preview.volume); setPreview(null);}}>
-                                    Marcar como não lido
-                                  </button>
-                                ) : (
-                                  <button className="mb-featured-cta is-ghost" onClick={() => {markSeen(preview.volume); setPreview(null);}}>
-                                    Marcar como lido
-                                  </button>
-                                )}
-                                <button className="mb-featured-cta is-ghost" onClick={() => toggleFav(preview.volume)}>
-                                  {favs.has(preview.volume) ? '★ Favorito' : '☆ Favoritar'}
-                                </button>
-                              </>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })()}
+                            <button type="button" className="mb-btn" onClick={() => irPara('mentoria')}>Conhecer a Mentoria</button>
+                          </section>
+                        )}
+                      </React.Fragment>
+                    ))}
+                  </>
+                )}
               </>
             );
           })()}
 
-          {loggedView === 'profile' && (
+          {guia && (() => {
+            const unlocked = isUnlocked(guia);
+            const parecidos = buildRows(MATERIAIS).filter((r) => r.id !== 'novidades' && r.items.includes(guia))
+              .flatMap((r) => r.items).filter((m, i, todos) => m !== guia && todos.indexOf(m) === i).slice(0, 4);
+            return (
+              <div className="mb-modal-bd" onClick={fechar}>
+                <div className="mb-modal" key={guia.volume} role="dialog" aria-modal="true" aria-label={guia.titulo} onClick={(e) => e.stopPropagation()}>
+                  <button type="button" className="mb-modal-close" onClick={fechar} aria-label="Fechar" autoFocus>×</button>
+                  <div className="mb-modal-poster" style={!unlocked ? {filter: 'grayscale(0.4) brightness(0.65)'} : {}}>
+                    {guia.thumb && <img src={guia.thumb} alt="" />}
+                  </div>
+                  <div className="mb-modal-body">
+                    <div className="mb-modal-eyebrow">{guia.eyebrow}</div>
+                    <h2 className="mb-modal-title">{guia.titulo}</h2>
+                    <p className="mb-modal-desc">{guia.desc}</p>
+                    {!unlocked && (
+                      <p className="mb-modal-desc" style={{display: 'flex', gap: 10, alignItems: 'flex-start'}}>
+                        <Cadeado size={18} />
+                        <span>Este abre com o Premium, junto com todos os outros e com os que eu lançar no seu ano de acesso.</span>
+                      </p>
+                    )}
+                    <div className="mb-modal-actions">
+                      {!unlocked ? (
+                        <>
+                          <button type="button" className="mb-btn" onClick={() => comprar('basico')}>{member.premiumExpired ? 'Renovar' : 'Abrir tudo'} por {brl(97)}</button>
+                          <button type="button" className="mb-btn is-ghost" onClick={() => irPara('planos')}>Comparar planos</button>
+                        </>
+                      ) : (
+                        <>
+                          <a className="mb-btn" href={guia.pdf} target="_blank" rel="noreferrer" onClick={() => marcarAberto(guia.volume)}>Ler agora</a>
+                          <button type="button" className="mb-btn is-ghost" aria-pressed={favs.has(guia.volume)} onClick={() => alternar('lista', guia.volume)}>{favs.has(guia.volume) ? 'Tirar da lista' : 'Pôr na minha lista'}</button>
+                          <button type="button" className="mb-btn is-ghost" aria-pressed={seen.has(guia.volume)} onClick={() => alternar('lidos', guia.volume)}>{seen.has(guia.volume) ? 'Marcar como não lido' : 'Já li'}</button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                  {parecidos.length > 0 && (
+                    <div className="mb-parecidos">
+                      <h3>Parecidos com este</h3>
+                      <div>
+                        {parecidos.map((m) => (
+                          <button key={m.volume} type="button" className={isUnlocked(m) ? '' : 'is-locked'} onClick={() => abrir({guia: m})} aria-label={m.titulo}><img src={m.thumb} alt="" loading="lazy" /></button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })()}
+
+          {camada && camada.compra && <Compra key={camada.compra} produto={camada.compra} member={member} fechar={fechar} />}
+
+          {!voltaEmTela && loggedView === 'profile' && (
             <>
               <section className="mb-hero">
                 <span className="mb-hero-eyebrow">Atualizar dados</span>
@@ -2755,7 +3151,7 @@
                           <>Seu acesso venceu em <strong>{dataBR(member.premiumExpiresAt)}</strong>.</>
                         )}
                         {(vencendo || member.premiumExpired) && (
-                          <>{' '}<a href="/premium/#planos" style={{color: 'var(--sand)', textDecoration: 'underline'}}>Renovar por 1 ano</a></>
+                          <>{' '}<button type="button" className="mb-link-agenda" style={{padding: 0}} onClick={() => irPara('planos')}>Renovar por 1 ano</button></>
                         )}
                       </p>
                     )}
@@ -2813,6 +3209,10 @@
                     {portalErr && <div className="mb-msg-err" style={{marginTop: 12}}>{portalErr}</div>}
                   </div>
                 )}
+              </div>
+              <div className="mb-so-cel">
+                <a className="mb-btn is-ghost" href="/indique/">Indicar</a>
+                <button type="button" className="mb-btn is-ghost" onClick={logout}>Sair</button>
               </div>
             </>
           )}

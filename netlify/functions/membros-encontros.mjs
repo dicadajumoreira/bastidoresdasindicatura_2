@@ -1,8 +1,11 @@
 // Netlify Function v2 · POST /api/membros-encontros
-// Encontros mensais on-line pra quem é Plus: link do Teams, tema,
-// convidados, gravação e material de apoio.
+// Encontros mensais on-line do plano Plus.
 //
-// Body: { token } · só responde pra membro logado com premiumTier 'plus'.
+// Body: { token }
+//   Plus:  { ok, teamsLink, encontros } com gravação e material de apoio.
+//   Outros membros: { ok, bloqueado: true, encontros } só com data, tema e
+//   convidados, que são públicos. Link do Teams e gravação nunca saem daqui
+//   pra quem não é Plus.
 
 import { verify } from '../lib/auth-token.mjs';
 import { findLeadByEmail } from '../lib/members-email-index.mjs';
@@ -26,12 +29,13 @@ export default async (req) => {
 
   const {lead, indexMissing} = await findLeadByEmail(payload.email);
   if (indexMissing) return json({error: 'Não consegui conferir seu cadastro agora. Tente de novo em um minuto.'}, 503);
-  if (!lead || !lead.premium || lead.premiumTier !== 'plus') {
-    return json({error: 'Os encontros fazem parte do plano Plus.'}, 403);
-  }
+  if (!lead) return json({error: 'Cadastro não encontrado ou desativado.'}, 403);
 
   try {
     const {teamsLink, encontros} = await loadEncontros();
+    if (lead.premiumTier !== 'plus') {
+      return json({ok: true, bloqueado: true, encontros: encontros.map(({data, tema, convidados}) => ({data, tema, convidados}))});
+    }
     return json({ok: true, teamsLink, encontros});
   } catch {
     return json({error: 'Não consegui carregar os encontros. Tente de novo em um minuto.'}, 500);

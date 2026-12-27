@@ -10,6 +10,7 @@
 import { verify } from '../lib/auth-token.mjs';
 import { findLeadByEmail } from '../lib/members-email-index.mjs';
 import { loadMentoriaConfig } from '../lib/mentoria-config.mjs';
+import { ofertas } from '../lib/ofertas.mjs';
 
 export const config = {
   path: ['/api/membros-validate', '/.netlify/functions/membros-validate'],
@@ -60,6 +61,7 @@ export default async (req) => {
     premiumExpired: lookup.lead.premiumExpired,
     premiumExpiresAt: lookup.lead.premiumExpiresAt,
     plusExpiresAt: lookup.lead.plusExpiresAt,
+    ofertas: ofertas(lookup.lead),
     origens: Array.isArray(lookup.lead.origens) ? lookup.lead.origens : (lookup.lead.origem ? [lookup.lead.origem] : []),
   });
 };
