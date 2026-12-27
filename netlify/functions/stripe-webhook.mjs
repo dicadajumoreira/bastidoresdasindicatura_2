@@ -350,7 +350,7 @@ async function sendPremiumWelcomeEmail({email, nome, sessionAmount, isNewLead, t
   const bulletList = isPlus ? `
           <li>Os 14 guias premium (LGPD, NR-1, Reforma Tributária, Saúde Mental, Terceirizados, Carregadores e mais)</li>
           <li>Todo material novo que eu lançar — pra sempre, sem pagar de novo</li>
-          <li><strong>Encontro coletivo ao vivo</strong> comigo toda primeira quinta-feira do mês, às 8h (horário de Brasília), no Microsoft Teams, com um tema específico a cada mês</li>
+          <li><strong>Encontro mensal ao vivo</strong> comigo e convidados (60 minutos), toda primeira quinta-feira do mês, às 8h (horário de Brasília), no Microsoft Teams, com um tema específico a cada mês</li>
           <li><strong>Grupo WhatsApp VIP</strong> — comunidade fechada só pra quem é Plus</li>
           <li>Certificado de participação (em breve)</li>` : `
           <li>Os 14 guias premium (LGPD, NR-1, Reforma Tributária, Saúde Mental, Terceirizados, Carregadores e mais)</li>
