@@ -20,7 +20,7 @@
 //   STRIPE_PRICE_EXEC_PIX    — price_... (Executive, Pix R$ 8.097,30 com 10% off)
 
 import Stripe from 'stripe';
-import { pixAtivo, criarSessao } from '../lib/stripe-checkout.mjs';
+import { criarSessao, erroDoCheckout } from '../lib/stripe-checkout.mjs';
 
 export const config = {
   path: ['/api/stripe-checkout-session', '/.netlify/functions/stripe-checkout-session'],
@@ -73,14 +73,10 @@ export default async (req) => {
   const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
   try {
-    const params = {
-      mode: 'payment',
+    const session = await criarSessao(stripe, metodo, {email: aluno.email}, {
       line_items: [{price: priceId, quantity: 1}],
-      customer_email: aluno.email,
       success_url: `${SITE}/comprar-mentoria/obrigado/?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${SITE}/comprar-mentoria/cancelado/`,
-      // Locale BR pra interface em portugues e moeda BRL no Stripe Checkout
-      locale: 'pt-BR',
       // Metadados que o webhook le pra criar o lead corretamente
       metadata: {
         ...aluno,
@@ -95,29 +91,12 @@ export default async (req) => {
           whatsapp: aluno.whatsapp,
         },
       },
-    };
-
-    if (metodo === 'pix' && !(await pixAtivo(stripe))) {
-      return json({error: 'O Pix ainda não está disponível. Escolha cartão pra continuar.'}, 409);
-    }
-    if (metodo === 'pix') {
-      params.payment_method_types = ['pix'];
-    } else {
-      // Cartao com parcelamento ate 12x sem juros. O Stripe Brasil exige
-      // habilitar parcelamento no Dashboard (Settings > Payment methods).
-      params.payment_method_types = ['card'];
-      params.payment_method_options = {
-        card: {
-          installments: {enabled: true},
-        },
-      };
-    }
-
-    const session = await criarSessao(stripe, params);
+    });
     return json({url: session.url});
   } catch (err) {
     console.error('[stripe-checkout-session]', err.message);
-    return json({error: 'Não consegui abrir o pagamento agora. Tente de novo em um minuto ou escreva pra contato@dicadajumoreira.com.br.'}, 500);
+    const {status, error} = erroDoCheckout(err);
+    return json({error}, status);
   }
 };
 

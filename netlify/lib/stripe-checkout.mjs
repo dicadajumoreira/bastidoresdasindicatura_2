@@ -1,4 +1,4 @@
-// Lib compartilhada · o que os dois checkouts (Premium e Mentoria) têm em comum.
+// Lib compartilhada · o que todos os checkouts têm em comum.
 
 const VALIDADE = 5 * 60 * 1000;
 let guardado = null; // {em, pix}
@@ -19,15 +19,46 @@ export async function pixAtivo(stripe) {
   return pix;
 }
 
-// Cria a sessão de pagamento. Se a conta não aceitar parcelamento, abre o
-// cartão à vista em vez de barrar a compra.
-export async function criarSessao(stripe, params) {
-  try {
-    return await stripe.checkout.sessions.create(params);
-  } catch (err) {
-    if (!params.payment_method_options?.card?.installments || !/installments/i.test(`${err.param} ${err.message}`)) throw err;
-    console.error('[stripe-checkout] sem parcelamento:', err.message);
-    const {payment_method_options, ...semParcelas} = params;
-    return stripe.checkout.sessions.create(semParcelas);
+// Cria a sessão de pagamento único. `pagador` é {email, customer?}.
+// Sempre guarda o cliente na Stripe: sem isso o portal de pagamento da Área
+// de Membros não acha ninguém.
+export async function criarSessao(stripe, metodo, pagador, params) {
+  if (metodo === 'pix' && !(await pixAtivo(stripe))) {
+    throw Object.assign(new Error('pix inativo'), {semPix: true});
   }
+
+  const base = {
+    mode: 'payment',
+    locale: 'pt-BR',
+    ...params,
+    payment_method_types: [metodo],
+  };
+  const novoCliente = {customer_email: pagador.email, customer_creation: 'always'};
+  let cliente = pagador.customer ? {customer: pagador.customer} : novoCliente;
+  let parcelas = metodo === 'card' ? {payment_method_options: {card: {installments: {enabled: true}}}} : {};
+
+  for (;;) {
+    try {
+      return await stripe.checkout.sessions.create({...base, ...cliente, ...parcelas});
+    } catch (err) {
+      const onde = `${err.param} ${err.message}`;
+      if (parcelas.payment_method_options && /installments/i.test(onde)) {
+        // Conta sem parcelamento: abre o cartão à vista em vez de barrar.
+        console.error('[stripe-checkout] sem parcelamento:', err.message);
+        parcelas = {};
+      } else if (cliente.customer && /customer/i.test(onde)) {
+        // Cliente apagado ou de outra conta da Stripe: começa um novo.
+        console.error('[stripe-checkout] cliente nao encontrado:', err.message);
+        cliente = novoCliente;
+      } else {
+        throw err;
+      }
+    }
+  }
+}
+
+// Resposta pro visitante quando o pagamento não abre.
+export function erroDoCheckout(err) {
+  if (err.semPix) return {status: 409, error: 'O Pix ainda não está disponível. Escolha cartão pra continuar.'};
+  return {status: 500, error: 'Não consegui abrir o pagamento agora. Tente de novo em um minuto ou escreva pra contato@dicadajumoreira.com.br.'};
 }

@@ -16,7 +16,7 @@
 import Stripe from 'stripe';
 import { getStore } from '@netlify/blobs';
 import { sign } from '../lib/auth-token.mjs';
-import { registrarCompra, juntarAcesso, dataBR, PRIMEIRO_ENCONTRO } from '../lib/premium-access.mjs';
+import { registrarCompra, juntarAcesso, acessoAtual, dataBR, PRIMEIRO_ENCONTRO } from '../lib/premium-access.mjs';
 
 export const config = {
   path: ['/api/stripe-webhook', '/.netlify/functions/stripe-webhook'],
@@ -108,8 +108,9 @@ async function processCheckoutCompleted(stripe, session) {
   // Cria/atualiza o lead. Se ja existe um lead com mesmo email, soma
   // mentoria=true em vez de duplicar.
   let leadId;
+  let plusAte;
   try {
-    const {existing, pago} = await acharCadastro(leadsStore, email, session.id);
+    const {existing, acesso, pago} = await acharCadastro(leadsStore, email, session.id);
 
     const now = new Date().toISOString();
     const base = existing ? {...existing} : {
@@ -128,15 +129,24 @@ async function processCheckoutCompleted(stripe, session) {
       notes: '',
     };
 
+    // A Mentoria inclui o Plus por 1 ano. Quem nunca teve plano ganha pela
+    // propria inscricao (premium-access.mjs). Quem ja tinha soma mais 1 ano.
+    // Upgrade de modalidade nao mexe no prazo.
+    const atual = acessoComprado(existing, acesso);
+    const soma = !pago && !meta.upgrade && (atual.premium || atual.mentoria);
+    const premium = soma ? registrarCompra(atual, 'plus') : juntarAcesso(atual);
+    const modalidadeFinal = base.mentoria && base.mentoriaModalidade === 'executive' ? 'executive' : modalidade;
+
     // `pago`: o pagamento ja esta no cadastro (tentativa anterior parou no
     // meio). Nao registra de novo, so termina o que faltou.
     const updated = pago ? existing : {
       ...base,
+      ...(premium.premium ? premium : {}),
       nome: base.nome || nome,
       // Ativa mentoria na hora — o membro entra na Area de Membros e
       // ja ve a Sala desbloqueada.
       mentoria: true,
-      mentoriaModalidade: modalidade,
+      mentoriaModalidade: modalidadeFinal,
       mentoriaAt: base.mentoriaAt || now,
       // Garante recebimento de e-mails
       unsubscribed: false,
@@ -179,8 +189,10 @@ async function processCheckoutCompleted(stripe, session) {
       idx.byEmail[email] = {
         ...existing,
         nome: updated.nome,
+        ...premium,
         mentoria: true,
-        mentoriaModalidade: modalidade,
+        mentoriaAt: updated.mentoriaAt,
+        mentoriaModalidade: updated.mentoriaModalidade,
         ativo: true,
         unsubscribed: false,
       };
@@ -189,13 +201,14 @@ async function processCheckoutCompleted(stripe, session) {
     } catch (e) {
       console.error('[stripe-webhook] index update:', e.message);
     }
+    plusAte = acessoAtual({...premium, mentoria: true, mentoriaAt: updated.mentoriaAt}).plusExpiresAt;
   } catch (err) {
     throw new Error('falha ao salvar lead: ' + err.message);
   }
 
   // Manda e-mail de boas-vindas (best-effort)
   try {
-    await sendWelcomeEmail({email, nome, modalidade, sessionAmount: session.amount_total});
+    await sendWelcomeEmail({email, nome, modalidade, sessionAmount: session.amount_total, upgrade: !!meta.upgrade, plusAte});
   } catch (e) {
     console.error('[stripe-webhook] welcome email:', e.message);
   }
@@ -227,6 +240,12 @@ async function acharCadastro(leadsStore, email, sessionId) {
   }
   const pago = !!existing && (existing.stripePayments || []).some((p) => p.sessionId === sessionId);
   return {existing, acesso, pago};
+}
+
+// O que a pessoa ja comprou, somando o cadastro e o indice.
+function acessoComprado(existing, acesso) {
+  const quem = [existing, acesso].find((r) => r && r.mentoria);
+  return {...juntarAcesso(existing, acesso), mentoria: !!quem, mentoriaAt: (quem && quem.mentoriaAt) || null};
 }
 
 async function processPremiumCheckout(session, email, meta) {
@@ -261,8 +280,11 @@ async function processPremiumCheckout(session, email, meta) {
   // Cada compra da 1 ano. Se ainda tem prazo, soma no fim dele. Se o
   // pagamento ja esta no cadastro (tentativa anterior parou no meio), nao
   // soma de novo, so termina o que faltou.
-  const anterior = juntarAcesso(existing, acesso);
-  const novo = pago ? anterior : registrarCompra(anterior, tier);
+  // No upgrade, a pessoa pagou so a diferenca: vira Plus sem somar outro ano
+  // de biblioteca.
+  const anterior = acessoComprado(existing, acesso);
+  const upgrade = !!meta.upgrade;
+  const novo = pago ? juntarAcesso(anterior) : registrarCompra(anterior, tier, {upgrade});
 
   const updated = pago ? existing : {
     ...base,
@@ -290,6 +312,7 @@ async function processPremiumCheckout(session, email, meta) {
         metodo,
         produto: 'premium-biblioteca',
         tier,
+        ...(upgrade ? {upgrade: true} : {}),
         paidAt: now,
       },
     ],
@@ -324,28 +347,32 @@ async function processPremiumCheckout(session, email, meta) {
 
   // E-mail de boas-vindas do Premium
   try {
-    await sendPremiumWelcomeEmail({email, nome, sessionAmount: session.amount_total, tier, renovacao: anterior.premium, acesso: novo});
+    await sendPremiumWelcomeEmail({email, nome, sessionAmount: session.amount_total, tier, upgrade, renovacao: anterior.premium || anterior.mentoria, acesso: novo});
   } catch (e) {
     console.error('[stripe-webhook] premium welcome email:', e.message);
   }
 }
 
-async function sendPremiumWelcomeEmail({email, nome, sessionAmount, tier, renovacao, acesso}) {
-  if (!process.env.RESEND_API_KEY) return;
-
-  const secret = process.env.AUTH_SECRET || 'bastidores-da-sindicatura-fallback';
-  const token = sign({email, type: 'membros-set-password', exp: Date.now() + 7 * 24 * 60 * 60 * 1000}, secret);
-  const firstName = String(nome || '').trim().split(/\s+/)[0] || 'aí';
-  const valorFmt = sessionAmount ? `R$ ${(sessionAmount / 100).toLocaleString('pt-BR', {minimumFractionDigits: 2})}` : '';
-
-  // Quem ja tem senha vai pro login. Quem nunca criou, cria agora.
+// Link do botao dos e-mails. Quem ja tem senha vai pro login. Quem nunca
+// criou, cria agora (link vale 7 dias).
+async function linkDeAcesso(email) {
   let semSenha = true;
   try {
     semSenha = !(await getStore({name: 'member-passwords', consistency: 'strong'}).get(email, {type: 'json'}));
   } catch {}
-  const accessUrl = semSenha
-    ? `${SITE}/membros/?action=set-password&t=${encodeURIComponent(token)}`
-    : `${SITE}/membros/`;
+  if (!semSenha) return {semSenha, url: `${SITE}/membros/`};
+  const secret = process.env.AUTH_SECRET || 'bastidores-da-sindicatura-fallback';
+  const token = sign({email, type: 'membros-set-password', exp: Date.now() + 7 * 24 * 60 * 60 * 1000}, secret);
+  return {semSenha, url: `${SITE}/membros/?action=set-password&t=${encodeURIComponent(token)}`};
+}
+
+async function sendPremiumWelcomeEmail({email, nome, sessionAmount, tier, upgrade, renovacao, acesso}) {
+  if (!process.env.RESEND_API_KEY) return;
+
+  const firstName = String(nome || '').trim().split(/\s+/)[0] || 'aí';
+  const valorFmt = sessionAmount ? `R$ ${(sessionAmount / 100).toLocaleString('pt-BR', {minimumFractionDigits: 2})}` : '';
+
+  const {semSenha, url: accessUrl} = await linkDeAcesso(email);
 
   const isPlus = tier === 'plus';
   const tierLabel = isPlus ? 'Premium Plus' : 'Premium Básico';
@@ -378,7 +405,7 @@ async function sendPremiumWelcomeEmail({email, nome, sessionAmount, tier, renova
       </td></tr>
       <tr><td style="padding:40px">
         <p style="margin:0 0 8px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#819470;font-weight:700">✓ Pagamento confirmado</p>
-        <h1 style="font-family:'Bodoni Moda',Georgia,serif;font-weight:400;font-size:32px;line-height:1.1;margin:0 0 18px;color:#1A1C29">${renovacao ? `Pagamento recebido, ${firstName}.` : `Bem-vindo(a) à Biblioteca ${tierLabel}, ${firstName}.`}</h1>
+        <h1 style="font-family:'Bodoni Moda',Georgia,serif;font-weight:400;font-size:32px;line-height:1.1;margin:0 0 18px;color:#1A1C29">${upgrade ? `Agora você é Plus, ${firstName}.` : renovacao ? `Pagamento recebido, ${firstName}.` : `Bem-vindo(a) à Biblioteca ${tierLabel}, ${firstName}.`}</h1>
         <p style="font-size:18px;line-height:1.5;color:#1A1C29;margin:0 0 22px;font-family:'Bodoni Moda',Georgia,serif;font-style:italic">
           ${tierSubtitle}.
         </p>
@@ -423,13 +450,10 @@ async function sendPremiumWelcomeEmail({email, nome, sessionAmount, tier, renova
   });
 }
 
-async function sendWelcomeEmail({email, nome, modalidade, sessionAmount}) {
+async function sendWelcomeEmail({email, nome, modalidade, sessionAmount, upgrade, plusAte}) {
   if (!process.env.RESEND_API_KEY) return;
 
-  // Gera link de criar senha (token magico 7 dias)
-  const secret = process.env.AUTH_SECRET || 'bastidores-da-sindicatura-fallback';
-  const token = sign({email, type: 'membros-set-password', exp: Date.now() + 7 * 24 * 60 * 60 * 1000}, secret);
-  const setPwdUrl = `${SITE}/membros/?action=set-password&t=${encodeURIComponent(token)}`;
+  const {semSenha, url: accessUrl} = await linkDeAcesso(email);
 
   const planoLabel = modalidade === 'executive' ? 'Executive' : 'Experience';
   const firstName = String(nome || '').trim().split(/\s+/)[0] || 'aí';
@@ -447,29 +471,33 @@ async function sendWelcomeEmail({email, nome, modalidade, sessionAmount}) {
       </td></tr>
       <tr><td style="padding:40px">
         <p style="margin:0 0 8px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#819470;font-weight:700">✓ Pagamento confirmado</p>
-        <h1 style="font-family:'Bodoni Moda',Georgia,serif;font-weight:400;font-size:32px;line-height:1.1;margin:0 0 18px;color:#1A1C29">Bem-vindo(a) à Mentoria, ${firstName}.</h1>
+        <h1 style="font-family:'Bodoni Moda',Georgia,serif;font-weight:400;font-size:32px;line-height:1.1;margin:0 0 18px;color:#1A1C29">${upgrade ? `Agora você é ${planoLabel}, ${firstName}.` : `Bem-vindo(a) à Mentoria, ${firstName}.`}</h1>
         <p style="font-size:18px;line-height:1.5;color:#1A1C29;margin:0 0 22px;font-family:'Bodoni Moda',Georgia,serif;font-style:italic">
           Sua vaga na modalidade ${planoLabel} está garantida.
         </p>
         <p style="font-size:15px;line-height:1.65;color:#1A1C29;margin:0 0 26px">
-          ${valorFmt ? `Recebemos o pagamento de <strong>${valorFmt}</strong>. ` : ''}Você já está oficialmente inscrito(a) na Mentoria Bastidores da Sindicatura — Turma 01 · 2027.
-        </p>
+          ${valorFmt ? `Recebemos o pagamento de <strong>${valorFmt}</strong>. ` : ''}Você já está oficialmente inscrito(a) na Mentoria Bastidores da Sindicatura, Turma 01 · 2027.
+        </p>${upgrade ? '' : `
+        <p style="font-size:15px;line-height:1.65;color:#1A1C29;margin:0 0 26px">
+          A Mentoria inclui o plano Plus até <strong>${dataBR(plusAte)}</strong>: os 14 guias, os guias novos que eu lançar nesse período, os 12 encontros mensais on-line e o grupo VIP no WhatsApp.
+        </p>`}
         <p style="font-size:15px;line-height:1.65;color:#1A1C29;margin:0 0 22px">
-          <strong>Próximo passo:</strong> crie sua senha na Área de Membros pra acessar a Sala da Mentoria, o calendário das aulas e todos os materiais exclusivos.
+          <strong>${semSenha ? 'Próximo passo' : 'Como acessar'}:</strong> ${semSenha ? 'crie sua senha na Área de Membros' : 'entre com seu e-mail e senha na Área de Membros'} pra ver a Sala da Mentoria, o calendário das aulas e os materiais exclusivos.
         </p>
         <p style="text-align:center;margin:0 0 32px">
-          <a href="${setPwdUrl}" style="display:inline-block;background:#1A1C29;color:#F7F5F2;padding:16px 28px;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase">Criar minha senha</a>
+          <a href="${accessUrl}" style="display:inline-block;background:#1A1C29;color:#F7F5F2;padding:16px 28px;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase">${semSenha ? 'Criar minha senha' : 'Entrar na Área de Membros'}</a>
         </p>
+${semSenha ? `
         <p style="font-size:13px;line-height:1.6;color:#1A1C29;margin:0 0 12px">
           O link acima expira em <strong>7 dias</strong>. Depois disso, é só pedir um novo em <a href="${SITE}/membros/" style="color:#B89579">${SITE}/membros/</a>.
-        </p>
+        </p>` : ''}
         <hr style="border:none;border-top:1px dashed #E8E2D8;margin:28px 0">
         <p style="font-size:13px;line-height:1.6;color:#1A1C29;margin:0 0 8px">
-          As aulas começam em <strong>março de 2027</strong>, terças às 07h30 (horário de Brasília). O link do Microsoft Teams está disponível na sua área de membros assim que você criar a senha.
+          As aulas começam em <strong>março de 2027</strong>, terças às 07h30 (horário de Brasília). O link do Microsoft Teams fica na aba Mentoria da Área de Membros.
         </p>
         <p style="font-size:13px;line-height:1.6;color:#1A1C29;margin:18px 0 0;font-style:italic">
           Qualquer dúvida, é só responder este e-mail.<br><br>
-          — Juliana Moreira
+          Juliana Moreira
         </p>
       </td></tr>
     </table>

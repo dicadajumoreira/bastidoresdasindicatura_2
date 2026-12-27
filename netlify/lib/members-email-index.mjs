@@ -49,6 +49,7 @@ export async function findLeadByEmail(email) {
   let perfil_nome = null;
   let mentoria = false;
   let mentoriaModalidade = null;
+  let mentoriaAt = null;
   let anyInactive = false;
   let acesso = juntarAcesso();
   const origensSet = new Set();
@@ -85,6 +86,7 @@ export async function findLeadByEmail(email) {
         if (!perfil_nome && v.perfil_nome) perfil_nome = v.perfil_nome;
         if (v.mentoria === true) {
           mentoria = true;
+          mentoriaAt = mentoriaAt || v.mentoriaAt || null;
           // 'executive' tem prioridade sobre 'experience' se houver
           // múltiplas aplicações marcadas
           if (v.mentoriaModalidade === 'executive') mentoriaModalidade = 'executive';
@@ -101,6 +103,7 @@ export async function findLeadByEmail(email) {
       lead.perfil = perfil;
       lead.perfil_nome = perfil_nome;
       lead.mentoria = mentoria;
+      lead.mentoriaAt = mentoriaAt;
       lead.mentoriaModalidade = mentoriaModalidade || (mentoria ? 'experience' : null);
       Object.assign(lead, acesso);
       lead.origens = Array.from(origensSet);

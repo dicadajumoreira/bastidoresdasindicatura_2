@@ -29,7 +29,7 @@ export default async () => {
   let enviados = 0;
 
   for (const [email, reg] of Object.entries((idx && idx.byEmail) || {})) {
-    if (!reg.premium || reg.unsubscribed || reg.ativo === false) continue;
+    if (reg.unsubscribed || reg.ativo === false) continue;
     const acesso = acessoAtual(reg, agora);
     if (!acesso.premium) continue;
     const plus = acesso.premiumTier === 'plus';
