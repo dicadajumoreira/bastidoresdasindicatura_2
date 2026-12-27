@@ -47,12 +47,23 @@ export default async (req) => {
   const priceId = process.env[priceVar];
   if (!priceId) return json({error: `Variavel ${priceVar} nao configurada no Netlify`}, 500);
 
+  // Decodifica o codigo de indicacao (?ref=...) em e-mail de quem indicou.
+  // O frontend envia base64(email).
+  let referredBy = '';
+  if (body.ref) {
+    try {
+      const decoded = Buffer.from(String(body.ref), 'base64').toString('utf-8');
+      if (decoded.includes('@') && decoded.length < 200) referredBy = decoded.toLowerCase().trim();
+    } catch {}
+  }
+
   const cliente = {
     nome: String(body.nome || '').trim().slice(0, 120),
     email: String(body.email || '').trim().toLowerCase().slice(0, 200),
     whatsapp: String(body.whatsapp || '').replace(/\D/g, '').slice(0, 20),
     tier,
     metodo,
+    referredBy,
   };
   if (!cliente.nome || !cliente.email) {
     return json({error: 'Nome e e-mail sao obrigatorios'}, 400);
@@ -75,6 +86,7 @@ export default async (req) => {
         email: cliente.email,
         whatsapp: cliente.whatsapp,
         metodo,
+        ...(referredBy ? {referredBy} : {}),
       },
       payment_intent_data: {
         metadata: {
@@ -83,6 +95,7 @@ export default async (req) => {
           metodo,
           nome: cliente.nome,
           whatsapp: cliente.whatsapp,
+          ...(referredBy ? {referredBy} : {}),
         },
       },
     };

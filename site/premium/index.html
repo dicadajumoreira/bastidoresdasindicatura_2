@@ -616,11 +616,18 @@
 
         try { localStorage.setItem('bs-lead', JSON.stringify(data)); } catch {}
 
+        // Captura o codigo de indicacao do URL (?ref=...) se tiver
+        let ref = '';
+        try {
+          const qs = new URLSearchParams(window.location.search);
+          ref = qs.get('ref') || '';
+        } catch {}
+
         try {
           const res = await fetch('/api/create-premium-checkout', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({...data, tier: selectedTier, metodo}),
+            body: JSON.stringify({...data, tier: selectedTier, metodo, ref}),
           });
           const body = await res.json().catch(() => ({error: 'Resposta inválida'}));
           if (!res.ok || !body.url) {

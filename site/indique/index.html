@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Indique uma amiga síndica · Bastidores da Sindicatura</title>
+  <meta name="description" content="Convida uma síndica pra Biblioteca Premium ou pra Mentoria e ganhe um bônus no seu próximo encontro." />
+  <link rel="icon" href="/favicon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <meta name="theme-color" content="#0A0B10" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --graphite: #0A0B10;
+      --offwhite: #F7F5F2;
+      --sand: #DABDA9;
+      --sand-deep: #B89579;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh;
+      background: var(--graphite); color: var(--offwhite);
+      font-family: -apple-system, 'Segoe UI', sans-serif;
+      line-height: 1.5;
+    }
+    .in-wrap { max-width: 720px; margin: 0 auto; padding: 100px 32px 80px; }
+    .in-eyebrow {
+      font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase;
+      font-weight: 800; color: var(--sand-deep); margin: 0 0 14px;
+    }
+    .in-title {
+      font-family: 'Bodoni Moda', Georgia, serif;
+      font-size: 48px; font-weight: 500; line-height: 1.05;
+      letter-spacing: -0.02em; margin: 0 0 20px;
+    }
+    .in-title em { font-style: italic; color: var(--sand); }
+    .in-lead {
+      font-size: 17px; color: rgba(247,245,242,0.72);
+      line-height: 1.65; margin: 0 0 32px;
+    }
+    .in-card {
+      background: rgba(218,189,169,0.06);
+      border: 1px solid rgba(218,189,169,0.18);
+      padding: 28px;
+      margin: 0 0 24px;
+    }
+    .in-card h3 { font-family: 'Bodoni Moda', Georgia, serif; font-size: 22px; font-weight: 500; margin: 0 0 10px; }
+    .in-card p { margin: 0; color: rgba(247,245,242,0.65); font-size: 14px; }
+    .in-link-box {
+      display: flex; gap: 10px; margin: 20px 0 0;
+      flex-wrap: wrap;
+    }
+    .in-link {
+      flex: 1 1 320px;
+      background: #000; color: var(--sand);
+      border: 1px solid rgba(218,189,169,0.18);
+      padding: 14px 16px; font-size: 13px;
+      font-family: ui-monospace, Menlo, Monaco, monospace;
+      word-break: break-all;
+    }
+    .in-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 14px 22px;
+      background: var(--sand); color: var(--graphite);
+      font-size: 11px; letter-spacing: 0.2em;
+      text-transform: uppercase; font-weight: 800;
+      border: 0; cursor: pointer; text-decoration: none;
+      transition: background 180ms;
+    }
+    .in-btn:hover { background: var(--sand-deep); }
+    .in-steps { margin: 36px 0; counter-reset: s; padding: 0; list-style: none; }
+    .in-steps li {
+      counter-increment: s;
+      padding: 14px 0 14px 48px;
+      position: relative;
+      border-bottom: 1px solid rgba(218,189,169,0.1);
+      font-size: 15px; color: rgba(247,245,242,0.78);
+    }
+    .in-steps li::before {
+      content: counter(s);
+      position: absolute; left: 0; top: 10px;
+      width: 32px; height: 32px;
+      border: 1px solid var(--sand); color: var(--sand);
+      font-family: 'Bodoni Moda', Georgia, serif;
+      font-size: 14px; font-weight: 500;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .in-form input {
+      width: 100%; background: transparent;
+      border: 0; border-bottom: 1px solid rgba(218,189,169,0.3);
+      color: var(--offwhite); padding: 10px 0;
+      font-size: 15px; outline: none;
+    }
+    .in-form input::placeholder { color: rgba(247,245,242,0.3); }
+    .in-form input:focus { border-color: var(--sand); }
+    .in-login-hint {
+      font-size: 13px; color: rgba(247,245,242,0.5);
+      margin: 20px 0 0; font-style: italic;
+    }
+    .in-login-hint a { color: var(--sand); }
+    @media (max-width: 640px) {
+      .in-wrap { padding: 60px 20px 60px; }
+      .in-title { font-size: 34px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="in-wrap">
+    <p class="in-eyebrow">Programa de indicação</p>
+    <h1 class="in-title">Indique uma <em>síndica.</em></h1>
+    <p class="in-lead">
+      Você conhece alguém que também tá enfrentando o dia a dia da sindicatura sozinha? Compartilhe o Bastidores. Quando ela virar membro Premium ou da Mentoria, eu te creditado o encontro mensal ao vivo seguinte na forma de um encontro em dupla (você e ela, 30 minutos comigo).
+    </p>
+
+    <div class="in-card" id="in-logged" style="display:none">
+      <h3>Seu link de indicação</h3>
+      <p>Compartilha o link abaixo com quem você acha que vai gostar. Quando ela comprar, a gente conecta a indicação ao seu cadastro.</p>
+      <div class="in-link-box">
+        <div class="in-link" id="in-link"></div>
+        <button class="in-btn" id="in-copy" type="button">Copiar link</button>
+      </div>
+      <div class="in-link-box" style="margin-top: 10px;">
+        <a class="in-btn" id="in-whats" href="#" target="_blank" rel="noreferrer">Enviar por WhatsApp</a>
+      </div>
+    </div>
+
+    <div class="in-card" id="in-anon">
+      <h3>Primeiro, me identifica</h3>
+      <p>Digite seu e-mail de cadastro pra gerar seu link único de indicação. Se ainda não é membro, <a href="/premium/" style="color:var(--sand)">conhece o Premium</a>.</p>
+      <form class="in-form" id="in-form" style="margin-top: 20px;">
+        <input type="email" id="in-email" placeholder="seu@email.com" required />
+        <button type="submit" class="in-btn" style="margin-top: 20px;">Gerar meu link</button>
+      </form>
+      <p class="in-login-hint">Já é membro? <a href="/membros/">Entrar na Área de Membros</a>.</p>
+    </div>
+
+    <ol class="in-steps">
+      <li>Você compartilha o link acima com uma amiga síndica.</li>
+      <li>Ela entra pelo seu link e assina Premium (R$ 97 ou R$ 197) ou aplica pra Mentoria.</li>
+      <li>Eu te aviso por e-mail quando identifico a indicação. Vocês duas ganham um encontro em dupla comigo no mês seguinte.</li>
+    </ol>
+  </div>
+
+  <script>
+    (function() {
+      const SITE = 'https://bastidoresdasindicatura.com.br';
+      const logged = document.getElementById('in-logged');
+      const anon = document.getElementById('in-anon');
+      const linkEl = document.getElementById('in-link');
+      const whatsEl = document.getElementById('in-whats');
+
+      function toSlug(s) {
+        return String(s || '').toLowerCase().trim()
+          .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-z0-9@.]/g, '-')
+          .replace(/-+/g, '-').replace(/^-|-$/g, '');
+      }
+      function buildLink(email) {
+        const ref = btoa(email.toLowerCase().trim()).replace(/=+$/, '');
+        return `${SITE}/premium/?ref=${encodeURIComponent(ref)}`;
+      }
+      function activate(email) {
+        const link = buildLink(email);
+        linkEl.textContent = link;
+        const msg = encodeURIComponent(`Oi! Olha isso aqui: a Biblioteca completa da Juliana Moreira (Bastidores da Sindicatura) por R$ 97 (pagamento único). ${link}`);
+        whatsEl.href = `https://wa.me/?text=${msg}`;
+        logged.style.display = 'block';
+        anon.style.display = 'none';
+      }
+
+      // Se já está logado, usa o email da sessão
+      try {
+        const saved = sessionStorage.getItem('bs-membros-token');
+        if (saved) {
+          const data = JSON.parse(saved);
+          if (data && data.email && data.exp && Date.now() < data.exp) {
+            activate(data.email);
+          }
+        }
+      } catch {}
+
+      document.getElementById('in-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('in-email').value;
+        if (email && email.includes('@')) activate(email);
+      });
+      document.getElementById('in-copy').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(linkEl.textContent);
+          document.getElementById('in-copy').textContent = 'Copiado';
+          setTimeout(() => { document.getElementById('in-copy').textContent = 'Copiar link'; }, 2000);
+        } catch {}
+      });
+    })();
+  </script>
+  <script src="/bs-members-link.js" defer></script>
+</body>
+</html>

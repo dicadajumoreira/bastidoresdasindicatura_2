@@ -276,6 +276,8 @@ async function processPremiumCheckout(session, email, meta) {
     updatedAt: now,
     // Guarda o Customer ID da Stripe pra abrir o Customer Portal (trocar cartao, baixar recibos)
     stripeCustomerId: base.stripeCustomerId || (typeof session.customer === 'string' ? session.customer : (session.customer && session.customer.id) || null),
+    // Programa de indicacao: guarda quem indicou essa compra (se tiver)
+    ...(meta.referredBy && !base.referredBy ? {referredBy: String(meta.referredBy).toLowerCase().slice(0, 200)} : {}),
     stripePayments: [
       ...(Array.isArray(base.stripePayments) ? base.stripePayments : []),
       {
