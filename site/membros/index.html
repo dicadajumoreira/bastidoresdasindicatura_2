@@ -2108,14 +2108,9 @@
                             </svg>
                           </a>
                         )}
-                        {!featuredUnlocked && featured.landing && !featured.tags.includes('arquetipos') && (
-                          <a className="mb-featured-cta" href={featured.landing} target="_blank" rel="noreferrer">
-                            Desbloquear grátis
-                          </a>
-                        )}
                         {!featuredUnlocked && (
-                          <a className="mb-featured-cta is-ghost" href="/premium/">
-                            Liberar tudo com o Premium
+                          <a className="mb-featured-cta" href="/premium/">
+                            Virar Premium
                           </a>
                         )}
                         {featuredUnlocked && (
@@ -2267,8 +2262,8 @@
                           {!unlocked && !preview.isQuiz && (
                             <p style={{fontSize:13,color:'rgba(247,245,242,0.55)',marginTop:-10,marginBottom:22,fontStyle:'italic'}}>
                               {preview.tags && preview.tags.includes('arquetipos')
-                                ? 'Esse arquétipo é liberado só pra quem fez o quiz e descobriu que esse é o perfil dele. Ou você pode liberar todos os arquétipos de uma vez com o Premium.'
-                                : 'Pra desbloquear, preencha o formulário na página do material (você recebe o PDF na hora, é grátis). Ou libere todos de uma vez com o Premium.'}
+                                ? 'Esse arquétipo abre junto com o Premium. Lá dentro você também pega os outros cinco perfis e todo material novo que a gente for lançando.'
+                                : 'Esse material faz parte da Biblioteca Premium. Pagamento único, acesso pra sempre, e todo guia novo que a gente for lançando entra automático.'}
                             </p>
                           )}
 
@@ -2278,20 +2273,9 @@
                                 Fazer o Quiz
                               </a>
                             ) : !unlocked ? (
-                              <>
-                                {preview.tags && preview.tags.includes('arquetipos') ? (
-                                  <a className="mb-featured-cta" href="/quiz/" target="_blank" rel="noreferrer" onClick={() => setPreview(null)}>
-                                    Fazer o Quiz
-                                  </a>
-                                ) : preview.landing && (
-                                  <a className="mb-featured-cta" href={preview.landing} target="_blank" rel="noreferrer" onClick={() => setPreview(null)}>
-                                    Desbloquear grátis
-                                  </a>
-                                )}
-                                <a className="mb-featured-cta is-ghost" href="/premium/" onClick={() => setPreview(null)}>
-                                  Liberar tudo com o Premium
-                                </a>
-                              </>
+                              <a className="mb-featured-cta" href="/premium/" onClick={() => setPreview(null)}>
+                                Virar Premium
+                              </a>
                             ) : (
                               <>
                                 {preview.pdf && (
