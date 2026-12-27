@@ -181,7 +181,7 @@
         <button type="button" aria-label="Fechar" id="bs-exit-popup-close" style="position:absolute;top:10px;right:12px;background:transparent;border:0;font-size:28px;color:#8a8881;cursor:pointer;line-height:1;padding:4px 10px;">&times;</button>
         <p style="margin:0 0 8px;font-size:11px;letter-spacing:0.22em;text-transform:uppercase;font-weight:800;color:#B89579;">Antes de ir</p>
         <h3 style="margin:0 0 14px;font-family:'Bodoni Moda',Georgia,serif;font-size:28px;font-weight:500;line-height:1.15;letter-spacing:-0.01em;">
-          Que tal os <em style="color:#B89579;font-style:italic;">15 guias</em> de uma vez?
+          Que tal os <em style="color:#B89579;font-style:italic;">16 guias</em> de uma vez?
         </h3>
         <p style="margin:0 0 20px;font-size:14px;line-height:1.55;color:rgba(26,28,41,0.72);">
           A Biblioteca Premium reúne toda a coleção dos Bastidores por R$ 97 (pagamento único). É 1 ano de acesso, com todo guia novo que eu lançar nesse período. Sem cobrança automática.
