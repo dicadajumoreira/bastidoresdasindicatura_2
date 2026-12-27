@@ -381,12 +381,12 @@ async function sendPremiumWelcomeEmail({email, nome, sessionAmount, tier, upgrad
   const antesDoInicio = Date.now() < PRIMEIRO_ENCONTRO;
 
   const bulletList = isPlus ? `
-          <li>Todos os guias da Biblioteca (LGPD, NR-1, Reforma Tributária, ChatGPT, Claude, Saúde Mental, Terceirizados, Carregadores e mais)</li>
+          <li>Todos os guias da Biblioteca (LGPD, NR-1, Reforma Tributária, ChatGPT, Claude, Gemini, Saúde Mental, Terceirizados, Carregadores e mais)</li>
           <li>Todo guia novo que eu lançar enquanto seu acesso estiver valendo</li>
           <li><strong>12 encontros mensais on-line</strong>, ao vivo pelo Microsoft Teams, comigo e convidados (60 minutos cada). Toda primeira quinta-feira do mês, às 8h (horário de Brasília), com um tema específico. O primeiro é em 4 de março de 2027. Link, gravação e material de apoio (em até 72 horas) ficam na aba Encontros da Área de Membros</li>
           <li><strong>Grupo VIP no WhatsApp</strong>, só pra quem é Plus</li>
           <li>Certificado de participação (em breve)</li>` : `
-          <li>Todos os guias da Biblioteca (LGPD, NR-1, Reforma Tributária, ChatGPT, Claude, Saúde Mental, Terceirizados, Carregadores e mais)</li>
+          <li>Todos os guias da Biblioteca (LGPD, NR-1, Reforma Tributária, ChatGPT, Claude, Gemini, Saúde Mental, Terceirizados, Carregadores e mais)</li>
           <li>Todo guia novo que eu lançar enquanto seu acesso estiver valendo</li>
           <li>Certificado de participação (em breve)</li>
           <li style="opacity:0.6">Encontros on-line e grupo VIP ficam no plano Plus</li>`;

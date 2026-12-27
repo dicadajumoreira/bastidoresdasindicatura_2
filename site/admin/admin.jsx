@@ -4138,6 +4138,15 @@ const MentoriaPanel = ({onLogout, onBackToOverview, leadsAll, leadsLoading, onRe
 const MATERIAL_BROADCASTS = [
   // Os guias da série IA na Vida Real são só da Biblioteca: não têm página gratuita, o botão leva pra venda.
   {
+    origem: 'ia-na-vida-real-gemini',
+    nome: 'Gemini · IA na Vida Real, Volume 03',
+    eyebrow: 'Guia novo na Biblioteca · Gemini',
+    titulo: 'Gemini para transformar informação dispersa em rotina organizada.',
+    desc: 'Este é para quem perde tempo procurando e-mail, documento e compromisso em lugares diferentes. São 22 capítulos, boa parte deles sobre usar o Gemini junto com o Gmail, a Agenda, o Drive e as planilhas do Google, mais 216 pedidos prontos para copiar e um desafio de 30 dias. Ele faz parte da Biblioteca Premium: se você já tem a sua, é só entrar na Área de Membros que ele está lá.',
+    landingPath: '/premium/',
+    ctaLabel: 'Conhecer a Biblioteca',
+  },
+  {
     origem: 'ia-na-vida-real-claude',
     nome: 'Claude · IA na Vida Real, Volume 02',
     eyebrow: 'Guia novo na Biblioteca · Claude',
@@ -4346,7 +4355,7 @@ function buildMaterialHtml(m) {
 // Convite pra Área de Membros — pra disparar pros leads quentes que já
 // têm acesso. Apresenta a área, lista os tipos de material e instrui
 // como criar a senha.
-const MEMBROS_INVITE_SUBJECT = 'Sua biblioteca cresceu · guias novos na Área de Membros (ChatGPT, Claude, Reputação e Reforma Tributária)';
+const MEMBROS_INVITE_SUBJECT = 'Sua biblioteca cresceu · guias novos na Área de Membros (ChatGPT, Claude, Gemini e Reputação do Síndico)';
 const MEMBROS_INVITE_HTML = `<table cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#F2EFE9;font-family:Georgia,'Bodoni Moda',serif">
   <tr><td align="center" style="padding:32px 16px">
     <table cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:560px;background:#F7F5F2">
@@ -4359,13 +4368,13 @@ const MEMBROS_INVITE_HTML = `<table cellpadding="0" cellspacing="0" border="0" w
         <h1 style="font-family:'Bodoni Moda',Georgia,serif;font-weight:400;font-size:34px;line-height:1.05;margin:0 0 18px;color:#1A1C29">{{nome}}, sua <em>biblioteca</em> tá pronta.</h1>
 
         <p style="font-size:16px;line-height:1.6;color:#1A1C29;margin:0 0 16px">
-          A <strong>Área de Membros</strong> do Bastidores acabou de crescer. Chegaram <strong>guias novos</strong>: ChatGPT e Claude (série IA na Vida Real, Vol. 01 e 02), Reputação do Síndico (Vol. 21) e Reforma Tributária (Vol. 20), reunidos com toda a biblioteca que já publicamos.
+          A <strong>Área de Membros</strong> do Bastidores acabou de crescer. Chegaram <strong>guias novos</strong>: ChatGPT, Claude e Gemini (série IA na Vida Real, Vol. 01, 02 e 03), Reputação do Síndico (Vol. 21) e Reforma Tributária (Vol. 20), reunidos com toda a biblioteca que já publicamos.
         </p>
 
         <table cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:22px 0;background:#FBF8F2;border-left:3px solid #B89579">
           <tr><td style="padding:18px 22px">
             <p style="margin:0 0 10px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#B89579;font-weight:700">O que tem dentro</p>
-            <p style="margin:0 0 6px;font-size:14px;line-height:1.6;color:#1A1C29">• <strong>Novidades</strong> · ChatGPT e Claude (IA na Vida Real, Vol. 01 e 02, só da Biblioteca Premium), Reputação do Síndico (Vol. 21), Reforma Tributária (Vol. 20)</p>
+            <p style="margin:0 0 6px;font-size:14px;line-height:1.6;color:#1A1C29">• <strong>Novidades</strong> · ChatGPT, Claude e Gemini (IA na Vida Real, Vol. 01, 02 e 03, só da Biblioteca Premium), Reputação do Síndico (Vol. 21), Reforma Tributária (Vol. 20)</p>
             <p style="margin:0 0 6px;font-size:14px;line-height:1.6;color:#1A1C29">• <strong>Guias editoriais</strong> · LGPD, Carregadores elétricos, Terceirizados, Saúde Mental, Conflitos, Gestão sob Ataque, NR-1, 50 Frases</p>
             <p style="margin:0 0 6px;font-size:14px;line-height:1.6;color:#1A1C29">• <strong>E-books</strong> · Síndico Profissional, IA em Condomínios</p>
             <p style="margin:0 0 0;font-size:14px;line-height:1.6;color:#1A1C29">• <strong>Manuais e checklists</strong> · WhatsApp do condomínio, Organização de assembleia</p>
