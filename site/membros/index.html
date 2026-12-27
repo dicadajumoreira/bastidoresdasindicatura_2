@@ -1416,7 +1416,6 @@
     };
 
     const MATERIAIS = [
-      {volume:'V22', sazonal: true, eyebrow:'Volume 22 · Guia da Copa do Mundo', titulo:'As 50 confusões da Copa no condomínio', desc:'Guia jurídico e prático para atravessar a Copa sem crise. 50 situações típicas (fachada, WhatsApp, segurança, barulho, áreas comuns, famílias, exageros) com base legal, matriz jurídica, kit de comunicados prontos, plano de ação em 7 marcos e 5 checklists operacionais.', pdf:'/vault/copa-condominio.pdf', thumb:'/vault/thumbs/copa-condominio.jpg', landing:'/copa-condominio/', tags:['guia']},
       {volume:'V21', eyebrow:'Volume 21 · Carreira em sindicatura', titulo:'Tudo o que pode destruir a reputação de um síndico', desc:'Guia da carreira em sindicatura. 18 capítulos sobre o que corrói a reputação profissional (comunicação, registro, WhatsApp, prestação de contas, conselho, favorecimento, crises), com 5 testes diagnósticos, diagnóstico completo de risco reputacional e plano de ação de 30 dias.', pdf:'/vault/reputacao-sindico.pdf', thumb:'/vault/thumbs/reputacao-sindico.jpg', landing:'/reputacao-sindico/', tags:['guia']},
       {volume:'V20', eyebrow:'Volume 20 · Guia técnico', titulo:'Reforma Tributária nos Condomínios', desc:'O que já está definido e o que ainda depende de regulamentação. Guia técnico baseado na LC 214/2025 e no Decreto 12.955/2026. Regra dos 80%, regime regular opcional, energia com geração compartilhada e checklist prático. Data de corte: agosto/2026.', pdf:'/vault/reforma-tributaria.pdf', thumb:'/vault/thumbs/reforma-tributaria.jpg', landing:'/reforma-tributaria/', tags:['guia']},
       {volume:'V19', eyebrow:'Volume 19 · Guia definitivo', titulo:'LGPD em Condomínios', desc:'O manual de quem vive a Sindicatura. 16 capítulos + 25 falhas mapeadas em cinco áreas críticas (cadastro, portaria, câmeras, comunicação e fornecedor). Sem juridiquês, com o que o síndico precisa olhar, cobrar e documentar antes que o vazamento bata na porta da assembleia.', pdf:'/vault/lgpd.pdf', thumb:'/vault/thumbs/lgpd.jpg', landing:'/lgpd/', tags:['guia']},
@@ -1434,7 +1433,7 @@
     ];
 
     // 3 lançamentos mais recentes recebem badge "Novo" na capa (Netflix-style)
-    const NEW_VOLUMES = new Set(['V22', 'V21', 'V20']);
+    const NEW_VOLUMES = new Set(['V21', 'V20', 'V19']);
 
     // Rows (categorias) da biblioteca Netflix-style.
     // Cada row vira uma faixa horizontal de pôsteres.
@@ -1445,7 +1444,7 @@
       {id: 'essenciais', title: 'Essenciais da <em>sindicatura</em>', match: (m) => ['V01','V03','V04','V05','V06'].includes(m.volume)},
       {id: 'juridico', title: 'Jurídico & <em>regulatório</em>', match: (m) => ['V06','V17','V18','V19','V20'].includes(m.volume)},
       {id: 'carreira', title: 'Carreira & <em>comunicação</em>', match: (m) => ['V03','V04','V05','V07','V21'].includes(m.volume)},
-      {id: 'crise', title: 'Crise & <em>resiliência</em>', match: (m) => ['V07','V08','V09','V22'].includes(m.volume)},
+      {id: 'crise', title: 'Crise & <em>resiliência</em>', match: (m) => ['V07','V08','V09'].includes(m.volume)},
       {id: 'tecnologia', title: '<em>Tecnologia</em> e inovação', match: (m) => ['V02'].includes(m.volume)},
     ];
 

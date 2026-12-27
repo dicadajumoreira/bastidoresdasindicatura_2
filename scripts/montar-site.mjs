@@ -35,7 +35,7 @@ const PRONTAS = new Set([
   '/checklist/', '/ebook-ia/', '/sindico-profissional/', '/sobrevivencia-whatsapp/',
   '/50-frases/', '/nr1/', '/conflitos/', '/saude-mental/', '/gestao-sob-ataque/',
   '/terceirizados/', '/carregadores/', '/lgpd/', '/reforma-tributaria/',
-  '/reputacao-sindico/', '/copa-condominio/',
+  '/reputacao-sindico/',
 ]);
 
 // Fica como está: carrega e traduz no navegador.

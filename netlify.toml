@@ -90,10 +90,6 @@
 
 [[edge_functions]]
   function = "serve-html"
-  path = "/copa-condominio/"
-
-[[edge_functions]]
-  function = "serve-html"
   path = "/premium/"
 
 [[edge_functions]]
@@ -210,11 +206,24 @@
   status = 301
   force = true
 
+# ---------- Guia da Copa encerrado (dez/2026) ----------
+# A pagina e o PDF sairam. O segundo link e o que foi nos e-mails.
+[[redirects]]
+  from = "/copa-condominio/*"
+  to = "/premium/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/vault/copa-condominio.pdf"
+  to = "/premium/"
+  status = 301
+  force = true
+
 # ---------- PDFs antigos agora direcionam pra Biblioteca Premium ----------
 # Links antigos do tipo /{slug}/material.pdf caem na pagina de venda.
 # A entrega pos-captura (form) e a Area de Membros usam /vault/{slug}.pdf.
-# NAO redirecionar copa-condominio (entrega pos-captura ainda via
-# /copa-condominio/material.pdf) nem mba (apresentacao da mentoria).
+# NAO redirecionar /mba/material.pdf (apresentacao do curso, link de e-mails).
 [[redirects]]
   from = "/checklist/material.pdf"
   to = "/premium/"
