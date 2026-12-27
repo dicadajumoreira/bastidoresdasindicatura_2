@@ -2854,7 +2854,7 @@
                   </div>
                   <div className="mb-progress">
                     <div className="mb-progress-labels">
-                      <span>{liberados.length} de {MATERIAIS.length} liberados</span>
+                      <span>{liberados.length >= MATERIAIS.length ? 'Todos os guias liberados' : liberados.length === 0 ? 'Nenhum guia liberado ainda' : `${liberados.length} ${liberados.length === 1 ? 'liberado' : 'liberados'}`}</span>
                       <span>·</span>
                       <span>{lidos} {lidos === 1 ? 'lido' : 'lidos'}</span>
                     </div>
@@ -2911,7 +2911,7 @@
 
                     {fileiras.map((row, i) => (
                       <React.Fragment key={row.id}>
-                        <Fileira titulo={<span dangerouslySetInnerHTML={{__html: row.title}} />} contagem={`${row.items.length} ${row.items.length === 1 ? 'guia' : 'guias'}`}>
+                        <Fileira titulo={<span dangerouslySetInnerHTML={{__html: row.title}} />}>
                           {row.items.map((m) => renderPoster(m, row.id + '-'))}
                         </Fileira>
                         {i === 1 && !member.mentoria && (

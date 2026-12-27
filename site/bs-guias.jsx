@@ -37,7 +37,7 @@ const BsGuias = () => (
       </div>
       <div className="bs-guias-texto">
         <p>
-          São {GUIAS.length} guias que eu escrevi pro dia a dia do síndico. Escolhe a capa,
+          São guias que eu escrevi pro dia a dia do síndico. Escolhe a capa,
           preenche o formulário e o guia abre na hora, de graça.
           Se quiser todos juntos, a Biblioteca abre a coleção
           inteira por 1 ano.
