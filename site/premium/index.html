@@ -829,8 +829,8 @@
                   <tr className="pr-compare-cta-row">
                     <td></td>
                     <td><a href="#" onClick={(e) => {e.preventDefault(); window.scrollTo({top: 0, behavior: 'smooth'});}}>Baixar grátis</a></td>
-                    <td><a href="#" onClick={(e) => {e.preventDefault(); setTier('basico'); setShowCheckout(true);}}>Quero o Básico</a></td>
-                    <td><a href="#" onClick={(e) => {e.preventDefault(); setTier('plus'); setShowCheckout(true);}}>Quero o Plus</a></td>
+                    <td><a href="#" onClick={(e) => {e.preventDefault(); openCheckout('basico');}}>Quero o Básico</a></td>
+                    <td><a href="#" onClick={(e) => {e.preventDefault(); openCheckout('plus');}}>Quero o Plus</a></td>
                     <td><a href="/#contato">Quero a Mentoria</a></td>
                   </tr>
                 </tbody>

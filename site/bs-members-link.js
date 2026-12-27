@@ -26,6 +26,17 @@
     }).catch(() => {});
   }
 
+  // Rodape HubStation. A home renderiza o dela no BsFooter (React monta
+  // depois deste script, entao nao da pra detectar pelo DOM).
+  const isHome = path === '/' || path === '/index.html';
+  if (!isAdmin && !isHome && !document.querySelector('a[href*="hubstation.com.br"]')) {
+    const powered = document.createElement('div');
+    powered.id = 'bs-powered';
+    powered.style.cssText = "padding:18px 20px 22px;text-align:center;font:12px/1.5 -apple-system,'Segoe UI',sans-serif;letter-spacing:0.04em;background:#121420;color:rgba(247,245,242,0.6);";
+    powered.innerHTML = 'Powered By <a href="https://hubstation.com.br/" target="_blank" rel="noreferrer" style="color:#DABDA9;text-decoration:underline">@Hubstation</a>';
+    document.body.appendChild(powered);
+  }
+
   if (path.startsWith('/admin') || path.startsWith('/membros')) return;
 
   function inject() {

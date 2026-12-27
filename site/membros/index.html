@@ -1239,6 +1239,7 @@
 </head>
 <body>
   <div id="root"></div>
+  <footer style="padding:18px 20px 22px;text-align:center;font:12px/1.5 -apple-system,'Segoe UI',sans-serif;letter-spacing:0.04em;background:#121420;color:rgba(247,245,242,0.6)">Powered By <a href="https://hubstation.com.br/" target="_blank" rel="noreferrer" style="color:#DABDA9;text-decoration:underline">@Hubstation</a></footer>
   <script type="text/babel">
     const STORAGE_KEY = 'bs-membros-token';
 
@@ -1293,9 +1294,8 @@
       {id: 'tecnologia', title: '<em>Tecnologia</em> e inovação', match: (m) => ['V02'].includes(m.volume)},
     ];
 
-    // Monta as rows a partir dos materiais visiveis (ja filtrados por arquetipo
-    // do usuario). Preserva a ordem original dos MATERIAIS dentro de cada row.
-    function buildRows(materiais, userPerfil) {
+    // Monta as rows a partir dos materiais visiveis. Preserva a ordem original dos MATERIAIS dentro de cada row.
+    function buildRows(materiais) {
       return CATEGORIAS.map((cat) => ({
         id: cat.id,
         title: cat.title,
@@ -2162,7 +2162,7 @@
               const b = items.filter((m) => !isUnlocked(m));
               return [...a, ...b];
             };
-            const rows = buildRows(visibleMateriais, userPerfil).map((r) => ({...r, items: sortByUnlock(r.items)}));
+            const rows = buildRows(visibleMateriais).map((r) => ({...r, items: sortByUnlock(r.items)}));
 
             // Progresso: total de materiais × quantos o membro desbloqueou
             const totalMat = visibleMateriais.length;

@@ -133,7 +133,7 @@ const BsFooter = () => (
     </div>
 
     <div className="bs-footer-powered">
-      <span>Powered by{' '}
+      <span>Powered By{' '}
         <a href="https://hubstation.com.br/" target="_blank" rel="noreferrer" style={{color: 'var(--sand)', textDecoration: 'underline'}}>@Hubstation</a>
       </span>
     </div>
