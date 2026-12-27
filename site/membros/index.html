@@ -777,6 +777,20 @@
     }
     .mb-profile-row .mb-field { margin-bottom: 0; }
     .mb-profile-section { margin-bottom: 22px; }
+    .mb-profile-section-head {
+      font-family: 'Bodoni Moda', Georgia, serif;
+      font-weight: 500;
+      font-size: 22px;
+      color: var(--sand);
+      margin: 32px 0 6px;
+      letter-spacing: -0.01em;
+    }
+    .mb-profile-hint {
+      font-size: 13px;
+      color: rgba(247,245,242,0.55);
+      margin: 0 0 14px;
+      font-style: italic;
+    }
     .mb-profile-meta {
       margin: 12px 0 28px;
       font-size: 12px;
@@ -1331,6 +1345,8 @@
       const [profileBusy, setProfileBusy] = React.useState(false);
       const [profileErr, setProfileErr] = React.useState('');
       const [profileMsg, setProfileMsg] = React.useState('');
+      const [portalBusy, setPortalBusy] = React.useState(false);
+      const [portalErr, setPortalErr] = React.useState('');
 
       // Se o aluno perder o acesso a mentoria enquanto esta na aba
       // Mentoria, volta pra biblioteca (a aba some do nav tambem).
@@ -1538,6 +1554,26 @@
       };
 
       const setProfileField = (k, v) => setProfileData((d) => ({...d, [k]: v}));
+
+      const openStripePortal = async () => {
+        setPortalErr('');
+        setPortalBusy(true);
+        try {
+          const {ok, data} = await post('/.netlify/functions/membros-stripe-portal', {
+            token: member.token,
+            returnUrl: window.location.href,
+          });
+          if (!ok || !data.ok) {
+            setPortalErr(data.error || 'Nao consegui abrir o portal. Tenta de novo em um minuto.');
+            setPortalBusy(false);
+            return;
+          }
+          window.location.href = data.url;
+        } catch (err) {
+          setPortalErr('Erro de conexao: ' + err.message);
+          setPortalBusy(false);
+        }
+      };
 
       const ATUACOES = ['Síndico profissional', 'Síndico morador', 'Gestor condominial', 'Administradora', 'Conselheiro', 'Outro'];
       const UFS = ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'];
@@ -2335,8 +2371,8 @@
                           <input className="mb-input" type="tel" value={profileData.whatsapp} onChange={(e) => setProfileField('whatsapp', e.target.value)} placeholder="(11) 99999-9999" />
                         </label>
                         <label className="mb-field">
-                          <span className="mb-label">Instagram</span>
-                          <input className="mb-input" type="text" value={profileData.instagram} onChange={(e) => setProfileField('instagram', e.target.value.replace(/^@+/, ''))} placeholder="seuusuario" />
+                          <span className="mb-label">Data de nascimento</span>
+                          <input className="mb-input" type="date" value={profileData.data_nascimento} onChange={(e) => setProfileField('data_nascimento', e.target.value)} />
                         </label>
                       </div>
 
@@ -2349,12 +2385,89 @@
                           </select>
                         </label>
                         <label className="mb-field">
-                          <span className="mb-label">Data de nascimento</span>
-                          <input className="mb-input" type="date" value={profileData.data_nascimento} onChange={(e) => setProfileField('data_nascimento', e.target.value)} />
+                          <span className="mb-label">Condomínio onde atua</span>
+                          <input className="mb-input" type="text" value={profileData.condominio || ''} onChange={(e) => setProfileField('condominio', e.target.value)} placeholder="Nome do condomínio" />
                         </label>
                       </div>
 
-                      <button type="submit" className="mb-cta" disabled={profileBusy}>
+                      <h3 className="mb-profile-section-head">Documento</h3>
+                      <p className="mb-profile-hint">Só pedimos CPF ou CNPJ pra emitir nota fiscal e certificado.</p>
+                      <div className="mb-profile-row mb-profile-section">
+                        <label className="mb-field">
+                          <span className="mb-label">Tipo</span>
+                          <select className="mb-select" value={profileData.documento_tipo || ''} onChange={(e) => setProfileField('documento_tipo', e.target.value)}>
+                            <option value="">Não informar</option>
+                            <option value="cpf">CPF</option>
+                            <option value="cnpj">CNPJ</option>
+                          </select>
+                        </label>
+                        <label className="mb-field">
+                          <span className="mb-label">Número</span>
+                          <input className="mb-input" type="text" value={profileData.documento || ''} onChange={(e) => setProfileField('documento', e.target.value.replace(/\D/g, ''))} placeholder={profileData.documento_tipo === 'cnpj' ? '00000000000000' : '00000000000'} inputMode="numeric" />
+                        </label>
+                      </div>
+
+                      <h3 className="mb-profile-section-head">Endereço</h3>
+                      <div className="mb-profile-row mb-profile-section">
+                        <label className="mb-field">
+                          <span className="mb-label">CEP</span>
+                          <input className="mb-input" type="text" value={profileData.cep || ''} onChange={(e) => setProfileField('cep', e.target.value.replace(/\D/g, '').slice(0, 8))} placeholder="00000000" inputMode="numeric" />
+                        </label>
+                        <label className="mb-field">
+                          <span className="mb-label">Bairro</span>
+                          <input className="mb-input" type="text" value={profileData.bairro || ''} onChange={(e) => setProfileField('bairro', e.target.value)} />
+                        </label>
+                      </div>
+                      <div className="mb-profile-row mb-profile-section">
+                        <label className="mb-field" style={{flex: 2}}>
+                          <span className="mb-label">Rua / Logradouro</span>
+                          <input className="mb-input" type="text" value={profileData.endereco || ''} onChange={(e) => setProfileField('endereco', e.target.value)} />
+                        </label>
+                        <label className="mb-field">
+                          <span className="mb-label">Número</span>
+                          <input className="mb-input" type="text" value={profileData.numero || ''} onChange={(e) => setProfileField('numero', e.target.value)} />
+                        </label>
+                        <label className="mb-field">
+                          <span className="mb-label">Complemento</span>
+                          <input className="mb-input" type="text" value={profileData.complemento || ''} onChange={(e) => setProfileField('complemento', e.target.value)} placeholder="Apto, bloco, sala" />
+                        </label>
+                      </div>
+                      <div className="mb-profile-row mb-profile-section">
+                        <label className="mb-field">
+                          <span className="mb-label">País</span>
+                          <input className="mb-input" type="text" value={profileData.pais || 'Brasil'} onChange={(e) => setProfileField('pais', e.target.value)} />
+                        </label>
+                      </div>
+
+                      <h3 className="mb-profile-section-head">Redes sociais</h3>
+                      <p className="mb-profile-hint">Só o @ ou o usuário. A gente completa o link.</p>
+                      <div className="mb-profile-row mb-profile-section">
+                        <label className="mb-field">
+                          <span className="mb-label">Instagram</span>
+                          <input className="mb-input" type="text" value={profileData.instagram} onChange={(e) => setProfileField('instagram', e.target.value.replace(/^@+/, ''))} placeholder="seuusuario" />
+                        </label>
+                        <label className="mb-field">
+                          <span className="mb-label">LinkedIn</span>
+                          <input className="mb-input" type="text" value={profileData.linkedin || ''} onChange={(e) => setProfileField('linkedin', e.target.value.replace(/^@+/, '').replace(/^https?:\/\/(www\.)?linkedin\.com\/in\//i, '').replace(/\/+$/, ''))} placeholder="seuperfil" />
+                        </label>
+                      </div>
+                      <div className="mb-profile-row mb-profile-section">
+                        <label className="mb-field">
+                          <span className="mb-label">Facebook</span>
+                          <input className="mb-input" type="text" value={profileData.facebook || ''} onChange={(e) => setProfileField('facebook', e.target.value.replace(/^@+/, '').replace(/^https?:\/\/(www\.)?facebook\.com\//i, '').replace(/\/+$/, ''))} placeholder="seuperfil" />
+                        </label>
+                        <label className="mb-field">
+                          <span className="mb-label">Site / Portfólio</span>
+                          <input className="mb-input" type="url" value={profileData.site || ''} onChange={(e) => setProfileField('site', e.target.value)} placeholder="https://..." />
+                        </label>
+                      </div>
+
+                      <label className="mb-field" style={{marginTop: 14}}>
+                        <span className="mb-label">Sobre você (opcional)</span>
+                        <textarea className="mb-input" rows="3" maxLength={500} value={profileData.bio || ''} onChange={(e) => setProfileField('bio', e.target.value)} placeholder="Uma linha ou duas sobre quem você é e o que faz." style={{resize: 'vertical', fontFamily: 'inherit'}} />
+                      </label>
+
+                      <button type="submit" className="mb-cta" disabled={profileBusy} style={{marginTop: 20}}>
                         {profileBusy ? 'Salvando…' : 'Salvar alterações'}
                       </button>
 
@@ -2363,6 +2476,25 @@
                     </form>
                   )}
                 </div>
+
+                {profileData && (member.premium || member.mentoria) && (
+                  <div className="mb-profile-card" style={{marginTop: 24}}>
+                    <h3 className="mb-profile-section-head" style={{marginTop: 0}}>Pagamento</h3>
+                    <p className="mb-profile-hint" style={{marginBottom: 14}}>
+                      Trocar cartão, ver faturas e recibos do seu pagamento é pelo portal seguro da Stripe.
+                    </p>
+                    <button
+                      type="button"
+                      className="mb-cta"
+                      disabled={portalBusy}
+                      onClick={openStripePortal}
+                      style={{background: 'var(--sand-deep)'}}
+                    >
+                      {portalBusy ? 'Abrindo…' : 'Abrir portal de pagamento'}
+                    </button>
+                    {portalErr && <div className="mb-msg-err" style={{marginTop: 12}}>{portalErr}</div>}
+                  </div>
+                )}
               </div>
             </>
           )}

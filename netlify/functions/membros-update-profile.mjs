@@ -1,7 +1,10 @@
 // Netlify Function v2 · POST /api/membros-update-profile
 // Atualiza os dados do cadastro do membro autenticado.
 //
-// Body: { token, nome, cidade, estado, whatsapp, instagram, atuacao, data_nascimento, modalidade }
+// Body: { token, nome, cidade, estado, whatsapp, instagram, linkedin, facebook,
+//          site, bio, atuacao, data_nascimento, modalidade,
+//          documento_tipo, documento, cep, endereco, numero, complemento,
+//          bairro, pais, condominio }
 // Resposta: { ok, lead } ou { error }
 //
 // Validações:
@@ -52,21 +55,45 @@ export default async (req) => {
 
   // Sanitiza os campos editáveis
   const sanitize = (v) => String(v == null ? '' : v).trim();
+  const digits = (v) => sanitize(v).replace(/\D/g, '');
+  const stripAt = (v) => sanitize(v).replace(/^@+/, '').replace(/^https?:\/\/(www\.)?(instagram\.com|linkedin\.com\/in|facebook\.com)\//i, '').replace(/\/+$/, '');
   const cleaned = {
     nome: sanitize(body.nome),
     cidade: sanitize(body.cidade),
     estado: sanitize(body.estado).toUpperCase().slice(0, 2),
     whatsapp: sanitize(body.whatsapp),
-    instagram: sanitize(body.instagram).replace(/^@+/, ''),
+    instagram: stripAt(body.instagram),
+    linkedin: stripAt(body.linkedin),
+    facebook: stripAt(body.facebook),
+    site: sanitize(body.site).slice(0, 200),
+    bio: sanitize(body.bio).slice(0, 500),
     atuacao: sanitize(body.atuacao),
     data_nascimento: normalizeDataNasc(sanitize(body.data_nascimento)),
-    modalidade: sanitize(body.modalidade), // só pra mentoria, mas inofensivo
+    modalidade: sanitize(body.modalidade),
+    documento_tipo: ['cpf', 'cnpj'].includes(sanitize(body.documento_tipo).toLowerCase()) ? sanitize(body.documento_tipo).toLowerCase() : '',
+    documento: digits(body.documento).slice(0, 14),
+    cep: digits(body.cep).slice(0, 8),
+    endereco: sanitize(body.endereco).slice(0, 200),
+    numero: sanitize(body.numero).slice(0, 20),
+    complemento: sanitize(body.complemento).slice(0, 80),
+    bairro: sanitize(body.bairro).slice(0, 100),
+    pais: sanitize(body.pais).slice(0, 60) || 'Brasil',
+    condominio: sanitize(body.condominio).slice(0, 150),
   };
 
   if (cleaned.estado && !UF_VALID.has(cleaned.estado)) {
     return json({error: 'UF inválido.'}, 400);
   }
   if (!cleaned.nome) return json({error: 'Nome é obrigatório.'}, 400);
+  if (cleaned.documento_tipo === 'cpf' && cleaned.documento && cleaned.documento.length !== 11) {
+    return json({error: 'CPF precisa ter 11 digitos.'}, 400);
+  }
+  if (cleaned.documento_tipo === 'cnpj' && cleaned.documento && cleaned.documento.length !== 14) {
+    return json({error: 'CNPJ precisa ter 14 digitos.'}, 400);
+  }
+  if (cleaned.cep && cleaned.cep.length !== 8) {
+    return json({error: 'CEP precisa ter 8 digitos.'}, 400);
+  }
 
   // Monta o registro atualizado (preserva campos não-editáveis)
   const updated = {
@@ -76,8 +103,21 @@ export default async (req) => {
     estado: cleaned.estado,
     whatsapp: cleaned.whatsapp,
     instagram: cleaned.instagram,
+    linkedin: cleaned.linkedin,
+    facebook: cleaned.facebook,
+    site: cleaned.site,
+    bio: cleaned.bio,
     atuacao: cleaned.atuacao,
     data_nascimento: cleaned.data_nascimento,
+    documento_tipo: cleaned.documento_tipo,
+    documento: cleaned.documento,
+    cep: cleaned.cep,
+    endereco: cleaned.endereco,
+    numero: cleaned.numero,
+    complemento: cleaned.complemento,
+    bairro: cleaned.bairro,
+    pais: cleaned.pais,
+    condominio: cleaned.condominio,
     ...(cleaned.modalidade ? {modalidade: cleaned.modalidade} : {}),
     updatedAt: new Date().toISOString(),
     profileUpdatedAt: new Date().toISOString(),
@@ -115,8 +155,21 @@ export default async (req) => {
       estado: updated.estado,
       whatsapp: updated.whatsapp,
       instagram: updated.instagram,
+      linkedin: updated.linkedin,
+      facebook: updated.facebook,
+      site: updated.site,
+      bio: updated.bio,
       atuacao: updated.atuacao,
       data_nascimento: updated.data_nascimento,
+      documento_tipo: updated.documento_tipo,
+      documento: updated.documento,
+      cep: updated.cep,
+      endereco: updated.endereco,
+      numero: updated.numero,
+      complemento: updated.complemento,
+      bairro: updated.bairro,
+      pais: updated.pais,
+      condominio: updated.condominio,
       modalidade: updated.modalidade || '',
     },
   });

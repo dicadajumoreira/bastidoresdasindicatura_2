@@ -148,6 +148,9 @@ async function processCheckoutCompleted(stripe, session) {
       unsubscribed: false,
       ativo: true,
       updatedAt: now,
+      // Guarda o Customer ID da Stripe pra abrir o Customer Portal (trocar
+      // cartao, baixar recibos). Preserva o existente se ja tiver.
+      stripeCustomerId: base.stripeCustomerId || (typeof session.customer === 'string' ? session.customer : (session.customer && session.customer.id) || null),
       // Trilha do pagamento (sempre acumula)
       stripePayments: [
         ...(Array.isArray(base.stripePayments) ? base.stripePayments : []),
@@ -271,6 +274,8 @@ async function processPremiumCheckout(session, email, meta) {
     unsubscribed: false,
     ativo: true,
     updatedAt: now,
+    // Guarda o Customer ID da Stripe pra abrir o Customer Portal (trocar cartao, baixar recibos)
+    stripeCustomerId: base.stripeCustomerId || (typeof session.customer === 'string' ? session.customer : (session.customer && session.customer.id) || null),
     stripePayments: [
       ...(Array.isArray(base.stripePayments) ? base.stripePayments : []),
       {

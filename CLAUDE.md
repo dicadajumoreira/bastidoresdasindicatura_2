@@ -178,6 +178,10 @@ Upgrade de Básico → Plus é permitido (webhook detecta tier maior e nunca faz
 - Badge "Premium" no header quando `member.premium === true`
 - Banner "Conhecer o Premium" na biblioteca pra quem ainda não é
 - Backend (`membros-login`, `membros-validate`, `membros-get-profile`) devolve `premium` + `premiumAt`
+- Aba **Meu cadastro** permite editar nome, endereço (CEP, rua, número, complemento, bairro, cidade, UF, país), documento (CPF/CNPJ), WhatsApp, Instagram/LinkedIn/Facebook/site, bio, atuação, condomínio onde atua, data de nascimento. Endpoints: `membros-get-profile` + `membros-update-profile`.
+- Botão **"Abrir portal de pagamento"** (só aparece pra quem tem `premium` ou `mentoria`) chama `/api/membros-stripe-portal`, que cria uma sessão do Stripe Customer Portal e redireciona. Lá o membro troca cartão, vê faturas e baixa recibos.
+- O Portal precisa ser configurado uma vez no Stripe Dashboard → Settings → Billing → Customer Portal (ativar, escolher o que o cliente pode alterar, salvar). Sem isso, a chamada retorna "No configuration provided".
+- O `stripeCustomerId` é guardado no lead a partir do `checkout.session.completed` e usado pelo portal. Pra compras antigas sem esse campo, o endpoint faz fallback buscando o customer por e-mail na API da Stripe e salva pra próximas chamadas.
 
 **Env vars obrigatórias no Netlify (criar 4 price IDs no Stripe Dashboard primeiro):**
 - `STRIPE_PRICE_PREMIUM_BASICO_CARD` · price ID Básico cartão (R$ 97 em 12x)
