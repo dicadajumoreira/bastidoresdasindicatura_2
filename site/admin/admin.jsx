@@ -4438,7 +4438,7 @@ const MENTORIA_INVITE_HTML = `<table cellpadding="0" cellspacing="0" border="0" 
         <h1 style="font-family:'Bodoni Moda',Georgia,serif;font-weight:400;font-size:34px;line-height:1.05;margin:0 0 18px;color:#1A1C29">{{nome}}, quero te ver <em>dentro</em>.</h1>
 
         <p style="font-size:16px;line-height:1.6;color:#1A1C29;margin:0 0 16px">
-          A <strong>Turma 01 da Mentoria Bastidores da Sindicatura</strong> começa em <strong>março de 2027</strong>. Doze encontros ao vivo comigo, uma comunidade pequena que se conhece e um método estruturado pra <em>profissionalizar a gestão de vez</em>.
+          A <strong>Turma 01 da Mentoria Bastidores da Sindicatura</strong> começa em <strong>março de 2027</strong>. Doze encontros on-line e ao vivo comigo, uma comunidade pequena que se conhece e um método estruturado pra <em>profissionalizar a gestão de vez</em>.
         </p>
 
         <p style="font-size:16px;line-height:1.6;color:#1A1C29;margin:0 0 16px">
@@ -4531,7 +4531,7 @@ const MENTORIA_COLD_HTML = `<table cellpadding="0" cellspacing="0" border="0" wi
         <p style="font-family:'Bodoni Moda',Georgia,serif;font-style:italic;font-size:22px;color:#1A1C29;margin:32px 0 12px">O que é a Mentoria</p>
 
         <p style="font-size:16px;line-height:1.6;color:#1A1C29;margin:0 0 16px">
-          A <strong>Turma 01 da Mentoria Bastidores da Sindicatura</strong> começa em <strong>março de 2027</strong>. Doze encontros ao vivo comigo, uma comunidade pequena que se conhece e um método estruturado pra <em>profissionalizar a gestão de vez</em>.
+          A <strong>Turma 01 da Mentoria Bastidores da Sindicatura</strong> começa em <strong>março de 2027</strong>. Doze encontros on-line e ao vivo comigo, uma comunidade pequena que se conhece e um método estruturado pra <em>profissionalizar a gestão de vez</em>.
         </p>
 
         <p style="font-size:16px;line-height:1.6;color:#1A1C29;margin:0 0 16px">

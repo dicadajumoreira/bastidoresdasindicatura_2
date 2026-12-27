@@ -152,7 +152,7 @@ Produto de ticket médio entre o grátis (PDFs individuais) e a Mentoria (R$ 4.9
 
 **Dois tiers (desde dez/2026):**
 - **Básico** — R$ 97 cartão (12x sem juros) ou R$ 87,30 Pix (10% off) — biblioteca + atualizações + certificado futuro.
-- **Plus** — R$ 197 cartão (12x sem juros) ou R$ 177,30 Pix (10% off) — tudo do Básico + encontro mensal coletivo ao vivo com a Ju Moreira e convidados, toda primeira quinta-feira do mês, às 8h de Brasília, com tema específico (60 min, Microsoft Teams) + grupo WhatsApp VIP + encontros gravados no acervo.
+- **Plus** — R$ 197 cartão (12x sem juros) ou R$ 177,30 Pix (10% off) — tudo do Básico + encontro mensal coletivo on-line, ao vivo, com a Ju Moreira e convidados, toda primeira quinta-feira do mês, às 8h de Brasília, com tema específico (60 min, Microsoft Teams) + grupo WhatsApp VIP + encontros gravados no acervo.
 
 Upgrade de Básico → Plus é permitido (webhook detecta tier maior e nunca faz downgrade).
 
