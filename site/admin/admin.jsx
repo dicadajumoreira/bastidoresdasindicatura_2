@@ -4520,7 +4520,7 @@ const MENTORIA_COLD_HTML = `<table cellpadding="0" cellspacing="0" border="0" wi
         <h1 style="font-family:'Bodoni Moda',Georgia,serif;font-weight:400;font-size:34px;line-height:1.05;margin:0 0 18px;color:#1A1C29">Deixa eu me <em>apresentar</em>.</h1>
 
         <p style="font-size:16px;line-height:1.6;color:#1A1C29;margin:0 0 16px">
-          Sou <strong>Juliana Moreira</strong>, CEO da Sindicompany e da Condo Academy. Trinta anos no mercado condominial, mais de <strong>300 condomínios sob gestão</strong> hoje e <strong>+173 mil</strong> síndicos e gestores acompanham meu conteúdo diário no Instagram <a href="https://instagram.com/dicadajumoreira" style="color:#B89579">@dicadajumoreira</a>.
+          Sou <strong>Juliana Moreira</strong>, CEO da Sindicompany e da Condo Academy. Trinta anos no mercado condominial, mais de <strong>300 condomínios sob gestão</strong> hoje e <strong>+190 mil</strong> síndicos e gestores acompanham meu conteúdo diário no Instagram <a href="https://instagram.com/dicadajumoreira" style="color:#B89579">@dicadajumoreira</a>.
         </p>
 
         <p style="font-size:16px;line-height:1.6;color:#1A1C29;margin:0 0 24px">
