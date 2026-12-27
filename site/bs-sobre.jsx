@@ -70,11 +70,11 @@ const BsSobre = () => (
           <span className="bs-num-lbl">Condomínios sob gestão</span>
         </div>
         <div className="bs-num-item">
-          <span className="bs-num-val">+173k</span>
+          <span className="bs-num-val">+190k</span>
           <span className="bs-num-lbl">Seguidores no Instagram</span>
         </div>
         <div className="bs-num-item">
-          <span className="bs-num-val">+33k</span>
+          <span className="bs-num-val">+64,5k</span>
           <span className="bs-num-lbl">Inscritos no YouTube</span>
         </div>
       </div>
