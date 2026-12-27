@@ -63,9 +63,10 @@ export default async (req) => {
         condominio: lead.condominio || '',
         origem: lead.origem || '',
         createdAt: lead.createdAt || '',
-        premium: !!lead.premium,
-        premiumAt: lead.premiumAt || null,
-        premiumTier: lead.premiumTier || (lead.premium ? 'basico' : null),
+        premium: lookup.lead.premium,
+        premiumTier: lookup.lead.premiumTier,
+        premiumExpiresAt: lookup.lead.premiumExpiresAt,
+        plusExpiresAt: lookup.lead.plusExpiresAt,
         stripeCustomerId: lead.stripeCustomerId || null,
       },
     });

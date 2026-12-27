@@ -16,6 +16,7 @@
 import Stripe from 'stripe';
 import { getStore } from '@netlify/blobs';
 import { sign } from '../lib/auth-token.mjs';
+import { registrarCompra, juntarAcesso, dataBR, PRIMEIRO_ENCONTRO } from '../lib/premium-access.mjs';
 
 export const config = {
   path: ['/api/stripe-webhook', '/.netlify/functions/stripe-webhook'],
@@ -45,15 +46,17 @@ export default async (req) => {
     return new Response('Invalid signature', {status: 400});
   }
 
-  // Evento principal: pagamento confirmado.
-  if (event.type === 'checkout.session.completed') {
+  // Evento principal: pagamento confirmado. O segundo evento cobre meios que
+  // confirmam depois de a pessoa fechar o checkout.
+  if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') {
     const session = event.data.object;
     try {
       await processCheckoutCompleted(stripe, session);
     } catch (err) {
       console.error('[stripe-webhook] erro processando session:', err.message);
-      // Stripe vai retentar se a gente devolver 5xx — entao nao chega
-      // 500 aqui pra evitar duplicar lead. Loga o erro.
+      // Devolve erro pra Stripe tentar de novo: a pessoa ja pagou e ainda
+      // nao tem acesso. Repetir e seguro, cada sessao so conta uma vez.
+      return new Response('Falha ao registrar a compra', {status: 500});
     }
   }
   // payment_intent.payment_failed pra ter visibilidade de falhas (apenas log).
@@ -75,9 +78,12 @@ async function processCheckoutCompleted(stripe, session) {
 
   const meta = session.metadata || {};
   const email = String(meta.email || session.customer_email || '').trim().toLowerCase();
-  if (!email) throw new Error('session sem email');
+  if (!email) {
+    console.error('[stripe-webhook] session sem email:', session.id);
+    return;
+  }
 
-  // Roteia por produto. 'premium-biblioteca' = Biblioteca Premium (R$ 297).
+  // Roteia por produto. 'premium-biblioteca' = Biblioteca Premium (Basico ou Plus).
   // Sem produto declarado = Mentoria (fluxo original).
   if (meta.produto === 'premium-biblioteca') {
     return processPremiumCheckout(session, email, meta);
@@ -103,21 +109,7 @@ async function processCheckoutCompleted(stripe, session) {
   // mentoria=true em vez de duplicar.
   let leadId;
   try {
-    const list = await leadsStore.list();
-    const keys = (list.blobs || []).map((b) => b.key).filter((k) => k !== '__leads_index__' && !k.startsWith('stripe:'));
-    const CONC = 60;
-    let existing = null;
-    for (let i = 0; i < keys.length && !existing; i += CONC) {
-      const batch = keys.slice(i, i + CONC);
-      const got = await Promise.allSettled(batch.map((k) => leadsStore.get(k, {type: 'json'})));
-      for (const r of got) {
-        if (r.status !== 'fulfilled' || !r.value) continue;
-        if (String(r.value.email || '').toLowerCase() === email && !r.value.deletedAt) {
-          existing = r.value;
-          break;
-        }
-      }
-    }
+    const {existing, pago} = await acharCadastro(leadsStore, email, session.id);
 
     const now = new Date().toISOString();
     const base = existing ? {...existing} : {
@@ -136,7 +128,9 @@ async function processCheckoutCompleted(stripe, session) {
       notes: '',
     };
 
-    const updated = {
+    // `pago`: o pagamento ja esta no cadastro (tentativa anterior parou no
+    // meio). Nao registra de novo, so termina o que faltou.
+    const updated = pago ? existing : {
       ...base,
       nome: base.nome || nome,
       // Ativa mentoria na hora — o membro entra na Area de Membros e
@@ -207,6 +201,34 @@ async function processCheckoutCompleted(stripe, session) {
   }
 }
 
+// Acha o cadastro da pessoa pelo e-mail: primeiro pelo indice (uma leitura),
+// depois varrendo a store. `pago` diz se esta sessao ja foi registrada nele.
+async function acharCadastro(leadsStore, email, sessionId) {
+  const serve = (v) => v && !v.deletedAt && String(v.email || '').trim().toLowerCase() === email;
+  let existing = null;
+  let acesso = null;
+  try {
+    const idx = await getStore({name: 'members-email-index', consistency: 'strong'}).get('index', {type: 'json'});
+    acesso = (idx && idx.byEmail && idx.byEmail[email]) || null;
+    const lead = acesso && acesso.id ? await leadsStore.get(acesso.id, {type: 'json'}) : null;
+    if (serve(lead)) existing = lead;
+  } catch (err) {
+    console.error('[stripe-webhook] indice:', err.message);
+  }
+  if (!existing) {
+    const list = await leadsStore.list();
+    const keys = (list.blobs || []).map((b) => b.key).filter((k) => k !== '__leads_index__' && !k.startsWith('stripe:'));
+    const CONC = 60;
+    for (let i = 0; i < keys.length && !existing; i += CONC) {
+      const got = await Promise.allSettled(keys.slice(i, i + CONC).map((k) => leadsStore.get(k, {type: 'json'})));
+      const achou = got.find((r) => r.status === 'fulfilled' && serve(r.value));
+      if (achou) existing = achou.value;
+    }
+  }
+  const pago = !!existing && (existing.stripePayments || []).some((p) => p.sessionId === sessionId);
+  return {existing, acesso, pago};
+}
+
 async function processPremiumCheckout(session, email, meta) {
   const nome = meta.nome || '';
   const metodo = meta.metodo || (session.payment_method_types || [])[0] || 'unknown';
@@ -222,26 +244,7 @@ async function processPremiumCheckout(session, email, meta) {
     }
   } catch {}
 
-  // Procura lead existente pelo email (scan — o volume de compras eh baixo)
-  let existing = null;
-  try {
-    const list = await leadsStore.list();
-    const keys = (list.blobs || []).map((b) => b.key).filter((k) => k !== '__leads_index__' && !k.startsWith('stripe:'));
-    const CONC = 60;
-    for (let i = 0; i < keys.length && !existing; i += CONC) {
-      const batch = keys.slice(i, i + CONC);
-      const got = await Promise.allSettled(batch.map((k) => leadsStore.get(k, {type: 'json'})));
-      for (const r of got) {
-        if (r.status !== 'fulfilled' || !r.value) continue;
-        if (String(r.value.email || '').toLowerCase() === email && !r.value.deletedAt) {
-          existing = r.value;
-          break;
-        }
-      }
-    }
-  } catch (err) {
-    console.error('[stripe-webhook] scan premium:', err.message);
-  }
+  const {existing, acesso, pago} = await acharCadastro(leadsStore, email, session.id);
 
   const now = new Date().toISOString();
   const base = existing ? {...existing} : {
@@ -255,21 +258,21 @@ async function processPremiumCheckout(session, email, meta) {
     notes: '',
   };
 
-  // Se o lead ja era premium basico e agora comprou plus, faz upgrade.
-  // Se ja era plus, mantem plus. Nunca faz downgrade.
-  const prevTier = base.premiumTier || null;
-  const nextTier = (prevTier === 'plus' || tier === 'plus') ? 'plus' : 'basico';
+  // Cada compra da 1 ano. Se ainda tem prazo, soma no fim dele. Se o
+  // pagamento ja esta no cadastro (tentativa anterior parou no meio), nao
+  // soma de novo, so termina o que faltou.
+  const anterior = juntarAcesso(existing, acesso);
+  const novo = pago ? anterior : registrarCompra(anterior, tier);
 
-  const updated = {
+  const updated = pago ? existing : {
     ...base,
     nome: base.nome || nome,
     // Preserva origem original se ja existia (ex.: lead veio de checklist antes)
     origem: base.origem || 'biblioteca-premium',
     // Ativa Premium — libera na Area de Membros
-    premium: true,
+    ...novo,
     premiumAt: base.premiumAt || now,
     premiumMetodo: metodo,
-    premiumTier: nextTier,
     // Garante recebimento de e-mails
     unsubscribed: false,
     ativo: true,
@@ -309,8 +312,7 @@ async function processPremiumCheckout(session, email, meta) {
     idx.byEmail[email] = {
       ...existingIdx,
       nome: updated.nome,
-      premium: true,
-      premiumTier: nextTier,
+      ...novo,
       ativo: true,
       unsubscribed: false,
     };
@@ -322,13 +324,13 @@ async function processPremiumCheckout(session, email, meta) {
 
   // E-mail de boas-vindas do Premium
   try {
-    await sendPremiumWelcomeEmail({email, nome, sessionAmount: session.amount_total, isNewLead: !existing, tier: nextTier});
+    await sendPremiumWelcomeEmail({email, nome, sessionAmount: session.amount_total, tier, renovacao: anterior.premium, acesso: novo});
   } catch (e) {
     console.error('[stripe-webhook] premium welcome email:', e.message);
   }
 }
 
-async function sendPremiumWelcomeEmail({email, nome, sessionAmount, isNewLead, tier}) {
+async function sendPremiumWelcomeEmail({email, nome, sessionAmount, tier, renovacao, acesso}) {
   if (!process.env.RESEND_API_KEY) return;
 
   const secret = process.env.AUTH_SECRET || 'bastidores-da-sindicatura-fallback';
@@ -336,8 +338,12 @@ async function sendPremiumWelcomeEmail({email, nome, sessionAmount, isNewLead, t
   const firstName = String(nome || '').trim().split(/\s+/)[0] || 'aí';
   const valorFmt = sessionAmount ? `R$ ${(sessionAmount / 100).toLocaleString('pt-BR', {minimumFractionDigits: 2})}` : '';
 
-  // Se lead ja existia, link vai direto pro login. Se eh novo, link cria senha.
-  const accessUrl = isNewLead
+  // Quem ja tem senha vai pro login. Quem nunca criou, cria agora.
+  let semSenha = true;
+  try {
+    semSenha = !(await getStore({name: 'member-passwords', consistency: 'strong'}).get(email, {type: 'json'}));
+  } catch {}
+  const accessUrl = semSenha
     ? `${SITE}/membros/?action=set-password&t=${encodeURIComponent(token)}`
     : `${SITE}/membros/`;
 
@@ -345,18 +351,20 @@ async function sendPremiumWelcomeEmail({email, nome, sessionAmount, isNewLead, t
   const tierLabel = isPlus ? 'Premium Plus' : 'Premium Básico';
   const tierSubtitle = isPlus
     ? 'Biblioteca + encontros on-line + grupo VIP'
-    : 'Biblioteca completa · Acesso vitalício';
+    : 'Biblioteca completa · 1 ano de acesso';
+  const ate = dataBR(isPlus ? acesso.plusExpiresAt : acesso.premiumExpiresAt);
+  const antesDoInicio = Date.now() < PRIMEIRO_ENCONTRO;
 
   const bulletList = isPlus ? `
           <li>Os 14 guias premium (LGPD, NR-1, Reforma Tributária, Saúde Mental, Terceirizados, Carregadores e mais)</li>
-          <li>Todo material novo que eu lançar — pra sempre, sem pagar de novo</li>
+          <li>Todo guia novo que eu lançar enquanto seu acesso estiver valendo</li>
           <li><strong>12 encontros mensais on-line</strong>, ao vivo pelo Microsoft Teams, comigo e convidados (60 minutos cada). Toda primeira quinta-feira do mês, às 8h (horário de Brasília), com um tema específico. O primeiro é em 4 de março de 2027. Link, gravação e material de apoio (em até 72 horas) ficam na aba Encontros da Área de Membros</li>
-          <li><strong>Grupo WhatsApp VIP</strong> — comunidade fechada só pra quem é Plus</li>
+          <li><strong>Grupo VIP no WhatsApp</strong>, só pra quem é Plus</li>
           <li>Certificado de participação (em breve)</li>` : `
           <li>Os 14 guias premium (LGPD, NR-1, Reforma Tributária, Saúde Mental, Terceirizados, Carregadores e mais)</li>
-          <li>Todo material novo que eu lançar — pra sempre, sem pagar de novo</li>
+          <li>Todo guia novo que eu lançar enquanto seu acesso estiver valendo</li>
           <li>Certificado de participação (em breve)</li>
-          <li style="opacity:0.6">Encontros on-line + grupo VIP ficam no plano Plus (upgrade disponível na Área de Membros)</li>`;
+          <li style="opacity:0.6">Encontros on-line e grupo VIP ficam no plano Plus</li>`;
 
   const html = `<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"/></head>
@@ -370,18 +378,18 @@ async function sendPremiumWelcomeEmail({email, nome, sessionAmount, isNewLead, t
       </td></tr>
       <tr><td style="padding:40px">
         <p style="margin:0 0 8px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#819470;font-weight:700">✓ Pagamento confirmado</p>
-        <h1 style="font-family:'Bodoni Moda',Georgia,serif;font-weight:400;font-size:32px;line-height:1.1;margin:0 0 18px;color:#1A1C29">Bem-vindo(a) à Biblioteca ${tierLabel}, ${firstName}.</h1>
+        <h1 style="font-family:'Bodoni Moda',Georgia,serif;font-weight:400;font-size:32px;line-height:1.1;margin:0 0 18px;color:#1A1C29">${renovacao ? `Pagamento recebido, ${firstName}.` : `Bem-vindo(a) à Biblioteca ${tierLabel}, ${firstName}.`}</h1>
         <p style="font-size:18px;line-height:1.5;color:#1A1C29;margin:0 0 22px;font-family:'Bodoni Moda',Georgia,serif;font-style:italic">
           ${tierSubtitle}.
         </p>
         <p style="font-size:15px;line-height:1.65;color:#1A1C29;margin:0 0 22px">
-          ${valorFmt ? `Recebemos o pagamento de <strong>${valorFmt}</strong>. ` : ''}A partir de agora você tem acesso completo aos <strong>14 guias Bastidores</strong>, mais todo material novo que eu lançar daqui pra frente.
+          ${valorFmt ? `Recebemos o pagamento de <strong>${valorFmt}</strong>. ` : ''}${renovacao ? 'Você continua com' : 'Você já tem'} acesso aos <strong>14 guias Bastidores</strong>, mais todo guia novo que eu lançar nesse período. <strong>Seu acesso vale até ${ate}.</strong>${antesDoInicio && !renovacao ? ' O seu ano só começa a contar em 4 de março de 2027. Até lá é por minha conta.' : ''} Não tem cobrança automática: 30 dias antes de vencer eu te aviso por e-mail, e você decide se renova.
         </p>
         <p style="font-size:15px;line-height:1.65;color:#1A1C29;margin:0 0 22px">
-          <strong>${isNewLead ? 'Próximo passo' : 'Como acessar'}:</strong> ${isNewLead ? 'crie sua senha na Área de Membros' : 'entre com seu e-mail e senha na Área de Membros'} pra abrir a biblioteca completa.
+          <strong>${semSenha ? 'Próximo passo' : 'Como acessar'}:</strong> ${semSenha ? 'crie sua senha na Área de Membros' : 'entre com seu e-mail e senha na Área de Membros'} pra abrir a biblioteca completa.
         </p>
         <p style="text-align:center;margin:0 0 32px">
-          <a href="${accessUrl}" style="display:inline-block;background:#1A1C29;color:#F7F5F2;padding:16px 28px;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase">${isNewLead ? 'Criar minha senha' : 'Entrar na Área de Membros'}</a>
+          <a href="${accessUrl}" style="display:inline-block;background:#1A1C29;color:#F7F5F2;padding:16px 28px;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase">${semSenha ? 'Criar minha senha' : 'Entrar na Área de Membros'}</a>
         </p>
         <hr style="border:none;border-top:1px dashed #E8E2D8;margin:28px 0">
         <p style="font-size:13px;line-height:1.6;color:#1A1C29;margin:0 0 8px">

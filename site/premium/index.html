@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Biblioteca Premium · Bastidores da Sindicatura</title>
-  <meta name="description" content="Acesso vitalício aos 14 guias Bastidores da Sindicatura + todo material novo. A partir de R$ 97 (pagamento único). Plano Plus inclui 12 encontros on-line e ao vivo, e grupo VIP." />
+  <meta name="description" content="1 ano de acesso aos 14 guias Bastidores da Sindicatura e a todo guia novo lançado nesse período. A partir de R$ 97 (pagamento único). Plano Plus inclui 12 encontros on-line e ao vivo, e grupo VIP." />
   <link rel="canonical" href="https://bastidoresdasindicatura.com.br/premium/" />
   <meta name="robots" content="index, follow" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -13,11 +13,11 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://bastidoresdasindicatura.com.br/premium/" />
   <meta property="og:title" content="Biblioteca Premium · Bastidores da Sindicatura" />
-  <meta property="og:description" content="14 guias + atualizações vitalícias a partir de R$ 97. Um pagamento único, acesso pra sempre." />
+  <meta property="og:description" content="14 guias e todo guia novo por 1 ano, a partir de R$ 97. Pagamento único, sem cobrança automática." />
   <meta property="og:image" content="https://bastidoresdasindicatura.com.br/og-premium.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Biblioteca Premium · Bastidores da Sindicatura" />
-  <meta name="twitter:description" content="14 guias + atualizações vitalícias a partir de R$ 97. Um pagamento único, acesso pra sempre." />
+  <meta name="twitter:description" content="14 guias e todo guia novo por 1 ano, a partir de R$ 97. Pagamento único, sem cobrança automática." />
   <meta name="twitter:image" content="https://bastidoresdasindicatura.com.br/og-premium.png" />
 
   <link rel="stylesheet" href="../tokens.css" />
@@ -200,6 +200,12 @@
       color: var(--sand-deep);
       margin-top: 10px;
       font-weight: 600;
+    }
+    .pr-tier-term {
+      font-size: 13px;
+      color: var(--onix);
+      margin-top: 10px;
+      font-weight: 700;
     }
     .pr-tier-divider {
       height: 1px;
@@ -521,6 +527,9 @@
   <div id="root"></div>
 
   <script type="text/babel">
+    // Quem compra antes do primeiro encontro começa a contar o ano nele.
+    const ANTES_DO_INICIO = Date.now() < Date.parse('2027-03-04T00:00:00-03:00');
+
     const TIERS = {
       basico: {
         name: 'Básico',
@@ -528,8 +537,8 @@
         card: 97, cardParc: 97 / 12,
         pix: 87.30,
         features: [
-          {t: 'Os 14 guias Bastidores, acesso pra sempre'},
-          {t: 'Todo material novo que lançarmos (pra sempre, sem pagar de novo)'},
+          {t: '1 ano de acesso aos 14 guias Bastidores'},
+          {t: 'Todo guia novo que eu lançar nesse período'},
           {t: 'Área de Membros privativa com login'},
           {t: 'Certificado de participação (em breve)', future: true},
           {t: '12 encontros on-line e ao vivo', missing: true},
@@ -572,12 +581,12 @@
     ];
 
     const FAQ = [
-      {q: 'Qual a diferença entre Básico e Plus?', a: 'No Básico (R$ 97) você tem os 14 guias pra sempre e todo material novo que eu for lançando. No Plus (R$ 197), além disso tem 12 encontros on-line, ao vivo, comigo e convidados, um por mês, sempre na primeira quinta-feira, às 8h (60 minutos cada), a partir de 4 de março de 2027, e o grupo VIP no WhatsApp. A gravação e o material de apoio entram na Área de Membros em até 72 horas. Se depois você quiser subir do Básico pro Plus, a diferença é creditada.'},
+      {q: 'Qual a diferença entre Básico e Plus?', a: 'No Básico (R$ 97) você tem 1 ano de acesso aos 14 guias e a todo guia novo que eu lançar nesse período. No Plus (R$ 197), além disso tem 12 encontros on-line, ao vivo, comigo e convidados, um por mês, sempre na primeira quinta-feira, às 8h (60 minutos cada), a partir de 4 de março de 2027, e o grupo VIP no WhatsApp. A gravação e o material de apoio entram na Área de Membros em até 72 horas. Se depois você quiser subir do Básico pro Plus, a diferença é creditada.'},
       {q: 'Já baixei alguns PDFs gratuitamente. Vale a pena pagar?', a: 'Depende. Os PDFs que você já baixou continuam seus. Quem paga o Premium quer o resto, não precisar preencher formulário pra cada guia novo, e saber que vai receber o que eu lançar de novo sem pensar nisso. Tudo numa biblioteca com login.'},
-      {q: 'Quanto tempo dura o acesso?', a: 'Os guias e os materiais novos são seus pra sempre. Você paga uma vez, sem mensalidade. No Plus, são 12 encontros ao vivo, um por mês.'},
+      {q: 'Quanto tempo dura o acesso?', a: (ANTES_DO_INICIO ? 'Cada compra dá 1 ano de acesso. Você entra na hora, e o ano só começa a contar em 4 de março de 2027. ' : 'Cada compra dá 1 ano de acesso, contado do dia do pagamento. ') + 'É pagamento único, sem cobrança automática: 30 dias antes de vencer eu aviso por e-mail e você decide se renova. Renovando antes, o novo ano começa quando o atual termina. Se não renovar, sua conta continua, com os guias que você pediu pelos formulários do site, e os PDFs que você já baixou são seus.'},
       {q: 'Como funcionam os encontros do Plus?', a: 'São 12 encontros, um por mês, 100% on-line e ao vivo pelo Microsoft Teams. São coletivos, comigo e convidados, toda primeira quinta-feira do mês, às 8h da manhã (horário de Brasília). O primeiro é em 4 de março de 2027. Cada um dura 60 minutos e tem um tema específico. A gravação e o material de apoio ficam na Área de Membros em até 72 horas depois do encontro. Se você faltar, vê depois.'},
       {q: 'Posso pedir reembolso?', a: 'Garantia de 7 dias. Se não gostar, manda um e-mail pra contato@dicadajumoreira.com.br e eu devolvo tudo.'},
-      {q: 'Como funciona o pagamento?', a: 'Via Stripe, o processador do Shopify e vários outros. Pix libera na hora com 10% off. Cartão libera assim que o pagamento é aprovado, em até 12x sem juros.'},
+      {q: 'Como funciona o pagamento?', a: 'Via Stripe, o processador do Shopify e vários outros. O cartão libera assim que o pagamento é aprovado, em até 12x sem juros.', comPix: 'Via Stripe, o processador do Shopify e vários outros. Pix libera na hora com 10% off. Cartão libera assim que o pagamento é aprovado, em até 12x sem juros.'},
     ];
 
     const fmtBRL = (v) => 'R$ ' + v.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
@@ -591,9 +600,18 @@
         } catch { return defaults; }
       });
       const [selectedTier, setSelectedTier] = React.useState(null);
-      const [metodo, setMetodo] = React.useState('pix');
+      const [metodo, setMetodo] = React.useState('card');
+      const [pix, setPix] = React.useState(false);
       const [busy, setBusy] = React.useState(false);
       const [error, setError] = React.useState('');
+
+      // O Pix só aparece quando a conta da Stripe estiver com ele ativo.
+      React.useEffect(() => {
+        fetch('/api/formas-pagamento')
+          .then((r) => r.json())
+          .then((d) => { if (d.pix === true) { setPix(true); setMetodo('pix'); } })
+          .catch(() => {});
+      }, []);
 
       const setField = (k, v) => setData((d) => ({...d, [k]: v}));
       const canSend = data.nome && data.email && data.whatsapp && !busy && selectedTier;
@@ -659,10 +677,10 @@
           </header>
 
           <section className="pr-hero">
-            <span className="pr-hero-eyebrow">Biblioteca Premium · Acesso vitalício</span>
-            <h1 className="pr-hero-title">Toda a Biblioteca, <em>pra sempre.</em></h1>
+            <span className="pr-hero-eyebrow">Biblioteca Premium · 1 ano de acesso</span>
+            <h1 className="pr-hero-title">Toda a Biblioteca, <em>por 1 ano.</em></h1>
             <p className="pr-hero-lead">
-              Os 14 guias juntos num lugar só, com acesso pra sempre. Todo material novo que eu lançar daqui pra frente também entra na sua biblioteca. Você não paga de novo.
+              Os 14 guias juntos num lugar só, abertos por 1 ano. Todo guia novo que eu lançar nesse período também entra na sua biblioteca. Você paga uma vez, sem cobrança automática.
             </p>
             <a href="#planos" className="pr-hero-anchor">
               <span>Escolher meu plano</span>
@@ -688,7 +706,7 @@
             <div className="pr-pricing-intro">
               <p className="pr-section-eyebrow">Escolha seu plano</p>
               <h2 className="pr-section-title">Dois jeitos de <em>entrar.</em></h2>
-              <p style={{color: 'var(--graphite)', fontSize: 15}}>Pagamento único, acesso pra sempre. Sem mensalidade.</p>
+              <p style={{color: 'var(--graphite)', fontSize: 15}}>Pagamento único, 1 ano de acesso. Sem mensalidade e sem renovação automática.</p>
             </div>
 
             <div className="pr-pricing-grid">
@@ -704,7 +722,8 @@
                       {fmtBRL(t.card)}
                       <span className="pr-tier-price-sub">ou 12x de {fmtBRL(t.cardParc)} sem juros</span>
                     </div>
-                    <div className="pr-tier-pix">Pix · {fmtBRL(t.pix)} à vista (10% off)</div>
+                    {pix && <div className="pr-tier-pix">Pix · {fmtBRL(t.pix)} à vista (10% off)</div>}
+                    <div className="pr-tier-term">1 ano de acesso{ANTES_DO_INICIO && ', contado a partir de 4 de março de 2027'}</div>
 
                     <div className="pr-tier-divider"></div>
 
@@ -751,10 +770,12 @@
 
                   <span className="pr-label" style={{marginTop: 18}}>Método de pagamento</span>
                   <div className="pr-method-group">
-                    <button type="button" className={'pr-method ' + (metodo === 'pix' ? 'is-on' : '')} onClick={() => setMetodo('pix')}>
-                      <span className="pr-method-name">Pix · 10% OFF</span>
-                      <span className="pr-method-desc">{fmtBRL(tier.pix)} · libera na hora</span>
-                    </button>
+                    {pix && (
+                      <button type="button" className={'pr-method ' + (metodo === 'pix' ? 'is-on' : '')} onClick={() => setMetodo('pix')}>
+                        <span className="pr-method-name">Pix · 10% OFF</span>
+                        <span className="pr-method-desc">{fmtBRL(tier.pix)} · libera na hora</span>
+                      </button>
+                    )}
                     <button type="button" className={'pr-method ' + (metodo === 'card' ? 'is-on' : '')} onClick={() => setMetodo('card')}>
                       <span className="pr-method-name">Cartão</span>
                       <span className="pr-method-desc">{fmtBRL(tier.card)} · até 12x</span>
@@ -771,6 +792,10 @@
                   </button>
 
                   {error && <p className="pr-error">{error}</p>}
+
+                  <p className="pr-micro">
+                    <strong>1 ano de acesso</strong>{ANTES_DO_INICIO && ', contado a partir de 4 de março de 2027 (você já entra hoje)'}. Pagamento único, sem renovação automática.
+                  </p>
 
                   <p className="pr-micro">
                     Pagamento seguro via Stripe. Após confirmação, você recebe e-mail com acesso à Biblioteca na Área de Membros.
@@ -801,13 +826,13 @@
                       <span className="pr-compare-eyebrow">Biblioteca</span>
                       <span className="pr-compare-name">Básico</span>
                       <span className="pr-compare-price">R$ 97</span>
-                      <span className="pr-compare-price-sub">pagamento único</span>
+                      <span className="pr-compare-price-sub">por 1 ano</span>
                     </th>
                     <th className="pr-compare-highlight pr-compare-highlight-top">
                       <span className="pr-compare-eyebrow">Biblioteca</span>
                       <span className="pr-compare-name">Plus</span>
                       <span className="pr-compare-price">R$ 197</span>
-                      <span className="pr-compare-price-sub">pagamento único</span>
+                      <span className="pr-compare-price-sub">por 1 ano</span>
                     </th>
                     <th>
                       <span className="pr-compare-eyebrow">Mentoria</span>
@@ -818,8 +843,9 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <tr><td>Guias em PDF</td><td>Só o que você baixar</td><td>Todos os 15</td><td>Todos os 15</td><td>Todos os 15</td></tr>
-                  <tr><td>Novos materiais daqui pra frente</td><td className="is-off">—</td><td>Sim</td><td>Sim</td><td>Sim</td></tr>
+                  <tr><td>Guias em PDF</td><td>Só o que você baixar</td><td>Todos os 14</td><td>Todos os 14</td><td>Todos os 14</td></tr>
+                  <tr><td>Tempo de acesso</td><td>O PDF baixado é seu</td><td>1 ano</td><td>1 ano</td><td>Sem prazo no conteúdo da turma</td></tr>
+                  <tr><td>Guias novos lançados no período</td><td className="is-off">—</td><td>Sim</td><td>Sim</td><td>Sim</td></tr>
                   <tr><td>Biblioteca com login e organização</td><td className="is-off">—</td><td>Sim</td><td>Sim</td><td>Sim</td></tr>
                   <tr><td>Certificado de participação</td><td className="is-off">—</td><td>Em breve</td><td>Em breve</td><td>Sim</td></tr>
                   <tr><td>Encontro mensal on-line e ao vivo, com convidados (1ª quinta-feira do mês, 8h, a partir de março/2027)</td><td className="is-off">—</td><td className="is-off">—</td><td>12 encontros on-line</td><td>12 encontros on-line</td></tr>
@@ -844,7 +870,7 @@
             {FAQ.map((item, i) => (
               <div key={i} className="pr-faq-item">
                 <div className="pr-faq-q">{item.q}</div>
-                <div className="pr-faq-a">{item.a}</div>
+                <div className="pr-faq-a">{pix && item.comPix ? item.comPix : item.a}</div>
               </div>
             ))}
           </section>

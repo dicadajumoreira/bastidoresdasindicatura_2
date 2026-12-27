@@ -148,7 +148,7 @@ Lista completa de origens válidas em `netlify/functions/submit.mjs` — `VALID_
 
 ## Biblioteca Premium (produto intermediário)
 
-Produto de ticket médio entre o grátis (PDFs individuais) e a Mentoria (R$ 4.997+). **Página de venda:** `/premium/` · **Entrega:** acesso vitalício aos 14 guias principais na Área de Membros + todo material novo que for lançado.
+Produto de ticket médio entre o grátis (PDFs individuais) e a Mentoria (R$ 4.997+). **Página de venda:** `/premium/` · **Entrega:** 1 ano de acesso aos 14 guias principais na Área de Membros + todo guia novo lançado nesse período.
 
 **Dois tiers (desde dez/2026):**
 - **Básico** — R$ 97 cartão (12x sem juros) ou R$ 87,30 Pix (10% off) — biblioteca + atualizações + certificado futuro.
@@ -190,11 +190,19 @@ Upgrade de Básico → Plus é permitido (webhook detecta tier maior e nunca faz
 
 Reaproveita `STRIPE_SECRET_KEY` e `STRIPE_WEBHOOK_SECRET` já configurados.
 
-**Nota sobre entrega dos PDFs:** o acesso aos 14 PDFs via Área de Membros não é exclusivo do Premium — todo lead quente já vê os materiais na biblioteca. O Premium agrega: (1) perpetuidade garantida independente de mudanças futuras, (2) novos lançamentos automaticamente incluídos, (3) bônus futuros. Isso está explícito no FAQ da página.
+**Prazo de acesso (regra única, dez/2026):** cada compra dá **1 ano**. Não existe acesso vitalício na Biblioteca. Toda a conta fica em `netlify/lib/premium-access.mjs`; nenhum outro arquivo calcula data.
+- Quem compra antes de 4/3/2027 entra na hora, mas o ano só conta a partir desse dia.
+- Quem renova antes de vencer soma 1 ano ao fim do atual. No Plus, o prazo sempre comporta 12 encontros.
+- No lead e no índice ficam `premiumExpiresAt` (biblioteca) e `plusExpiresAt` (encontros). O índice guarda as datas cruas e `findLeadByEmail` devolve o que está valendo hoje (`premium`, `premiumTier`, `premiumExpired`). Endpoint novo deve ler dali, nunca do campo cru.
+- Vencido: a conta continua, só com os guias pedidos nos formulários.
+- Pagamento único, sem cobrança automática. `premium-aviso-renovacao-background.mjs` (agendada, 9h de Brasília) avisa por e-mail 30 dias antes, uma vez por vencimento (store `premium-avisos`).
+- Campos de acesso, pagamento e status só são escritos pelo sistema. O `submit.mjs` ignora esses nomes se vierem num formulário (`CAMPOS_DO_SISTEMA`): campo novo desse tipo entra na lista.
+
+**Pix:** as páginas de compra perguntam em `/api/formas-pagamento` se a conta da Stripe está com Pix ativo e só então mostram a opção. Quando a Stripe aprovar, aparece sozinho.
 
 ### Encontros mensais on-line (plano Plus)
 
-Coletivos, on-line pelo Microsoft Teams, toda primeira quinta-feira do mês, às 8h de Brasília (60 min), com a Ju Moreira e convidados. O primeiro é em 4 de março de 2027, depois do Carnaval. Cada compra do Plus dá direito a 12 encontros ao vivo (não há bloqueio automático depois do 12º). Gravação e material de apoio entram na Área de Membros em até 72 horas.
+Coletivos, on-line pelo Microsoft Teams, toda primeira quinta-feira do mês, às 8h de Brasília (60 min), com a Ju Moreira e convidados. O primeiro é em 4 de março de 2027, depois do Carnaval. Cada compra do Plus dá direito a 12 encontros ao vivo, e o prazo do acesso é calculado pra caber os 12. Gravação e material de apoio entram na Área de Membros em até 72 horas.
 
 - **Painel:** `/admin` → Encontros (`EncontrosPanel` em `admin.jsx`). Link do Teams único + lista de encontros (data, tema, convidados, gravação, materiais). O botão "Adicionar encontro" já sugere a próxima primeira quinta-feira.
 - **Membro:** aba "Encontros" em `/membros/` (`EncontrosView`), só pra `premiumTier === 'plus'`.
@@ -241,7 +249,7 @@ Após pagamento confirmado, `stripe-webhook.mjs`:
 
 Webhook configurado em Stripe Dashboard → Developers → Webhooks → endpoint:
 `https://bastidoresdasindicatura.com.br/api/stripe-webhook`
-Eventos: `checkout.session.completed`, `payment_intent.payment_failed`.
+Eventos: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `payment_intent.payment_failed`. Se a gravação da compra falhar, o webhook responde 500 e a Stripe tenta de novo; cada sessão só conta uma vez.
 
 ## WhatsApp Cloud API (Fase 1 / MVP — em construção)
 

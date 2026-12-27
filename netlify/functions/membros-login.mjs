@@ -66,9 +66,11 @@ export default async (req) => {
     mentoria: !!lead.mentoria,
     mentoriaModalidade: lead.mentoriaModalidade || null,
     mentoriaConfig,
-    premium: !!lead.premium,
-    premiumAt: lead.premiumAt || null,
-    premiumTier: lead.premiumTier || (lead.premium ? 'basico' : null),
+    premium: lead.premium,
+    premiumTier: lead.premiumTier,
+    premiumExpired: lead.premiumExpired,
+    premiumExpiresAt: lead.premiumExpiresAt,
+    plusExpiresAt: lead.plusExpiresAt,
     origens: Array.isArray(lead.origens) ? lead.origens : (lead.origem ? [lead.origem] : []),
   });
 };

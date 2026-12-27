@@ -1316,6 +1316,20 @@
       return `${dias[d.getUTCDay()]} ${m[3]} ${meses[parseInt(m[2]) - 1]} ${m[1]}`;
     };
 
+    // Plano e prazo vêm sempre do servidor. Se ele responder sem esses campos
+    // (índice em reconstrução), mantém o que já estava na tela.
+    const planoDe = (fresh, atual) => {
+      const p = 'premium' in fresh ? fresh : (atual || {});
+      return {
+        premium: !!p.premium,
+        premiumTier: p.premiumTier || null,
+        premiumExpired: !!p.premiumExpired,
+        premiumExpiresAt: p.premiumExpiresAt || null,
+        plusExpiresAt: p.plusExpiresAt || null,
+      };
+    };
+    const dataBR = (iso) => new Date(iso).toLocaleDateString('pt-BR', {timeZone: 'America/Sao_Paulo'});
+
     const post = async (path, body) => {
       const res = await fetch(path, {
         method: 'POST',
@@ -1596,9 +1610,7 @@
                       mentoria: !!fresh.mentoria,
                       mentoriaModalidade: fresh.mentoriaModalidade || data.mentoriaModalidade || null,
                       mentoriaConfig: fresh.mentoriaConfig || data.mentoriaConfig || null,
-                      premium: !!fresh.premium,
-                      premiumAt: fresh.premiumAt || data.premiumAt || null,
-                      premiumTier: fresh.premiumTier || data.premiumTier || null,
+                      ...planoDe(fresh, data),
                       origens: Array.isArray(fresh.origens) ? fresh.origens : (data.origens || []),
                     };
                     sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next));
@@ -1632,9 +1644,7 @@
                 mentoria: !!fresh.mentoria,
                 mentoriaModalidade: fresh.mentoriaModalidade || data.mentoriaModalidade || null,
                 mentoriaConfig: fresh.mentoriaConfig || data.mentoriaConfig || null,
-                premium: !!fresh.premium,
-                premiumAt: fresh.premiumAt || data.premiumAt || null,
-                premiumTier: fresh.premiumTier || data.premiumTier || null,
+                ...planoDe(fresh, data),
                 origens: Array.isArray(fresh.origens) ? fresh.origens : (data.origens || []),
               };
               sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next));
@@ -1672,9 +1682,7 @@
           mentoria: !!data.mentoria,
           mentoriaModalidade: data.mentoriaModalidade || null,
           mentoriaConfig: data.mentoriaConfig || null,
-          premium: !!data.premium,
-          premiumAt: data.premiumAt || null,
-          premiumTier: data.premiumTier || null,
+          ...planoDe(data),
           origens: Array.isArray(data.origens) ? data.origens : [],
           exp: Date.now() + 7 * 24 * 60 * 60 * 1000,
         };
@@ -1727,7 +1735,7 @@
         setLoggedView('profile');
         setProfileErr(''); setProfileMsg('');
         // Carrega pagamentos em background (nao bloqueia o form)
-        if (!payments && (member.premium || member.mentoria)) {
+        if (!payments && (member.premium || member.premiumExpired || member.mentoria)) {
           setPaymentsBusy(true);
           post('/.netlify/functions/membros-payments', {token: member.token}).then(({ok, data}) => {
             setPaymentsBusy(false);
@@ -1794,8 +1802,33 @@
       const visibleMateriais = MATERIAIS;
       const filtered = filtro === 'todos' ? visibleMateriais : visibleMateriais.filter((m) => m.tags.includes(filtro));
 
+      // === Prazo do plano ===
+      const ePlus = !!member && member.premiumTier === 'plus';
+      const venceEm = !!member && member.premium ? (ePlus ? member.plusExpiresAt : member.premiumExpiresAt) : null;
+      const vencendo = !!venceEm && Date.parse(venceEm) - Date.now() < 30 * 24 * 60 * 60 * 1000;
+      const convite = !member ? null
+        : vencendo ? {
+          eyebrow: `Seu acesso vai até ${dataBR(venceEm)}`,
+          titulo: <>Quer ficar <em>mais 1 ano?</em></>,
+          desc: 'Se você renovar antes, o novo ano começa quando este termina. Use este mesmo e-mail na compra. Não tem cobrança automática.',
+          cta: 'Renovar por 1 ano',
+        }
+        : member.premium ? null
+        : member.premiumExpired ? {
+          eyebrow: `Seu acesso venceu em ${dataBR(member.premiumExpiresAt)}`,
+          titulo: <>Quer <em>abrir tudo</em> de novo?</>,
+          desc: 'Sua conta continua aqui, com os guias que você pediu pelos formulários. Pra ter a biblioteca completa por mais 1 ano, é só renovar com este mesmo e-mail.',
+          cta: 'Renovar por 1 ano',
+        }
+        : {
+          eyebrow: 'Biblioteca Premium · 1 ano de acesso',
+          titulo: <>Quer a biblioteca <em>inteira aberta?</em></>,
+          desc: 'Com o Premium você abre todos os guias por 1 ano e recebe os novos que eu lançar nesse período, sem preencher formulário de novo. No Plus, tem também 12 encontros on-line ao vivo e grupo VIP. A partir de R$ 97, você paga uma vez só, sem cobrança automática.',
+          cta: 'Conhecer o Premium',
+        };
+
       // === Bloqueio / Desbloqueio ===
-      // - Premium (Basico ou Plus) desbloqueia TUDO
+      // - Premium (Basico ou Plus) dentro do prazo desbloqueia TUDO
       // - Guias/E-books/Manuais/Checklists: desbloqueado SE o email do
       //   membro estiver na lista de origens (lead ja se inscreveu antes)
       const memberOrigensSet = React.useMemo(
@@ -2057,9 +2090,7 @@
                         mentoria: !!fresh.mentoria,
                         mentoriaModalidade: fresh.mentoriaModalidade || null,
                         mentoriaConfig: fresh.mentoriaConfig || member.mentoriaConfig || null,
-                        premium: !!fresh.premium,
-                        premiumAt: fresh.premiumAt || member.premiumAt || null,
-                        premiumTier: fresh.premiumTier || member.premiumTier || null,
+                        ...planoDe(fresh, member),
                         origens: Array.isArray(fresh.origens) ? fresh.origens : (member.origens || []),
                       };
                       sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next));
@@ -2456,17 +2487,17 @@
                   </section>
                 )}
 
-                {!member.premium && (
+                {convite && (
                   <section className="mb-upgrade-banner">
                     <div className="mb-upgrade-banner-text">
-                      <span className="mb-upgrade-banner-eyebrow">Biblioteca Premium · Acesso vitalício</span>
-                      <h2 className="mb-upgrade-banner-title">Quer garantir <em>tudo que vier</em> no futuro?</h2>
+                      <span className="mb-upgrade-banner-eyebrow">{convite.eyebrow}</span>
+                      <h2 className="mb-upgrade-banner-title">{convite.titulo}</h2>
                       <p className="mb-upgrade-banner-desc">
-                        Com o Premium você recebe todo guia novo que eu for lançando, sem precisar preencher formulário de novo. Tem também certificado e, no Plus, 12 encontros on-line ao vivo e grupo VIP. A partir de R$ 97, você paga uma vez só.
+                        {convite.desc}
                       </p>
                     </div>
-                    <a className="mb-upgrade-banner-cta" href="/premium/">
-                      Conhecer o Premium
+                    <a className="mb-upgrade-banner-cta" href="/premium/#planos">
+                      {convite.cta}
                       <svg width="12" height="10" viewBox="0 0 18 12" fill="none">
                         <path d="M1 6h15M11 1l5 5-5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
                       </svg>
@@ -2512,7 +2543,7 @@
 
                           {!unlocked && (
                             <p style={{fontSize:13,color:'rgba(247,245,242,0.55)',marginTop:-10,marginBottom:22,fontStyle:'italic'}}>
-                              Esse material faz parte da Biblioteca Premium. Pagamento único, acesso pra sempre, e todo guia novo que a gente for lançando entra automático.
+                              Esse material faz parte da Biblioteca Premium. Pagamento único, 1 ano de acesso, e todo guia novo que eu lançar nesse período entra junto.
                             </p>
                           )}
 
@@ -2709,9 +2740,25 @@
                   )}
                 </div>
 
-                {profileData && (member.premium || member.mentoria) && (
+                {profileData && (member.premium || member.premiumExpired || member.mentoria) && (
                   <div className="mb-profile-card" style={{marginTop: 24}}>
                     <h3 className="mb-profile-section-head" style={{marginTop: 0}}>Meus pagamentos</h3>
+                    {(member.premium || member.premiumExpired) && (
+                      <p className="mb-profile-hint" style={{marginBottom: 18}}>
+                        {member.premium ? (
+                          <>
+                            Seu plano é o <strong>{ePlus ? 'Premium Plus' : 'Premium Básico'}</strong>, com acesso até <strong>{dataBR(venceEm)}</strong>.
+                            {ePlus && dataBR(member.premiumExpiresAt) !== dataBR(venceEm) && ` Os guias ficam abertos até ${dataBR(member.premiumExpiresAt)}.`}
+                            {' '}Não tem cobrança automática.
+                          </>
+                        ) : (
+                          <>Seu acesso venceu em <strong>{dataBR(member.premiumExpiresAt)}</strong>.</>
+                        )}
+                        {(vencendo || member.premiumExpired) && (
+                          <>{' '}<a href="/premium/#planos" style={{color: 'var(--sand)', textDecoration: 'underline'}}>Renovar por 1 ano</a></>
+                        )}
+                      </p>
+                    )}
                     {paymentsBusy && <p className="mb-profile-hint">Carregando…</p>}
                     {!paymentsBusy && payments && payments.length === 0 && (
                       <p className="mb-profile-hint">Ainda não tem pagamento registrado.</p>

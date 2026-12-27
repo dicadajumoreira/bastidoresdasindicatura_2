@@ -55,9 +55,11 @@ export default async (req) => {
     mentoria: !!lookup.lead.mentoria,
     mentoriaModalidade: lookup.lead.mentoriaModalidade || null,
     mentoriaConfig,
-    premium: !!lookup.lead.premium,
-    premiumAt: lookup.lead.premiumAt || null,
-    premiumTier: lookup.lead.premiumTier || (lookup.lead.premium ? 'basico' : null),
+    premium: lookup.lead.premium,
+    premiumTier: lookup.lead.premiumTier,
+    premiumExpired: lookup.lead.premiumExpired,
+    premiumExpiresAt: lookup.lead.premiumExpiresAt,
+    plusExpiresAt: lookup.lead.plusExpiresAt,
     origens: Array.isArray(lookup.lead.origens) ? lookup.lead.origens : (lookup.lead.origem ? [lookup.lead.origem] : []),
   });
 };

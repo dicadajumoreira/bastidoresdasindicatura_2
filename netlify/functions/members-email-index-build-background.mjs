@@ -7,6 +7,7 @@
 // escanear ~6500 leads (que estoura o timeout de 10s).
 
 import { getStore } from '@netlify/blobs';
+import { juntarAcesso } from '../lib/premium-access.mjs';
 
 export const config = {
   path: [
@@ -33,6 +34,7 @@ export default async (req) => {
     const keys = (list.blobs || []).map((b) => b.key).filter((k) => k !== '__leads_index__');
 
     const byEmail = {};
+    const cadastroPago = {}; // email -> id do cadastro que guarda os pagamentos
     const CONC = 40;
     let scanned = 0;
 
@@ -61,10 +63,10 @@ export default async (req) => {
           perfil_nome: v.perfil_nome || null,
           mentoria: !!v.mentoria,
           mentoriaModalidade: v.mentoria ? (v.mentoriaModalidade || null) : null,
-          premium: !!v.premium,
-          premiumTier: v.premiumTier || null,
+          ...juntarAcesso(v),
           origens: v.origem ? [v.origem] : [],
         };
+        if (Array.isArray(v.stripePayments) && v.stripePayments.length) cadastroPago[email] = v.id;
         if (!existing) {
           byEmail[email] = base;
         } else if (isActive && !existingActive) {
@@ -73,19 +75,14 @@ export default async (req) => {
           if (!base.perfil && existing.perfil) byEmail[email].perfil = existing.perfil;
           // Mentoria é OR: se qualquer entrada marca, o membro tem acesso
           byEmail[email].mentoria = base.mentoria || !!existing.mentoria;
-          byEmail[email].premium = base.premium || !!existing.premium;
-          // Mantem o tier maior (plus > basico)
-          byEmail[email].premiumTier = (base.premiumTier === 'plus' || existing.premiumTier === 'plus')
-            ? 'plus' : (base.premiumTier || existing.premiumTier || null);
+          Object.assign(byEmail[email], juntarAcesso(base, existing));
           // Une todas as origens dos dois registros
           byEmail[email].origens = unionArrays(base.origens, existing.origens);
         } else if (isActive === existingActive) {
           if (!existing.perfil_nome && base.perfil_nome) byEmail[email].perfil_nome = base.perfil_nome;
           if (!existing.perfil && base.perfil) byEmail[email].perfil = base.perfil;
           byEmail[email].mentoria = !!existing.mentoria || base.mentoria;
-          byEmail[email].premium = !!existing.premium || base.premium;
-          byEmail[email].premiumTier = (existing.premiumTier === 'plus' || base.premiumTier === 'plus')
-            ? 'plus' : (existing.premiumTier || base.premiumTier || null);
+          Object.assign(byEmail[email], juntarAcesso(existing, base));
           byEmail[email].origens = unionArrays(existing.origens, base.origens);
           if (v.createdAt && (!existing.createdAt || v.createdAt > existing.createdAt)) {
             const mergedOrigens = unionArrays(existing.origens, base.origens);
@@ -93,8 +90,7 @@ export default async (req) => {
               perfil: existing.perfil || base.perfil,
               perfil_nome: existing.perfil_nome || base.perfil_nome,
               mentoria: !!existing.mentoria || base.mentoria,
-              premium: !!existing.premium || base.premium,
-              premiumTier: byEmail[email].premiumTier,
+              ...juntarAcesso(existing, base),
               origens: mergedOrigens,
               nome: v.nome || existing.nome,
             };
@@ -108,6 +104,12 @@ export default async (req) => {
           });
         } catch {}
       }
+    }
+
+    // Quem pagou continua ligado ao cadastro que tem os pagamentos, mesmo que
+    // depois tenha preenchido outro formulário.
+    for (const [email, id] of Object.entries(cadastroPago)) {
+      if (byEmail[email]) byEmail[email].id = id;
     }
 
     await indexStore.setJSON('index', {

@@ -10,6 +10,10 @@
 // rodar a função members-email-index-build-background manualmente.
 
 import { getStore } from '@netlify/blobs';
+import { acessoAtual, juntarAcesso } from './premium-access.mjs';
+
+// O índice guarda as datas de acesso; quem consulta recebe o que está valendo hoje.
+const comAcesso = (lead) => (lead ? {...lead, ...acessoAtual(lead)} : null);
 
 export async function findLeadByEmail(email) {
   const normalized = String(email || '').trim().toLowerCase();
@@ -30,7 +34,7 @@ export async function findLeadByEmail(email) {
       if (entry.unsubscribed || entry.ativo === false) {
         return {lead: null, indexMissing: false};
       }
-      return {lead: {perfil: null, perfil_nome: null, mentoria: false, mentoriaModalidade: null, premium: false, premiumTier: null, origens: [], ...entry}, indexMissing: false};
+      return {lead: comAcesso({perfil: null, perfil_nome: null, mentoria: false, mentoriaModalidade: null, origens: [], ...entry}), indexMissing: false};
     }
   } catch (err) {
     console.error('[members-email-index] cache read failed:', err.message);
@@ -46,8 +50,7 @@ export async function findLeadByEmail(email) {
   let mentoria = false;
   let mentoriaModalidade = null;
   let anyInactive = false;
-  let premium = false;
-  let premiumTier = null;
+  let acesso = juntarAcesso();
   const origensSet = new Set();
   try {
     const leads = getStore({name: 'leads', consistency: 'strong'});
@@ -87,11 +90,7 @@ export async function findLeadByEmail(email) {
           if (v.mentoriaModalidade === 'executive') mentoriaModalidade = 'executive';
           else if (!mentoriaModalidade && v.mentoriaModalidade) mentoriaModalidade = v.mentoriaModalidade;
         }
-        if (v.premium === true) {
-          premium = true;
-          if (v.premiumTier === 'plus') premiumTier = 'plus';
-          else if (!premiumTier && v.premiumTier) premiumTier = v.premiumTier;
-        }
+        acesso = juntarAcesso(acesso, v);
         if (v.origem) origensSet.add(String(v.origem));
       }
       // NAO faz early exit ate ter varrido todas as submissoes do
@@ -103,8 +102,7 @@ export async function findLeadByEmail(email) {
       lead.perfil_nome = perfil_nome;
       lead.mentoria = mentoria;
       lead.mentoriaModalidade = mentoriaModalidade || (mentoria ? 'experience' : null);
-      lead.premium = premium;
-      lead.premiumTier = premiumTier || (premium ? 'basico' : null);
+      Object.assign(lead, acesso);
       lead.origens = Array.from(origensSet);
     }
     // Se TODAS as aplicações do e-mail estão inativas, retornamos null
@@ -134,5 +132,5 @@ export async function findLeadByEmail(email) {
     }
   }
 
-  return {lead, indexMissing: false};
+  return {lead: comAcesso(lead), indexMissing: false};
 }
