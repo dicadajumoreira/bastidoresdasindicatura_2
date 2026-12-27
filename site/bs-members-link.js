@@ -14,15 +14,16 @@
 (function () {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
 
-  // Registra o Service Worker uma vez. Pula em /admin (console da
-  // Juliana — nao precisa cachear) e fora de HTTPS/localhost.
+  // Service Worker DESATIVADO temporariamente (dez/2026) enquanto
+  // investigo um relato de que a Area de Membros nao carrega em
+  // alguns browsers. Em vez de REGISTRAR o SW, forcamos o unregister
+  // de qualquer SW previo que possa estar servindo cache quebrado.
   const path = window.location.pathname || '';
   const isAdmin = path.startsWith('/admin');
-  const isSecure = window.location.protocol === 'https:' || window.location.hostname === 'localhost';
-  if (!isAdmin && isSecure && 'serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sw.js').catch(() => {});
-    });
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then((regs) => {
+      regs.forEach((r) => r.unregister().catch(() => {}));
+    }).catch(() => {});
   }
 
   if (path.startsWith('/admin') || path.startsWith('/membros')) return;
