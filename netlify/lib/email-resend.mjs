@@ -6,7 +6,7 @@
 // Best-effort: se o Resend falhar, NÃO derruba o cadastro.
 // A chave RESEND_API_KEY é lida do ambiente do Netlify.
 
-import { sign } from './auth-token.mjs';
+import { sign, authSecret } from './auth-token.mjs';
 
 const SITE = 'https://bastidoresdasindicatura.com.br';
 const FROM = 'Bastidores da Sindicatura <contato@dicadajumoreira.com.br>';
@@ -15,7 +15,7 @@ const ADMIN_TO = 'contato@dicadajumoreira.com.br';
 // Gera URL de descadastro/redução de frequência. Token vale 1 ano.
 export function makeUnsubscribeUrl(email, type = 'transacional') {
   if (!email || !/@/.test(email)) return null;
-  const secret = process.env.AUTH_SECRET || 'bastidores-da-sindicatura-fallback';
+  const secret = authSecret();
   const exp = Date.now() + 365 * 24 * 60 * 60 * 1000;
   const token = sign({email: String(email).toLowerCase(), type, exp}, secret);
   return `${SITE}/sair?t=${encodeURIComponent(token)}`;

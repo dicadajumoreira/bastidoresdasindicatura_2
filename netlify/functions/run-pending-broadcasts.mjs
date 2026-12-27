@@ -7,7 +7,7 @@
 // Body opcional: { id } pra rodar só 1 agendamento específico.
 
 import { getStore } from '@netlify/blobs';
-import { verify } from '../lib/auth-token.mjs';
+import { authSecret, verifyAdminRequest } from '../lib/auth-token.mjs';
 import { buildLeads } from '../lib/leads-index.mjs';
 import { withBroadcastFooter } from '../lib/broadcast-footer.mjs';
 
@@ -39,10 +39,8 @@ const MATERIAL_NAMES = {
 };
 
 export default async (req) => {
-  const secret = process.env.AUTH_SECRET || 'bastidores-da-sindicatura-fallback';
-  const auth = req.headers.get('authorization') || '';
-  const token = auth.startsWith('Bearer ') ? auth.slice(7) : '';
-  if (!verify(token, secret)) return json({error: 'Não autorizado'}, 401);
+  const secret = authSecret();
+  if (!verifyAdminRequest(req, secret)) return json({error: 'Não autorizado'}, 401);
 
   if (!process.env.RESEND_API_KEY) {
     return json({error: 'RESEND_API_KEY não configurada'}, 500);

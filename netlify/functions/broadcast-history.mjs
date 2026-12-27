@@ -5,17 +5,15 @@
 // Ordenação: mais recente primeiro.
 
 import { getStore } from '@netlify/blobs';
-import { verify } from '../lib/auth-token.mjs';
+import { authSecret, verifyAdminRequest } from '../lib/auth-token.mjs';
 
 export const config = {
   path: ['/api/broadcast-history', '/.netlify/functions/broadcast-history'],
 };
 
 export default async (req) => {
-  const secret = process.env.AUTH_SECRET || 'bastidores-da-sindicatura-fallback';
-  const auth = req.headers.get('authorization') || '';
-  const token = auth.startsWith('Bearer ') ? auth.slice(7) : '';
-  if (!verify(token, secret)) return json({error: 'Não autorizado'}, 401);
+  const secret = authSecret();
+  if (!verifyAdminRequest(req, secret)) return json({error: 'Não autorizado'}, 401);
 
   try {
     const store = getStore({name: 'broadcasts', consistency: 'strong'});

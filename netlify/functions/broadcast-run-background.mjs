@@ -10,7 +10,7 @@
 // Body: { broadcastId }
 
 import { getStore } from '@netlify/blobs';
-import { verify, sign } from '../lib/auth-token.mjs';
+import { signAdmin, authSecret, verifyAdminRequest } from '../lib/auth-token.mjs';
 
 export const config = {
   path: ['/api/broadcast-run-background', '/.netlify/functions/broadcast-run-background'],
@@ -21,10 +21,8 @@ const TIME_BUDGET_MS = 14 * 60 * 1000;  // 14min (Netlify da 15min)
 const START_TIME = () => Date.now();
 
 export default async (req) => {
-  const secret = process.env.AUTH_SECRET || 'bastidores-da-sindicatura-fallback';
-  const auth = req.headers.get('authorization') || '';
-  const token = auth.startsWith('Bearer ') ? auth.slice(7) : '';
-  if (!verify(token, secret)) {
+  const secret = authSecret();
+  if (!verifyAdminRequest(req, secret)) {
     return new Response('Não autorizado', {status: 401});
   }
 
@@ -54,7 +52,7 @@ export default async (req) => {
   try { await store.setJSON(broadcastId, job); } catch {}
 
   // Assina token interno pra chamar /api/broadcast (que exige Bearer)
-  const internalToken = sign({email: 'internal-broadcast', exp: Date.now() + 20 * 60 * 1000}, secret);
+  const internalToken = signAdmin(secret, {validade: 20 * 60 * 1000, origem: 'broadcast'});
   const origin = new URL(req.url).origin;
 
   let offset = (job.sent || 0) + (job.failed || 0);

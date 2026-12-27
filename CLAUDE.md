@@ -215,7 +215,7 @@ Coletivos, on-line pelo Microsoft Teams, toda primeira quinta-feira do mês, às
 - **Membro:** aba "Encontros" em `/membros/` (`EncontrosView`). Quem não é Plus vê as datas e os temas com cadeado; link e gravação nem saem do servidor.
 - **Backend:** `encontros-config.mjs` (admin), `membros-encontros.mjs` (membro Plus), `netlify/lib/encontros-config.mjs`. Store: `encontros-config`, chave `config`.
 - **O repositório é público:** nunca colocar link do Teams ou de gravação no código. Só pelo painel.
-- **Endpoint de admin novo:** usar `verifyAdminRequest(req, secret)` de `auth-token.mjs`.
+- **Endpoint novo que confere login:** usar `authSecret()` e `verifyAdminRequest(req, authSecret())` de `auth-token.mjs`. Token de membro se confere com `verify` + `type === 'membros-session'`. Função interna chamada por outra função recebe `signAdmin(...)` no `Authorization` e confere com `verifyAdminRequest`.
 
 ### Vault (PDFs na pasta /vault/) + redirect dos links antigos (dez/2026)
 

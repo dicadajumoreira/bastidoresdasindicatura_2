@@ -6,7 +6,7 @@
 // Body: { token, progresso }  salva { abertos, lidos, lista }
 
 import { getStore } from '@netlify/blobs';
-import { verify } from '../lib/auth-token.mjs';
+import { verify, authSecret } from '../lib/auth-token.mjs';
 
 export const config = {
   path: ['/api/membros-progresso', '/.netlify/functions/membros-progresso'],
@@ -21,7 +21,7 @@ export default async (req) => {
   let body;
   try { body = await req.json(); } catch { return json({error: 'JSON inválido'}, 400); }
 
-  const secret = process.env.AUTH_SECRET || 'bastidores-da-sindicatura-fallback';
+  const secret = authSecret();
   const payload = verify(String((body && body.token) || ''), secret);
   if (!payload || !payload.email || payload.type !== 'membros-session') {
     return json({error: 'Sua sessão expirou.'}, 401);

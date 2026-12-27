@@ -16,7 +16,7 @@
 // Progresso lido via GET /api/leads-migrate-whatsapp-status.
 
 import { getStore } from '@netlify/blobs';
-import { verify } from '../lib/auth-token.mjs';
+import { authSecret, verifyAdminRequest } from '../lib/auth-token.mjs';
 import { toE164 } from '../lib/wa-phone.mjs';
 
 export const config = {
@@ -122,10 +122,8 @@ async function migrateStore(storeName, statusStore) {
 }
 
 export default async (req) => {
-  const secret = process.env.AUTH_SECRET || 'bastidores-da-sindicatura-fallback';
-  const auth = req.headers.get('authorization') || '';
-  const token = auth.startsWith('Bearer ') ? auth.slice(7) : '';
-  if (!verify(token, secret)) {
+  const secret = authSecret();
+  if (!verifyAdminRequest(req, secret)) {
     return new Response('Não autorizado', {status: 401});
   }
 

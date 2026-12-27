@@ -4,7 +4,7 @@
 // GET e POST exigem o token do admin. O GET também, porque a resposta traz
 // o link do Teams e as gravações, que são de quem pagou.
 
-import { verifyAdminRequest } from '../lib/auth-token.mjs';
+import { verifyAdminRequest, authSecret } from '../lib/auth-token.mjs';
 import { loadEncontros, saveEncontros } from '../lib/encontros-config.mjs';
 
 export const config = {
@@ -13,7 +13,7 @@ export const config = {
 
 export default async (req) => {
   if (req.method !== 'GET' && req.method !== 'POST') return json({error: 'Method not allowed'}, 405);
-  const secret = process.env.AUTH_SECRET || 'bastidores-da-sindicatura-fallback';
+  const secret = authSecret();
   if (!verifyAdminRequest(req, secret)) return json({error: 'Não autorizado'}, 401);
 
   if (req.method === 'GET') {

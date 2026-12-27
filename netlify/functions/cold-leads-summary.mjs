@@ -8,17 +8,15 @@
 // faz UMA leitura do blob 'summary' nesta store.
 
 import { getStore } from '@netlify/blobs';
-import { verify } from '../lib/auth-token.mjs';
+import { authSecret, verifyAdminRequest } from '../lib/auth-token.mjs';
 
 export const config = {
   path: ['/api/cold-leads-summary', '/.netlify/functions/cold-leads-summary'],
 };
 
 export default async (req) => {
-  const secret = process.env.AUTH_SECRET || 'bastidores-da-sindicatura-fallback';
-  const auth = req.headers.get('authorization') || '';
-  const token = auth.startsWith('Bearer ') ? auth.slice(7) : '';
-  if (!verify(token, secret)) return json({error: 'Não autorizado'}, 401);
+  const secret = authSecret();
+  if (!verifyAdminRequest(req, secret)) return json({error: 'Não autorizado'}, 401);
 
   const summaryStore = getStore({name: 'cold-leads-summary', consistency: 'strong'});
 
@@ -59,7 +57,7 @@ export default async (req) => {
       fetch(bgUrl, {
         method: 'POST',
         headers: {
-          Authorization: auth,
+          Authorization: req.headers.get('authorization') || '',
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({}),

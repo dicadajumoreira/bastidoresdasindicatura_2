@@ -14,7 +14,7 @@
 // POST com action=update-aula: atualiza só uma aula específica
 
 import { getStore } from '@netlify/blobs';
-import { verifyAdminRequest } from '../lib/auth-token.mjs';
+import { verifyAdminRequest, authSecret } from '../lib/auth-token.mjs';
 import { loadMentoriaConfig } from '../lib/mentoria-config.mjs';
 
 export const config = {
@@ -23,7 +23,7 @@ export const config = {
 
 export default async (req) => {
   // GET também exige admin: a resposta traz o link do Teams e as gravações.
-  const secret = process.env.AUTH_SECRET || 'bastidores-da-sindicatura-fallback';
+  const secret = authSecret();
   if (!verifyAdminRequest(req, secret)) return json({error: 'Não autorizado'}, 401);
 
   const store = getStore({name: 'mentoria-config', consistency: 'strong'});

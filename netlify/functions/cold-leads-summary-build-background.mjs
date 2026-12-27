@@ -9,7 +9,7 @@
 // Rodando como -background = limite de 15min, suficiente pra ~50k leads.
 
 import { getStore } from '@netlify/blobs';
-import { verify } from '../lib/auth-token.mjs';
+import { authSecret, verifyAdminRequest } from '../lib/auth-token.mjs';
 
 export const config = {
   path: [
@@ -19,10 +19,8 @@ export const config = {
 };
 
 export default async (req) => {
-  const secret = process.env.AUTH_SECRET || 'bastidores-da-sindicatura-fallback';
-  const auth = req.headers.get('authorization') || '';
-  const token = auth.startsWith('Bearer ') ? auth.slice(7) : '';
-  if (!verify(token, secret)) return new Response('Não autorizado', {status: 401});
+  const secret = authSecret();
+  if (!verifyAdminRequest(req, secret)) return new Response('Não autorizado', {status: 401});
 
   const coldStore = getStore({name: 'cold-leads', consistency: 'strong'});
   const summaryStore = getStore({name: 'cold-leads-summary', consistency: 'strong'});

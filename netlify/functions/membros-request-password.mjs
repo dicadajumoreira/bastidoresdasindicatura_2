@@ -6,7 +6,7 @@
 // Resposta: { ok: true, sent: boolean } — sempre 200 mesmo se e-mail
 // não estiver cadastrado (pra não vazar a base).
 
-import { sign } from '../lib/auth-token.mjs';
+import { sign, authSecret, signAdmin } from '../lib/auth-token.mjs';
 import { findLeadByEmail } from '../lib/members-email-index.mjs';
 
 export const config = {
@@ -30,7 +30,7 @@ export default async (req) => {
 
   if (!lead) return json({ok: true, sent: false});
 
-  const secret = process.env.AUTH_SECRET || 'bastidores-da-sindicatura-fallback';
+  const secret = authSecret();
   const exp = Date.now() + 30 * 60 * 1000; // 30 minutos
   const token = sign({email, type: 'membros-set-password', exp}, secret);
   const url = `${SITE}/membros/?action=set-password&t=${encodeURIComponent(token)}`;
@@ -65,7 +65,7 @@ async function triggerIndexBuild(req) {
     const origin = new URL(req.url).origin;
     fetch(`${origin}/.netlify/functions/members-email-index-build-background`, {
       method: 'POST',
-      headers: {'Content-Type': 'application/json'},
+      headers: {'Content-Type': 'application/json', 'Authorization': `Bearer ${signAdmin(authSecret(), {validade: 5 * 60 * 1000, origem: 'login'})}`},
       body: JSON.stringify({}),
     }).catch(() => {});
   } catch {}

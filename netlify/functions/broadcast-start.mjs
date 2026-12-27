@@ -15,7 +15,7 @@
 // Resposta: { ok: true, broadcastId, status: 'queued' }
 
 import { getStore } from '@netlify/blobs';
-import { verify, sign } from '../lib/auth-token.mjs';
+import { signAdmin, authSecret, verifyAdminRequest } from '../lib/auth-token.mjs';
 
 export const config = {
   path: ['/api/broadcast-start', '/.netlify/functions/broadcast-start'],
@@ -24,10 +24,8 @@ export const config = {
 export default async (req) => {
   if (req.method !== 'POST') return json({error: 'Method not allowed'}, 405);
 
-  const secret = process.env.AUTH_SECRET || 'bastidores-da-sindicatura-fallback';
-  const auth = req.headers.get('authorization') || '';
-  const token = auth.startsWith('Bearer ') ? auth.slice(7) : '';
-  const payload = verify(token, secret);
+  const secret = authSecret();
+  const payload = verifyAdminRequest(req, secret);
   if (!payload) return json({error: 'Não autorizado'}, 401);
 
   let body;
@@ -78,7 +76,7 @@ export default async (req) => {
   // interno de curta duracao pra ela poder chamar /api/broadcast.
   try {
     const origin = new URL(req.url).origin;
-    const internalToken = sign({email: 'internal-broadcast', exp: Date.now() + 20 * 60 * 1000}, secret);
+    const internalToken = signAdmin(secret, {validade: 20 * 60 * 1000, origem: 'broadcast'});
     fetch(`${origin}/.netlify/functions/broadcast-run-background`, {
       method: 'POST',
       headers: {

@@ -23,7 +23,7 @@
 // { ok: true, sent: N, failed: N, processed: N, total: N, hasMore: bool, nextOffset: N }
 
 import { getStore } from '@netlify/blobs';
-import { verify } from '../lib/auth-token.mjs';
+import { authSecret, verifyAdminRequest, signAdmin } from '../lib/auth-token.mjs';
 import { buildLeads } from '../lib/leads-index.mjs';
 import { makeUnsubscribeUrl } from '../lib/email-resend.mjs';
 
@@ -83,10 +83,8 @@ const MATERIAL_NAMES = {
 export default async (req) => {
   if (req.method !== 'POST') return json({error: 'Method not allowed'}, 405);
 
-  const secret = process.env.AUTH_SECRET || 'bastidores-da-sindicatura-fallback';
-  const auth = req.headers.get('authorization') || '';
-  const token = auth.startsWith('Bearer ') ? auth.slice(7) : '';
-  if (!verify(token, secret)) return json({error: 'Não autorizado'}, 401);
+  const secret = authSecret();
+  if (!verifyAdminRequest(req, secret)) return json({error: 'Não autorizado'}, 401);
 
   if (!process.env.RESEND_API_KEY) {
     return json({error: 'RESEND_API_KEY não configurada no ambiente do Netlify'}, 500);
@@ -486,7 +484,7 @@ export default async (req) => {
         const origin = new URL(req.url).origin;
         fetch(`${origin}/.netlify/functions/cold-leads-mark-broadcast-background`, {
           method: 'POST',
-          headers: {'Content-Type': 'application/json'},
+          headers: {'Content-Type': 'application/json', 'Authorization': `Bearer ${signAdmin(authSecret(), {validade: 5 * 60 * 1000, origem: 'broadcast'})}`},
           body: JSON.stringify({recipientsLog}),
         }).catch(() => {});
       } catch (e) {

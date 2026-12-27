@@ -12,7 +12,7 @@
 // Cron: */1 * * * * (a cada 1 minuto)
 
 import { getStore } from '@netlify/blobs';
-import { sign } from '../lib/auth-token.mjs';
+import { signAdmin, authSecret } from '../lib/auth-token.mjs';
 
 export const config = {
   schedule: '* * * * *',
@@ -21,7 +21,7 @@ export const config = {
 const STUCK_THRESHOLD_MS = 3 * 60 * 1000; // 3 minutos sem atividade = preso
 
 export default async (req) => {
-  const secret = process.env.AUTH_SECRET || 'bastidores-da-sindicatura-fallback';
+  const secret = authSecret();
   const store = getStore({name: 'broadcasts', consistency: 'strong'});
 
   let stuck = [];
@@ -67,7 +67,7 @@ export default async (req) => {
   // Re-dispara cada job preso. Assina token interno pra background
   // function aceitar. Fire-and-forget — se falhar de novo, proximo
   // cron pega em 1 min.
-  const internalToken = sign({email: 'internal-sweeper', exp: Date.now() + 20 * 60 * 1000}, secret);
+  const internalToken = signAdmin(secret, {validade: 20 * 60 * 1000, origem: 'sweeper'});
   // Netlify Scheduled Functions nao tem req.url convencional, entao
   // usamos a URL do site do proprio env
   const siteUrl = process.env.URL || process.env.DEPLOY_URL || 'https://bastidoresdasindicatura.com.br';

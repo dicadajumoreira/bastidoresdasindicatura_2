@@ -7,7 +7,7 @@
 // Body: { token }
 // Resposta: { ok, email, nome, perfil, perfil_nome, mentoria, mentoriaModalidade, mentoriaConfig }
 
-import { verify } from '../lib/auth-token.mjs';
+import { verify, authSecret } from '../lib/auth-token.mjs';
 import { findLeadByEmail } from '../lib/members-email-index.mjs';
 import { loadMentoriaConfig } from '../lib/mentoria-config.mjs';
 import { ofertas } from '../lib/ofertas.mjs';
@@ -25,7 +25,7 @@ export default async (req) => {
   const token = String(body.token || '');
   if (!token) return json({error: 'Token ausente'}, 400);
 
-  const secret = process.env.AUTH_SECRET || 'bastidores-da-sindicatura-fallback';
+  const secret = authSecret();
   const payload = verify(token, secret);
   if (!payload || !payload.email || (payload.type !== 'membros' && payload.type !== 'membros-session')) {
     return json({error: 'Link inválido ou expirado'}, 401);
