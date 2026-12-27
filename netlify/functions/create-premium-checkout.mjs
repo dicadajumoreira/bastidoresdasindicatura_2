@@ -17,6 +17,7 @@
 //   STRIPE_PRICE_PREMIUM_PLUS_PIX     — price_... (R$ 177,30 a vista)
 
 import Stripe from 'stripe';
+import { pixAtivo, criarSessao } from '../lib/stripe-checkout.mjs';
 
 export const config = {
   path: ['/api/create-premium-checkout', '/.netlify/functions/create-premium-checkout'],
@@ -100,6 +101,9 @@ export default async (req) => {
       },
     };
 
+    if (metodo === 'pix' && !(await pixAtivo(stripe))) {
+      return json({error: 'O Pix ainda não está disponível. Escolha cartão pra continuar.'}, 409);
+    }
     if (metodo === 'pix') {
       params.payment_method_types = ['pix'];
     } else {
@@ -109,11 +113,11 @@ export default async (req) => {
       };
     }
 
-    const session = await stripe.checkout.sessions.create(params);
+    const session = await criarSessao(stripe, params);
     return json({url: session.url});
   } catch (err) {
     console.error('[create-premium-checkout]', err.message);
-    return json({error: 'Falha ao criar checkout: ' + err.message}, 500);
+    return json({error: 'Não consegui abrir o pagamento agora. Tente de novo em um minuto ou escreva pra contato@dicadajumoreira.com.br.'}, 500);
   }
 };
 

@@ -15,6 +15,7 @@
 import { getStore } from '@netlify/blobs';
 import { sendEmails } from '../lib/email-resend.mjs';
 import { toE164 } from '../lib/wa-phone.mjs';
+import { juntarAcesso } from '../lib/premium-access.mjs';
 
 export const config = {
   path: ['/api/submit', '/.netlify/functions/submit'],
@@ -24,6 +25,10 @@ const VALID_ORIGENS = new Set(['mentoria', 'mentoria-paga', 'biblioteca-premium'
 
 // Origens de material gratuito (isca): exigem os 7 campos do formulário padrão.
 const MATERIAL_ORIGENS = new Set(['checklist', 'ebook-ia', 'sindico-profissional', 'sobrevivencia-whatsapp', '50-frases', 'nr1', 'reputacao-sindico', 'copa-condominio', 'conflitos', 'saude-mental', 'gestao-sob-ataque', 'terceirizados', 'lgpd', 'reforma-tributaria', 'sorteio-mba']);
+
+// Só o próprio sistema escreve estes campos (compra, painel, descadastro).
+// Se vierem no corpo de um formulário, são ignorados.
+const CAMPOS_DO_SISTEMA = new Set(['id', 'createdAt', 'updatedAt', 'deletedAt', 'status', 'notes', 'ativo', 'unsubscribed', 'unsubscribedAt', 'mentoria', 'mentoriaModalidade', 'premium', 'premiumAt', 'premiumMetodo', 'premiumTier', 'premiumExpiresAt', 'plusExpiresAt', 'referredBy', 'stripeCustomerId', 'stripePayments']);
 
 async function saveWithRetry(store, id, lead, tries = 4) {
   let lastErr;
@@ -90,13 +95,15 @@ export default async (req) => {
     return e164 ? '+' + e164 : raw;
   })();
 
+  const campos = Object.fromEntries(Object.entries(body).filter(([k]) => !CAMPOS_DO_SISTEMA.has(k)));
+
   const lead = {
     id,
     createdAt: new Date().toISOString(),
     status: 'novo',  // novo | lido | respondido | convidado | recusado
     notes: '',
-    origem,          // mentoria | checklist | ebook-ia | sindico-profissional | sobrevivencia-whatsapp | 50-frases | nr1
-    ...body,
+    ...campos,
+    origem,
     data_nascimento: normDataNasc,
     whatsapp: normWhatsapp,
     // Preserva o original em campo separado pra referencia (se normalizacao
@@ -134,7 +141,8 @@ export default async (req) => {
         const nextOrigensSet = new Set(prevOrigens.map(String));
         if (lead.origem) nextOrigensSet.add(String(lead.origem));
         idx.byEmail[emailNorm] = {
-          id: lead.id,
+          // Quem já pagou continua ligado ao cadastro que tem os pagamentos
+          id: (existing?.premium || existing?.mentoria) ? existing.id : lead.id,
           nome: lead.nome || (existing?.nome || ''),
           unsubscribed: !!lead.unsubscribed,
           ativo: lead.ativo !== false,
@@ -142,12 +150,10 @@ export default async (req) => {
           // Preserva perfil existente se a aplicação atual não tem
           perfil: lead.perfil || existing?.perfil || null,
           perfil_nome: lead.perfil_nome || existing?.perfil_nome || null,
-          // Preserva flag de Mentoria (definida pelo admin)
-          mentoria: !!(lead.mentoria || existing?.mentoria),
-          // Preserva flag de Premium
-          premium: !!(lead.premium || existing?.premium),
-          premiumTier: (lead.premiumTier === 'plus' || existing?.premiumTier === 'plus')
-            ? 'plus' : (lead.premiumTier || existing?.premiumTier || null),
+          // Preserva Mentoria e Premium, com as datas de acesso
+          mentoria: !!existing?.mentoria,
+          mentoriaModalidade: existing?.mentoriaModalidade || null,
+          ...juntarAcesso(existing),
           origens: Array.from(nextOrigensSet),
         };
         idx.count = Object.keys(idx.byEmail).length;

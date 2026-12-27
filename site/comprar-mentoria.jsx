@@ -24,9 +24,18 @@
         return {...defaults, ...Object.fromEntries(Object.entries(saved).filter(([k]) => k in defaults))};
       } catch { return defaults; }
     });
-    const [metodo, setMetodo] = React.useState('pix');
+    const [metodo, setMetodo] = React.useState('card');
+    const [pix, setPix] = React.useState(false);
     const [busy, setBusy] = React.useState(false);
     const [error, setError] = React.useState('');
+
+    // O Pix só aparece quando a conta da Stripe estiver com ele ativo.
+    React.useEffect(() => {
+      fetch('/api/formas-pagamento')
+        .then((r) => r.json())
+        .then((d) => { if (d.pix === true) { setPix(true); setMetodo('pix'); } })
+        .catch(() => {});
+    }, []);
 
     const setField = (k, v) => setData((d) => ({...d, [k]: v}));
 
@@ -103,11 +112,13 @@
             </ul>
 
             <div className="cmp-prices">
-              <div className={'cmp-price-block ' + (metodo === 'pix' ? 'is-pix' : '')}>
-                <span className="cmp-price-label">Pix · 10% off</span>
-                <span className="cmp-price-value">{fmtBRL(PRECO_PIX)}</span>
-                <span className="cmp-price-sub">à vista · liberação na hora</span>
-              </div>
+              {pix && (
+                <div className={'cmp-price-block ' + (metodo === 'pix' ? 'is-pix' : '')}>
+                  <span className="cmp-price-label">Pix · 10% off</span>
+                  <span className="cmp-price-value">{fmtBRL(PRECO_PIX)}</span>
+                  <span className="cmp-price-sub">à vista · liberação na hora</span>
+                </div>
+              )}
               <div className={'cmp-price-block ' + (metodo === 'card' ? 'is-card' : '')}>
                 <span className="cmp-price-label">Cartão</span>
                 <span className="cmp-price-value">{fmtBRL(PRECO_CARD)}</span>
@@ -170,10 +181,12 @@
 
               <p className="cmp-label" style={{marginTop: 18}}>Método de pagamento</p>
               <div className="cmp-method-group">
-                <button type="button" className={'cmp-method ' + (metodo === 'pix' ? 'is-on' : '')} onClick={() => setMetodo('pix')}>
-                  <span className="cmp-method-name">Pix · 10% OFF</span>
-                  <span className="cmp-method-desc">{fmtBRL(PRECO_PIX)} · à vista · <strong>libera na hora</strong></span>
-                </button>
+                {pix && (
+                  <button type="button" className={'cmp-method ' + (metodo === 'pix' ? 'is-on' : '')} onClick={() => setMetodo('pix')}>
+                    <span className="cmp-method-name">Pix · 10% OFF</span>
+                    <span className="cmp-method-desc">{fmtBRL(PRECO_PIX)} · à vista · <strong>libera na hora</strong></span>
+                  </button>
+                )}
                 <button type="button" className={'cmp-method ' + (metodo === 'card' ? 'is-on' : '')} onClick={() => setMetodo('card')}>
                   <span className="cmp-method-name">Cartão</span>
                   <span className="cmp-method-desc">{fmtBRL(PRECO_CARD)} · até 12x sem juros</span>
