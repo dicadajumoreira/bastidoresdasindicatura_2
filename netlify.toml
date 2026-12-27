@@ -1,6 +1,9 @@
 # Netlify config — Bastidores da Sindicatura
+# A gente edita em site/. A cada publicação o comando abaixo monta a versão
+# rápida em dist/, e é ela que vai pro ar. Se der erro, nada muda no site.
 [build]
-  publish = "site"
+  command = "node scripts/montar-site.mjs"
+  publish = "dist"
   functions = "netlify/functions"
 
 # Força Node 20 (Functions v2 com `export default async (req) => Response`
@@ -313,6 +316,19 @@
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
     Netlify-CDN-Cache-Control = "public, max-age=0, must-revalidate"
+
+
+# Scripts, estilos e letras têm nome próprio por versão: podem ficar guardados
+# no navegador por 1 ano sem risco de alguém ver coisa velha.
+[[headers]]
+  for = "/app/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/assets/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
 
 
 # Força servir HTML estático sem passar por qualquer interceptação

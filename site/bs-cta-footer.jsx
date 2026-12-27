@@ -23,7 +23,7 @@ const BsDepoimentos = () => {
     <section className="bs-depos" data-screen-label="07 Depoimentos">
       <div className="bs-depos-inner">
         <div className="bs-depos-head">
-          <span className="bs-eyebrow" style={{color: 'var(--lavender)'}}>Capítulo VI · O que dizem</span>
+          <span className="bs-eyebrow" style={{color: 'var(--lavender)'}}>Capítulo VII · O que dizem</span>
           <h2 className="bs-depos-title">
             A voz de quem<br/>
             já esteve <em>na sala.</em>
@@ -52,7 +52,7 @@ const BsCta = () => {
     <section className="bs-cta" id="contato" data-screen-label="08 Aplicação">
       <div className="bs-cta-inner">
         <div className="bs-cta-text">
-          <span className="bs-eyebrow" style={{color: 'var(--sand)'}}>Capítulo VII · Sua vaga</span>
+          <span className="bs-eyebrow" style={{color: 'var(--sand)'}}>Capítulo VIII · Sua vaga</span>
           <h2 className="bs-cta-title">
             Aplicação<br/>
             <em>da Turma 01.</em>
@@ -78,11 +78,6 @@ const BsCta = () => {
               <span className="bs-cta-v">Microsoft Teams</span>
             </div>
           </div>
-
-          <p className="bs-cta-quote">
-            "O mercado ensina teoria.<br/>
-            <em>A vida real ensina sobrevivência.</em>"
-          </p>
         </div>
 
         <window.BsForm />
@@ -108,13 +103,19 @@ const BsFooter = () => (
           <a href="#manifesto">Manifesto</a>
           <a href="#estrutura">Estrutura</a>
           <a href="#vagas">Vagas</a>
-          <a href="#contato">Reservar</a>
+          <a href="#contato">Reservar vaga</a>
+        </div>
+        <div className="bs-footer-col">
+          <span className="bs-eyebrow" style={{color: 'var(--sand)'}}>Biblioteca</span>
+          <a href="#guias">Guias gratuitos</a>
+          <a href="/premium/">Biblioteca completa</a>
+          <a href="/membros/">Área de Membros</a>
         </div>
         <div className="bs-footer-col">
           <span className="bs-eyebrow" style={{color: 'var(--sand)'}}>Juliana</span>
           <a href="https://instagram.com/dicadajumoreira" target="_blank" rel="noreferrer">Instagram</a>
           <a href="https://youtube.com/@dicadajumoreira" target="_blank" rel="noreferrer">YouTube</a>
-          <a href="mailto:contato@dicadajumoreira.com.br">contato@dicadajumoreira.com.br</a>
+          <a href="mailto:contato@dicadajumoreira.com.br">contato@<wbr/>dicadajumoreira.com.br</a>
         </div>
         <div className="bs-footer-col">
           <span className="bs-eyebrow" style={{color: 'var(--sand)'}}>Empresas</span>

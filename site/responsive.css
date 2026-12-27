@@ -124,13 +124,13 @@
     padding: 18px var(--pad-x);
   }
   .bs-brand-line1 { font-size: 20px; }
-  .bs-brand-line2 { font-size: 10px; }
+  .bs-brand-line2 { font-size: 11px; }
   .bs-topnav {
     gap: 18px;
     flex-wrap: wrap;
     justify-content: flex-start;
   }
-  .bs-topnav a { font-size: 10px; padding: 4px 0; }
+  .bs-topnav a { font-size: 11px; padding: 4px 0; }
   .bs-topnav-cta { padding: 6px 12px; }
 
   /* === HERO mobile === */
@@ -145,7 +145,7 @@
     gap: 12px;
   }
   .bs-hero-eyebrow .bs-rule { width: 32px; }
-  .bs-hero-eyebrow .bs-eyebrow { font-size: 10px; letter-spacing: 0.24em; }
+  .bs-hero-eyebrow .bs-eyebrow { font-size: 11px; letter-spacing: 0.24em; }
 
   .bs-hero-title {
     font-size: 58px;
@@ -186,7 +186,7 @@
   .bs-strip-item:nth-child(2n) { border-right: none; }
   .bs-strip-item:nth-child(-n+4) { border-bottom: 1px solid rgba(247, 245, 242, 0.08); }
   .bs-strip-v { font-size: 18px; }
-  .bs-strip-k { font-size: 9px; letter-spacing: 0.22em; }
+  .bs-strip-k { font-size: 11px; letter-spacing: 0.22em; }
 
   /* === MANIFESTO mobile === */
   .bs-manifesto { padding: 72px var(--pad-x); }
@@ -220,7 +220,7 @@
   .bs-sobre-lead { font-size: 19px; line-height: 1.4; margin-bottom: 28px; }
   .bs-sobre-body { font-size: 15px; line-height: 1.65; gap: 16px; margin-bottom: 28px; }
   .bs-sig-name { font-size: 20px; }
-  .bs-sig-role { font-size: 10px; letter-spacing: 0.22em; }
+  .bs-sig-role { font-size: 11px; letter-spacing: 0.22em; }
 
   .bs-sobre-numbers {
     grid-template-columns: repeat(2, 1fr);
@@ -293,7 +293,7 @@
   .bs-vagas-lead { font-size: 16px; }
 
   .bs-tier { padding: 32px 24px 28px; }
-  .bs-tier-ribbon { padding: 8px 12px; font-size: 10px; letter-spacing: 0.18em; }
+  .bs-tier-ribbon { padding: 8px 12px; font-size: 11px; letter-spacing: 0.18em; }
   .bs-tier-name { font-size: 42px; }
   .bs-tier-sub { font-size: 15px; }
   .bs-tier-vagas-n { font-size: 64px; }
@@ -341,7 +341,7 @@
 
   .bs-form-step { padding: 28px 24px; }
   .bs-form-step-num { font-size: 13px; }
-  .bs-form-step-title { font-size: 10px; letter-spacing: 0.22em; }
+  .bs-form-step-title { font-size: 11px; letter-spacing: 0.22em; }
   .bs-form-title { font-size: 30px; }
 
   .bs-field-grid {
@@ -401,7 +401,7 @@
     align-items: flex-start;
     gap: 12px;
     padding: 22px var(--pad-x);
-    font-size: 10px;
+    font-size: 11px;
   }
   .bs-footer-quote { font-size: 13px; }
 }

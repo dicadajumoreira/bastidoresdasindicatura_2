@@ -1,6 +1,15 @@
 // Bastidores · MANIFESTO
-// Texto oficial do briefing. Listas das coisas que "as pessoas enxergam"
-// e "quase ninguém vê" + pull quote com a frase oficial.
+// Texto oficial do briefing. O que "quase ninguém vê" começa fora de foco e
+// fica nítido conforme a pessoa desce (data-foco e data-acende, bs-motion.js).
+
+// Quebra o texto em palavras pra acenderem uma a uma. Entre ** ** fica forte.
+const Acende = ({texto, className}) => (
+  <p className={className} data-acende>
+    {texto.split('**').map((trecho, i) => trecho.split(/(?<=\s)/).map((p, j) => (
+      <span key={i + '-' + j} className={i % 2 ? 'is-forte' : undefined}>{p}</span>
+    )))}
+  </p>
+);
 
 const BsManifesto = () => (
   <section className="bs-manifesto" id="manifesto" data-screen-label="02 Manifesto">
@@ -28,7 +37,7 @@ const BsManifesto = () => (
 
           <div className="bs-manifest-col bs-manifest-col-shadow">
             <span className="bs-manifest-k">Mas quase ninguém vê</span>
-            <ul className="bs-manifest-list bs-manifest-list-shadow">
+            <ul className="bs-manifest-list bs-manifest-list-shadow" data-foco>
               <li>a pressão,</li>
               <li>o desgaste,</li>
               <li>os conflitos,</li>
@@ -48,14 +57,10 @@ const BsManifesto = () => (
           </blockquote>
         </figure>
 
-        <p className="bs-manifest-closing">
-          Foi pra dar nome a essa parte invisível que nasceu a
-          <strong> Bastidores da Sindicatura.</strong> Aqui a gente
-          não fica em administração. A gente fala de liderança,
-          crise, conflito, comunicação, pressão, posicionamento,
-          crescimento, decisão difícil. A vida real de quem está na
-          cadeira do síndico.
-        </p>
+        <Acende
+          className="bs-manifest-closing"
+          texto="Foi pra dar nome a essa parte invisível que nasceu a **Bastidores da Sindicatura.** Aqui a gente não fica em administração. A gente fala de liderança, crise, conflito, comunicação, pressão, posicionamento, crescimento, decisão difícil. A vida real de quem está na cadeira do síndico."
+        />
       </div>
     </div>
   </section>

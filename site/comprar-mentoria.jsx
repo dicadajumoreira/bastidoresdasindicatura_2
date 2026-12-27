@@ -73,19 +73,6 @@
 
     return (
       <div className="cmp-stage">
-        <header className="cmp-topbar">
-          <a className="cmp-back" href="/vagas/">
-            <svg width="14" height="10" viewBox="0 0 18 12" fill="none">
-              <path d="M17 6H2M7 1L2 6l5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
-            <span>Voltar pras vagas</span>
-          </a>
-          <div className="cmp-brand">
-            <span className="cmp-brand-l1">Bastidores da Sindicatura</span>
-            <span className="cmp-brand-l2">Mentoria · Turma 01 · 2027</span>
-          </div>
-        </header>
-
         <div className="cmp-grid">
           {/* Coluna esquerda · descricao da modalidade */}
           <div>
@@ -194,7 +181,7 @@
                 </button>
               </div>
 
-              <button type="submit" className="cmp-cta" disabled={!canSend}>
+              <button type="submit" className="cmp-cta" disabled={busy}>
                 <span>{busy ? 'Abrindo pagamento…' : `Pagar ${fmtBRL(totalAtual)}`}</span>
                 {!busy && (
                   <svg width="18" height="12" viewBox="0 0 18 12" fill="none">

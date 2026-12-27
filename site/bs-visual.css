@@ -1,0 +1,218 @@
+/* ============================================================
+   Bastidores da Sindicatura · menu, movimento e legibilidade
+   Vale pra toda página pública. Entra depois de tokens.css e
+   bastidores.css. O par deste arquivo é o bs-motion.js.
+   Quem pede menos movimento no aparelho recebe tudo parado.
+   ============================================================ */
+
+:root {
+  --bs-visual: 1;
+  --nav: 72px;
+  --suave: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Areia e lavanda escuras o bastante pra ler sobre fundo claro. */
+  --areia-tinta: #8A6445;
+  --lavanda-tinta: #5B63AE;
+}
+@media (max-width: 720px) { :root { --nav: 60px; } }
+
+/* Quem chega por um link de seção cai direto nela; a rolagem macia vale depois. */
+html.bs-suave { scroll-behavior: smooth; }
+html { scroll-padding-top: calc(var(--nav) + 12px); }
+:root body { padding-top: var(--nav); }
+::selection { background: #DABDA9; color: #1A1C29; }
+:focus-visible { outline: 2px solid #B8C0FF; outline-offset: 3px; }
+@view-transition { navigation: auto; }
+
+/* Dentro de fundo claro, areia e lavanda escurecem sozinhas. */
+.bs-manifesto, .bs-estrutura, .bs-tier-executive, .bs-form-wrap, .ck-form-wrap, .cmp-form-card {
+  --sand-deep: var(--areia-tinta);
+  --lavender-deep: var(--lavanda-tinta);
+}
+.ck-micro a, .bs-form-micro a { color: var(--areia-tinta) !important; }
+
+/* ================= MENU ================= */
+.bs-nav *, .bs-menu, .bs-menu * { box-sizing: border-box; }
+.bs-nav {
+  position: fixed; inset: 0 0 auto 0; z-index: 9000;
+  height: var(--nav);
+  display: flex; align-items: center; gap: 28px;
+  padding: 0 clamp(18px, 4vw, 56px);
+  color: #F7F5F2;
+  background: rgba(26, 28, 41, 0.95);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3);
+  border-bottom: 1px solid rgba(247, 245, 242, 0.09);
+  font-family: 'Epilogue', -apple-system, 'Segoe UI', sans-serif;
+  transition: transform 0.5s var(--suave), background 0.3s;
+  view-transition-name: bs-nav;
+  animation: bs-desce 0.6s var(--suave) both;
+}
+.bs-nav.is-fora:not(:focus-within) { transform: translateY(-101%); }
+.bs-nav a { color: inherit; text-decoration: none; }
+.bs-nav-marca { display: flex; flex-direction: column; line-height: 1; margin-right: auto; }
+.bs-nav-marca b { font: italic 400 23px/1 'Bodoni Moda', Didot, Georgia, serif; }
+.bs-nav-marca small { font-size: 10px; letter-spacing: 0.32em; text-transform: uppercase; color: #DABDA9; margin-top: 5px; }
+.bs-nav-links { display: flex; gap: 26px; }
+.bs-nav-links a {
+  position: relative; padding: 12px 0;
+  font-size: 14px; color: rgba(247, 245, 242, 0.76);
+  transition: color 0.2s;
+}
+.bs-nav-links a::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 6px; height: 1px;
+  background: #DABDA9; transform: scaleX(0); transform-origin: right;
+  transition: transform 0.45s var(--suave);
+}
+.bs-nav-links a:hover, .bs-nav-links a.is-aqui { color: #F7F5F2; }
+.bs-nav-links a:hover::after, .bs-nav-links a.is-aqui::after { transform: scaleX(1); transform-origin: left; }
+.bs-nav-acoes { display: flex; align-items: center; gap: 10px; }
+.bs-nav-bt {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 42px; padding: 0 18px;
+  font-size: 13px; font-weight: 600; white-space: nowrap;
+  border: 1px solid rgba(218, 189, 169, 0.5);
+  transition: background 0.25s, color 0.25s, border-color 0.25s;
+}
+.bs-nav-bt:hover { border-color: #F7F5F2; }
+.bs-nav-bt.is-cheio { background: #DABDA9; border-color: #DABDA9; color: #1A1C29; }
+.bs-nav-bt.is-cheio:hover { background: #F7F5F2; border-color: #F7F5F2; }
+.bs-nav-abre {
+  display: none; align-items: center; gap: 10px;
+  min-height: 44px; padding: 0 0 0 10px;
+  background: none; border: 0; color: inherit; cursor: pointer;
+  font: 600 14px/1 'Epilogue', sans-serif; letter-spacing: 0; text-transform: none;
+}
+.bs-nav-abre i { position: relative; width: 22px; height: 10px; }
+.bs-nav-abre i::before, .bs-nav-abre i::after {
+  content: ''; position: absolute; left: 0; right: 0; height: 1.5px; background: #DABDA9;
+  transition: transform 0.4s var(--suave);
+}
+.bs-nav-abre i::before { top: 0; }
+.bs-nav-abre i::after { bottom: 0; }
+.bs-menu-aberto .bs-nav-abre i::before { transform: translateY(4.25px) rotate(45deg); }
+.bs-menu-aberto .bs-nav-abre i::after { transform: translateY(-4.25px) rotate(-45deg); }
+/* Quanto da página já passou */
+.bs-nav-linha {
+  position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+  background: #DABDA9; transform: scaleX(var(--lido, 0)); transform-origin: left;
+}
+.bs-menu {
+  position: fixed; inset: 0; z-index: 8999;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 28px;
+  padding: calc(var(--nav) + 28px) 24px 28px;
+  background: #121420; color: #F7F5F2;
+  overflow-y: auto; overscroll-behavior: contain;
+  clip-path: inset(0 0 100% 0); visibility: hidden;
+  transition: clip-path 0.6s var(--suave), visibility 0s 0.6s;
+}
+.bs-menu-aberto .bs-menu { clip-path: inset(0); visibility: visible; transition: clip-path 0.6s var(--suave); }
+.bs-menu-aberto body { overflow: hidden; }
+.bs-menu ul { list-style: none; margin: 0; padding: 0; }
+.bs-menu li { border-bottom: 1px solid rgba(247, 245, 242, 0.1); overflow: hidden; margin-left: -5px; padding-left: 5px; }
+.bs-menu li a {
+  display: block; padding: 13px 0;
+  font: italic 400 clamp(28px, 8.4vw, 40px)/1.1 'Bodoni Moda', Didot, Georgia, serif;
+  color: inherit; text-decoration: none;
+  transform: translateY(110%); transition: transform 0.7s var(--suave); transition-delay: calc(var(--i) * 45ms + 90ms);
+}
+.bs-menu-aberto .bs-menu li a { transform: none; }
+.bs-menu-pe { display: grid; gap: 10px; }
+.bs-menu-pe .bs-nav-bt { min-height: 52px; font-size: 15px; color: #F7F5F2; text-decoration: none; }
+.bs-menu-pe .bs-nav-bt.is-cheio { color: #1A1C29; }
+@media (max-width: 1120px) {
+  .bs-nav { gap: 14px; }
+  .bs-nav-links { display: none; }
+  .bs-nav-abre { display: inline-flex; }
+}
+@media (max-width: 720px) {
+  .bs-nav-marca b { font-size: 20px; }
+  .bs-nav-marca small { font-size: 9px; letter-spacing: 0.26em; margin-top: 4px; }
+  .bs-nav-membros { display: none; }
+  .bs-nav-bt { min-height: 38px; padding: 0 14px; }
+}
+@keyframes bs-desce { from { transform: translateY(-101%); } }
+
+/* Páginas de cartão único: o rodapé fica embaixo, nunca do lado. */
+:root body { flex-direction: column; }
+body > .card { margin-block: auto; box-sizing: border-box; }
+:root body:has(> .card) > #bs-powered { background: none !important; color: inherit !important; }
+:root body:has(> .card) > #bs-powered a { color: inherit !important; }
+:where(button, input, select, textarea) { font-family: inherit; }
+
+/* ================= ENTRADA AO ROLAR =================
+   O bs-motion.js marca só o que está abaixo da tela. Sem ele,
+   tudo aparece normalmente. */
+[data-mv] { transition: opacity 0.9s var(--suave), transform 0.9s var(--suave), clip-path 1.1s var(--suave); transition-delay: calc(var(--mvd, 0) * 85ms); }
+[data-mv='fora'] { opacity: 0; transform: translateY(34px); }
+[data-mv='fora'][data-mvt='titulo'] { opacity: 1; transform: translateY(26px); clip-path: inset(0 -6% 100% -6%); }
+[data-mv='dentro'][data-mvt='titulo'] { clip-path: inset(-12% -6% -22% -6%); }
+[data-mv='fora'][data-mvt='foto'] { opacity: 1; transform: none; clip-path: inset(100% 0 0 0); }
+[data-mv='dentro'][data-mvt='foto'] { clip-path: inset(0); }
+
+/* ================= PÁGINAS DOS GUIAS ================= */
+.ck-hero-title span, .ck-hero-lead, .ck-hero-meta, .ck-hero-eyebrow { animation: bs-sobe 0.95s var(--suave) both; }
+.ck-hero-title .l1 { animation-delay: 0.05s; }
+.ck-hero-title .l2 { animation-delay: 0.14s; }
+.ck-hero-title .l3 { animation-delay: 0.23s; }
+.ck-hero-title .l4 { animation-delay: 0.32s; }
+.ck-hero-lead { animation-delay: 0.34s; }
+.ck-hero-meta { animation-delay: 0.44s; }
+.ck-form-wrap { animation: bs-cartao 1s 0.12s var(--suave) both; }
+@keyframes bs-sobe { from { opacity: 0; transform: translateY(0.45em); } }
+@keyframes bs-cartao { from { opacity: 0; transform: translateY(40px); } }
+
+/* Título grande sem empurrar o formulário pra fora da tela. */
+@media (min-width: 1101px) {
+  .ck-hero { grid-template-columns: minmax(0, 1fr) min(500px, 36vw); gap: 64px; padding-top: 84px; }
+  .ck-hero-title { font-size: min(7vw, 104px); line-height: 0.94; }
+}
+@media (min-width: 1441px) { .ck-hero, .ck-footer-block { padding-left: calc((100vw - 1248px) / 2); padding-right: calc((100vw - 1248px) / 2); } }
+
+.ck-root { max-width: none; box-shadow: none; }
+
+/* Páginas de compra da Mentoria entram na mesma cadência. */
+.cmp-info-eyebrow, .cmp-info-title, .cmp-info-lead, .cmp-bullets li, .cmp-prices { animation: bs-sobe 0.9s var(--suave) both; }
+.cmp-form-title { font-weight: 400; }
+.cmp-info-title { animation-delay: 0.07s; }
+.cmp-info-lead { animation-delay: 0.17s; }
+.cmp-bullets li { animation-delay: 0.26s; }
+.cmp-prices { animation-delay: 0.36s; }
+.cmp-form-card { animation: bs-cartao 1s 0.12s var(--suave) both; }
+
+/* A capa do guia sai de dentro do cartão do formulário. */
+.ck-capa {
+  position: absolute; top: -44px; right: 30px; z-index: 2;
+  width: 128px; height: auto; aspect-ratio: 400 / 566;
+  box-shadow: 0 2px 3px rgba(18, 20, 32, 0.35), 0 26px 44px -12px rgba(18, 20, 32, 0.6);
+  transform: perspective(700px) rotateY(var(--ty, -14deg)) rotateX(var(--tx, 4deg)) rotate(3deg);
+  transition: transform 0.6s var(--suave);
+  animation: bs-capa 1.1s 0.35s var(--suave) both;
+}
+.ck-form-wrap:has(.ck-capa) .ck-form-head { padding-right: 150px; min-height: 142px; }
+@keyframes bs-capa { from { opacity: 0; transform: perspective(700px) translateY(70px) rotateY(-50deg) rotate(12deg); } }
+
+/* O fio do topo enche conforme os campos são preenchidos. */
+.ck-form-wrap::before { background: linear-gradient(var(--areia-tinta), var(--areia-tinta)) left / calc(var(--feito, 0) * 100%) 100% no-repeat, var(--sand) !important; transition: background-size 0.6s var(--suave); }
+.ck-cta { position: relative; overflow: hidden; }
+.ck-cta svg, .bs-cta-primary svg, .bs-tier-cta svg, .bs-form-cta svg { transition: transform 0.4s var(--suave); }
+.ck-cta:hover svg, .bs-cta-primary:hover svg, .bs-tier-cta:hover svg, .bs-form-cta:hover svg { transform: translateX(6px); }
+.ck-field input, .ck-field select { background-image: linear-gradient(var(--areia-tinta), var(--areia-tinta)); background-repeat: no-repeat; background-position: left bottom; background-size: 0 2px; transition: background-size 0.5s var(--suave), border-color 0.2s; }
+.ck-field input:focus { background-size: 100% 2px; }
+.ck-field select { background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%231A1C29' stroke-width='1.2' fill='none'/%3E%3C/svg%3E"); background-position: right 0 center; background-size: 10px 6px; }
+@media (max-width: 720px) {
+  .ck-capa { width: 92px; top: -30px; right: 20px; }
+  .ck-form-wrap:has(.ck-capa) .ck-form-head { padding-right: 104px; min-height: 104px; }
+  .ck-form-wrap { margin-top: 26px; }
+}
+
+/* ================= LETRA PEQUENA =================
+   Nada de texto útil abaixo de 11px. */
+.ck-meta-k { font-size: 11px !important; letter-spacing: 0.2em !important; }
+.ck-micro { font-size: 12.5px; }
+.ck-label { font-size: 12px; letter-spacing: 0.16em; }
+
+@media (prefers-reduced-motion: reduce) {
+  html.bs-suave { scroll-behavior: auto; }
+  @view-transition { navigation: none; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; }
+}
+html.bs-direto .ck-root *, html.bs-direto .bs-hero * { animation-duration: 0.01ms !important; animation-delay: 0s !important; }

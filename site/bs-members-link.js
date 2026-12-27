@@ -1,10 +1,9 @@
-// Widget flutuante fixo no canto superior direito de TODAS as páginas
-// públicas. 6 botões:
-//   Manifesto · Juliana · Estrutura · Vagas · Reservar Mentoria · Área de Membros
+// Menu do topo de TODAS as páginas públicas. O desenho dele está no
+// bs-visual.css. Some quando a pessoa desce a página e volta quando sobe.
+// No celular vira um menu de tela cheia.
 //
-// Os links de navegação (Manifesto, Juliana, Estrutura, Vagas) são
-// anchors da home; em landings viram '/#manifesto' etc (volta pra
-// home + scroll automático).
+// Os links de seção (Manifesto, Juliana, Estrutura, Vagas, Guias) são
+// âncoras da home; nas outras páginas viram '/#manifesto' etc.
 //
 // Pra adicionar em nova página, inclua no final do <body>:
 //   <script src="/bs-members-link.js" defer></script>
@@ -40,165 +39,98 @@
   if (path.startsWith('/admin') || path.startsWith('/membros')) return;
 
   function inject() {
-    if (document.getElementById('bs-floating-nav')) return;
+    if (document.getElementById('bs-nav')) return;
 
-    let membersLabel = 'Área de Membros';
+    // Página que não carregou o bs-visual.css pelo HTML carrega por aqui.
+    if (getComputedStyle(document.documentElement).getPropertyValue('--bs-visual').trim() !== '1') {
+      const css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = '/bs-visual.css';
+      document.head.appendChild(css);
+    }
+
+    let membro = false;
     try {
-      const saved = localStorage.getItem('bs-membros-token');
-      if (saved) {
-        const data = JSON.parse(saved);
-        if (data && data.email && data.exp && Date.now() < data.exp) {
-          membersLabel = 'Minha biblioteca';
-        }
-      }
+      const data = JSON.parse(localStorage.getItem('bs-membros-token') || 'null');
+      membro = !!(data && data.email && data.exp && Date.now() < data.exp);
     } catch {}
+    const rotuloMembro = membro ? 'Minha biblioteca' : 'Área de Membros';
 
-    // Prefixa anchors com '/' quando NÃO está na home (vira /#contato etc)
-    const onHome = path === '/' || path === '/index.html';
-    const href = (anchor) => onHome ? anchor : '/' + anchor;
-
-    const wrap = document.createElement('nav');
-    wrap.id = 'bs-floating-nav';
-    wrap.setAttribute('aria-label', 'Navegação principal');
-    wrap.style.cssText = [
-      'position:fixed',
-      'top:14px',
-      'right:14px',
-      'z-index:9999',
-      'display:flex',
-      'gap:4px',
-      'align-items:center',
-      'background:rgba(26,28,41,0.85)',
-      'backdrop-filter:blur(8px)',
-      '-webkit-backdrop-filter:blur(8px)',
-      'border:1px solid rgba(218,189,169,0.30)',
-      'padding:6px',
-      'box-shadow:0 4px 18px rgba(0,0,0,0.35)',
-    ].join(';');
-
-    const linkBase = [
-      'display:inline-flex',
-      'align-items:center',
-      'justify-content:center',
-      'padding:8px 14px',
-      'font-family:Georgia,"Bodoni Moda",serif',
-      'font-size:10px',
-      'font-weight:700',
-      'letter-spacing:0.20em',
-      'text-transform:uppercase',
-      'text-decoration:none',
-      'border:1px solid transparent',
-      'transition:all 140ms ease',
-      'cursor:pointer',
-      'white-space:nowrap',
-      'color:rgba(247,245,242,0.78)',
-      'background:transparent',
-    ].join(';');
-
-    const linkHoverEnter = (el) => {
-      el.style.color = '#F7F5F2';
-      el.style.background = 'rgba(218,189,169,0.10)';
-    };
-    const linkHoverLeave = (el) => {
-      el.style.color = 'rgba(247,245,242,0.78)';
-      el.style.background = 'transparent';
-    };
-
-    const navItems = [
-      {label: 'Manifesto', href: href('#manifesto')},
-      {label: 'Juliana', href: href('#sobre')},
-      {label: 'Estrutura', href: href('#estrutura')},
-      {label: 'Vagas', href: href('#vagas')},
+    const secao = (id) => (isHome ? '#' : '/#') + id;
+    const itens = [
+      ['Manifesto', secao('manifesto')],
+      ['Juliana', secao('sobre')],
+      ['Estrutura', secao('estrutura')],
+      ['Vagas', secao('vagas')],
+      ['Guias', secao('guias')],
+      ['Biblioteca', '/premium/'],
     ];
+    const aqui = (href) => (href === path ? ' class="is-aqui" aria-current="page"' : '');
 
-    const navEls = navItems.map((item) => {
-      const a = document.createElement('a');
-      a.href = item.href;
-      a.textContent = item.label;
-      a.style.cssText = linkBase;
-      a.addEventListener('mouseenter', () => linkHoverEnter(a));
-      a.addEventListener('mouseleave', () => linkHoverLeave(a));
-      return a;
+    const nav = document.createElement('header');
+    nav.id = 'bs-nav';
+    nav.className = 'bs-nav';
+    nav.innerHTML =
+      '<a class="bs-nav-marca" href="/" aria-label="Bastidores da Sindicatura, página inicial"><b>Bastidores</b><small>da Sindicatura</small></a>' +
+      '<nav class="bs-nav-links" aria-label="Navegação principal">' + itens.map(([t, h]) => `<a href="${h}"${aqui(h)}>${t}</a>`).join('') + '</nav>' +
+      '<div class="bs-nav-acoes">' +
+        `<a class="bs-nav-bt bs-nav-membros" href="/membros/">${rotuloMembro}</a>` +
+        `<a class="bs-nav-bt is-cheio" href="${secao('contato')}">Reservar vaga</a>` +
+        '<button type="button" class="bs-nav-abre" aria-expanded="false" aria-controls="bs-menu"><span>Menu</span><i aria-hidden="true"></i></button>' +
+      '</div>' +
+      '<span class="bs-nav-linha" aria-hidden="true"></span>';
+
+    const menu = document.createElement('div');
+    menu.id = 'bs-menu';
+    menu.className = 'bs-menu';
+    menu.innerHTML =
+      '<ul>' + itens.map(([t, h], i) => `<li><a style="--i:${i}" href="${h}">${t}</a></li>`).join('') + '</ul>' +
+      '<div class="bs-menu-pe">' +
+        `<a class="bs-nav-bt is-cheio" href="${secao('contato')}">Reservar vaga na mentoria</a>` +
+        `<a class="bs-nav-bt" href="/membros/">${rotuloMembro}</a>` +
+      '</div>';
+
+    document.body.prepend(nav, menu);
+
+    const html = document.documentElement;
+    const botao = nav.querySelector('.bs-nav-abre');
+    const abrir = (sim) => {
+      html.classList.toggle('bs-menu-aberto', sim);
+      botao.setAttribute('aria-expanded', String(sim));
+      botao.firstElementChild.textContent = sim ? 'Fechar' : 'Menu';
+    };
+    botao.addEventListener('click', () => abrir(!html.classList.contains('bs-menu-aberto')));
+    menu.addEventListener('click', (e) => { if (e.target.closest('a')) abrir(false); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && html.classList.contains('bs-menu-aberto')) { abrir(false); botao.focus(); }
     });
+    window.matchMedia('(min-width: 1121px)').addEventListener('change', (e) => { if (e.matches) abrir(false); });
 
-    // Separador visual antes dos CTAs
-    const sep = document.createElement('span');
-    sep.style.cssText = 'display:inline-block;width:1px;height:22px;background:rgba(247,245,242,0.18);margin:0 4px';
-
-    const ctaBase = [
-      'display:inline-flex',
-      'align-items:center',
-      'justify-content:center',
-      'padding:9px 16px',
-      'font-family:Georgia,"Bodoni Moda",serif',
-      'font-size:10px',
-      'font-weight:700',
-      'letter-spacing:0.20em',
-      'text-transform:uppercase',
-      'text-decoration:none',
-      'border:1px solid rgba(218,189,169,0.55)',
-      'transition:all 140ms ease',
-      'cursor:pointer',
-      'white-space:nowrap',
-    ].join(';');
-
-    const reservar = document.createElement('a');
-    reservar.href = href('#contato');
-    reservar.textContent = 'Reservar Mentoria';
-    reservar.setAttribute('aria-label', 'Reservar minha aplicação para a Mentoria');
-    reservar.style.cssText = ctaBase + ';background:rgba(218,189,169,0.95);color:#1A1C29';
-    reservar.addEventListener('mouseenter', () => { reservar.style.background = '#F7F5F2'; });
-    reservar.addEventListener('mouseleave', () => { reservar.style.background = 'rgba(218,189,169,0.95)'; });
-
-    const membros = document.createElement('a');
-    membros.href = '/membros/';
-    membros.textContent = membersLabel;
-    membros.setAttribute('aria-label', 'Acessar a Área de Membros');
-    membros.style.cssText = ctaBase + ';background:transparent;color:#F7F5F2';
-    membros.addEventListener('mouseenter', () => {
-      membros.style.background = 'rgba(218,189,169,0.18)';
-    });
-    membros.addEventListener('mouseleave', () => {
-      membros.style.background = 'transparent';
-    });
-
-    navEls.forEach((el) => wrap.appendChild(el));
-    wrap.appendChild(sep);
-    wrap.appendChild(reservar);
-    wrap.appendChild(membros);
-
-    // Mobile: esconde os links de nav (Manifesto/Juliana/Estrutura/Vagas)
-    // e mantém só os 2 CTAs, com layout mais compacto
-    const mq = window.matchMedia('(max-width: 880px)');
-    const applyMobile = (matches) => {
-      if (matches) {
-        navEls.forEach((el) => { el.style.display = 'none'; });
-        sep.style.display = 'none';
-        wrap.style.padding = '4px';
-        wrap.style.gap = '4px';
-        wrap.style.top = '10px';
-        wrap.style.right = '10px';
-        reservar.textContent = 'Mentoria';
-        membros.textContent = membersLabel === 'Minha biblioteca' ? 'Biblioteca' : 'Membros';
-        reservar.style.cssText = ctaBase + ';padding:8px 12px;font-size:9px;letter-spacing:0.16em;background:rgba(218,189,169,0.95);color:#1A1C29';
-        membros.style.cssText = ctaBase + ';padding:8px 12px;font-size:9px;letter-spacing:0.16em;background:transparent;color:#F7F5F2';
-      } else {
-        navEls.forEach((el) => { el.style.display = 'inline-flex'; });
-        sep.style.display = 'inline-block';
-        wrap.style.padding = '6px';
-        wrap.style.gap = '4px';
-        wrap.style.top = '14px';
-        wrap.style.right = '14px';
-        reservar.textContent = 'Reservar Mentoria';
-        membros.textContent = membersLabel;
-        reservar.style.cssText = ctaBase + ';background:rgba(218,189,169,0.95);color:#1A1C29';
-        membros.style.cssText = ctaBase + ';background:transparent;color:#F7F5F2';
+    // Some descendo, volta subindo. E mostra o quanto da página já passou.
+    const secoes = isHome ? itens.filter(([, h]) => h[0] === '#').map(([, h]) => h.slice(1)) : [];
+    const links = [...nav.querySelectorAll('.bs-nav-links a')];
+    let ultimo = window.scrollY;
+    let pedido = false;
+    const rolou = () => {
+      pedido = false;
+      const y = window.scrollY;
+      const total = html.scrollHeight - window.innerHeight;
+      nav.style.setProperty('--lido', total > 400 ? Math.min(1, y / total).toFixed(4) : 0);
+      if (Math.abs(y - ultimo) > 6) {
+        nav.classList.toggle('is-fora', y > ultimo && y > 160 && !html.classList.contains('bs-menu-aberto'));
+        ultimo = y;
+      }
+      if (secoes.length) {
+        let atual = '';
+        secoes.forEach((id) => {
+          const el = document.getElementById(id);
+          if (el && el.getBoundingClientRect().top < window.innerHeight * 0.4 && el.getBoundingClientRect().bottom > window.innerHeight * 0.2) atual = id;
+        });
+        links.forEach((a) => a.classList.toggle('is-aqui', a.getAttribute('href') === '#' + atual));
       }
     };
-    applyMobile(mq.matches);
-    mq.addEventListener('change', (e) => applyMobile(e.matches));
-
-    document.body.appendChild(wrap);
+    window.addEventListener('scroll', () => { if (!pedido) { pedido = true; requestAnimationFrame(rolou); } }, {passive: true});
+    rolou();
   }
 
   if (document.readyState === 'loading') {

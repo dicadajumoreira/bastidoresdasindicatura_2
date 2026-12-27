@@ -7,11 +7,12 @@
   <meta name="robots" content="noindex, nofollow" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="stylesheet" href="/tokens.css" />
   <style>
     * { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; }
     body {
-      font-family: Georgia, 'Bodoni Moda', serif;
+      font-family: 'Epilogue', -apple-system, 'Segoe UI', sans-serif;
       background: #F2EFE9;
       color: #1A1C29;
       min-height: 100vh;
@@ -33,7 +34,7 @@
       font-size: 11px;
       letter-spacing: .22em;
       text-transform: uppercase;
-      color: #B89579;
+      color: #8A6445;
       font-weight: 700;
     }
     h1 {
@@ -44,10 +45,10 @@
       margin: 0 0 18px;
     }
     p { margin: 0 0 14px; font-size: 15px; }
-    .email { font-weight: 700; color: #B89579; word-break: break-all; }
+    .email { font-weight: 700; color: #8A6445; word-break: break-all; }
     .actions { display: flex; flex-direction: column; gap: 10px; margin-top: 24px; }
     button {
-      font-family: Georgia, 'Bodoni Moda', serif;
+      font-family: 'Epilogue', -apple-system, 'Segoe UI', sans-serif;
       font-size: 13px;
       letter-spacing: .15em;
       text-transform: uppercase;
@@ -67,12 +68,13 @@
     }
     button[disabled] { opacity: .5; cursor: not-allowed; }
     .footer { margin-top: 28px; font-size: 12px; color: #8a8881; text-align: center; }
-    .footer a { color: #B89579; }
+    .footer a { color: #8A6445; }
     .msg { padding: 14px; background: #FBF8F2; border-left: 3px solid #B89579; margin-top: 18px; font-size: 14px; }
     .err { color: #d97757; }
     .ok { color: #819470; }
     .hidden { display: none; }
   </style>
+  <link rel="stylesheet" href="/bs-visual.css" />
 </head>
 <body>
   <div class="card">
@@ -125,7 +127,7 @@
     </div>
 
     <p style="margin: 32px 0 0; font-size: 11px; text-align: center; letter-spacing: 0.06em; color: #8a8881;">
-      <a href="/politica-de-privacidade/" style="color: #B89579;">Política de Privacidade</a>
+      <a href="/politica-de-privacidade/" style="color: #8A6445;">Política de Privacidade</a>
     </p>
   </div>
 
@@ -178,5 +180,6 @@
   })();
   </script>
   <script src="/bs-members-link.js" defer></script>
+  <script src="/bs-motion.js" defer></script>
 </body>
 </html>

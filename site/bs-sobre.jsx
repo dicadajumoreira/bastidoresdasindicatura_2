@@ -1,6 +1,11 @@
 // Bastidores · SOBRE A JULIANA
 // Bloco onix profundo. Foto retrato (mármore) + texto + grade de números do mídia kit.
 
+const MIDIAS = [
+  'Nutricar', 'CondTV', 'SindicoNet', 'Expo Síndico', 'Eletromidia', 'Conasi', 'RedeTV', 'Record',
+  'Globo', 'Expo Síndicos', 'SindoExpo', 'FeSindico', 'Folha de São Paulo', 'Exame', 'Estadão',
+];
+
 const BsSobre = () => (
   <section className="bs-sobre" id="sobre" data-screen-label="03 Sobre Juliana">
     <div className="bs-sobre-inner">
@@ -16,7 +21,15 @@ const BsSobre = () => (
       {/* Conteúdo principal */}
       <div className="bs-sobre-grid">
         <div className="bs-sobre-media">
-          <img src="assets/ju-sobre.jpg" alt="Juliana Moreira" />
+          <div className="bs-sobre-foto">
+            <img
+              src="/assets/ju-sobre-1000.webp"
+              srcSet="/assets/ju-sobre-600.webp 600w, /assets/ju-sobre-1000.webp 1000w"
+              sizes="(max-width: 720px) 92vw, 460px"
+              width="1000" height="1790" loading="lazy" alt="Juliana Moreira"
+              data-paralaxe="60"
+            />
+          </div>
           <div className="bs-sobre-tag">
             <span>Juliana Moreira · CEO</span>
             <span>Sindicompany</span>
@@ -62,19 +75,19 @@ const BsSobre = () => (
       {/* Grade de números */}
       <div className="bs-sobre-numbers">
         <div className="bs-num-item">
-          <span className="bs-num-val">+70<span className="bs-num-suf">mil</span></span>
+          <span className="bs-num-val">+<span data-conta="70">70</span><span className="bs-num-suf">mil</span></span>
           <span className="bs-num-lbl">Famílias nos condomínios</span>
         </div>
         <div className="bs-num-item">
-          <span className="bs-num-val">+300</span>
+          <span className="bs-num-val">+<span data-conta="300">300</span></span>
           <span className="bs-num-lbl">Condomínios sob gestão</span>
         </div>
         <div className="bs-num-item">
-          <span className="bs-num-val">+190k</span>
+          <span className="bs-num-val">+<span data-conta="190">190</span>k</span>
           <span className="bs-num-lbl">Seguidores no Instagram</span>
         </div>
         <div className="bs-num-item">
-          <span className="bs-num-val">+64,5k</span>
+          <span className="bs-num-val">+<span data-conta="64.5">64,5</span>k</span>
           <span className="bs-num-lbl">Inscritos no YouTube</span>
         </div>
       </div>
@@ -82,36 +95,12 @@ const BsSobre = () => (
       {/* Faixa de mídias */}
       <div className="bs-sobre-press">
         <span className="bs-eyebrow" style={{color: 'var(--sand)'}}>Presença em mídias e eventos</span>
-        <div className="bs-press-list">
-          <span>Nutricar</span>
-          <span className="bs-press-sep">·</span>
-          <span>CondTV</span>
-          <span className="bs-press-sep">·</span>
-          <span>SindicoNet</span>
-          <span className="bs-press-sep">·</span>
-          <span>Expo Síndico</span>
-          <span className="bs-press-sep">·</span>
-          <span>Eletromidia</span>
-          <span className="bs-press-sep">·</span>
-          <span>Conasi</span>
-          <span className="bs-press-sep">·</span>
-          <span>RedeTV</span>
-          <span className="bs-press-sep">·</span>
-          <span>Record</span>
-          <span className="bs-press-sep">·</span>
-          <span>Globo</span>
-          <span className="bs-press-sep">·</span>
-          <span>Expo Síndicos</span>
-          <span className="bs-press-sep">·</span>
-          <span>SindoExpo</span>
-          <span className="bs-press-sep">·</span>
-          <span>FeSindico</span>
-          <span className="bs-press-sep">·</span>
-          <span>Folha de São Paulo</span>
-          <span className="bs-press-sep">·</span>
-          <span>Exame</span>
-          <span className="bs-press-sep">·</span>
-          <span>Estadão</span>
+        <div className="bs-press-fita">
+          {[0, 1].map((n) => (
+            <ul key={n} className="bs-press-list" aria-hidden={n ? 'true' : undefined}>
+              {MIDIAS.map((m) => <li key={m}>{m}</li>)}
+            </ul>
+          ))}
         </div>
       </div>
     </div>

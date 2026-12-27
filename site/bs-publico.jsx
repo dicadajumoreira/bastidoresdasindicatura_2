@@ -1,13 +1,60 @@
 // Bastidores · PÚBLICO + TRANSFORMAÇÃO
-// Para quem é a mentoria. Antes / depois em duas colunas.
+// Para quem é a mentoria. O antes vira o depois na frente da pessoa: a troca
+// acontece sozinha uma vez, e os botões deixam ir e voltar.
+
+const VIRADA = [
+  ['Sobrecarga', 'Liderança estratégica'],
+  ['Insegurança', 'Comunicação mais forte'],
+  ['Pressão', 'Clareza nas decisões'],
+  ['Sensação de estar sozinho', 'Posicionamento profissional'],
+  ['Apagando incêndios', 'Gestão emocional'],
+  ['Desgaste emocional', 'Crescimento profissional'],
+];
+
+const BsVirada = () => {
+  const [depois, setDepois] = React.useState(false);
+  const caixa = React.useRef(null);
+  const mexeu = React.useRef(false);
+
+  React.useEffect(() => {
+    if (!('IntersectionObserver' in window)) { setDepois(true); return; }
+    let espera;
+    const olho = new IntersectionObserver((v) => {
+      if (!v[0].isIntersecting) return;
+      olho.disconnect();
+      espera = setTimeout(() => { if (!mexeu.current) setDepois(true); }, 1500);
+    }, {threshold: 0.55});
+    olho.observe(caixa.current);
+    return () => { olho.disconnect(); clearTimeout(espera); };
+  }, []);
+
+  const ir = (v) => { mexeu.current = true; setDepois(v); };
+
+  return (
+    <div ref={caixa} className={'bs-virada' + (depois ? ' is-depois' : '')}>
+      <div className="bs-virada-chave" role="group" aria-label="Antes e depois da mentoria">
+        <button type="button" aria-pressed={!depois} onClick={() => ir(false)}>Antes</button>
+        <button type="button" aria-pressed={depois} onClick={() => ir(true)}>Depois</button>
+      </div>
+      <ul>
+        {VIRADA.map(([a, d], i) => (
+          <li key={a} style={{'--i': i}}>
+            <span className="bs-virada-antes" aria-hidden={depois}>{a}</span>
+            <span className="bs-virada-depois" aria-hidden={!depois}>{d}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+};
 
 const BsPublico = () => (
   <section className="bs-publico" data-screen-label="05 Para quem">
     <div className="bs-publico-inner">
       <div className="bs-publico-head">
-        <span className="bs-eyebrow" style={{color: 'var(--lavender-deep)'}}>Capítulo IV · Para quem</span>
+        <span className="bs-eyebrow" style={{color: 'var(--lavender-light)'}}>Capítulo IV · Para quem</span>
         <h2 className="bs-publico-title">
-          Pensada para quem<br/>
+          Pensada para quem{' '}<br/>
           já está <em>dentro do jogo.</em>
         </h2>
       </div>
@@ -25,37 +72,7 @@ const BsPublico = () => (
           </ul>
         </div>
 
-        <div className="bs-publico-transform">
-          <div className="bs-tcol bs-tcol-antes">
-            <span className="bs-eyebrow bs-eyebrow-dark">Antes</span>
-            <ul>
-              <li>Sobrecarga</li>
-              <li>Insegurança</li>
-              <li>Pressão</li>
-              <li>Sensação de estar sozinho</li>
-              <li>Apagando incêndios</li>
-              <li>Desgaste emocional</li>
-            </ul>
-          </div>
-
-          <div className="bs-tcol-arrow" aria-hidden="true">
-            <svg width="48" height="14" viewBox="0 0 48 14" fill="none">
-              <path d="M1 7h44M37 1l6 6-6 6" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
-          </div>
-
-          <div className="bs-tcol bs-tcol-depois">
-            <span className="bs-eyebrow bs-eyebrow-dark">Depois</span>
-            <ul>
-              <li>Liderança estratégica</li>
-              <li>Comunicação mais forte</li>
-              <li>Clareza nas decisões</li>
-              <li>Posicionamento profissional</li>
-              <li>Gestão emocional</li>
-              <li>Crescimento profissional</li>
-            </ul>
-          </div>
-        </div>
+        <BsVirada />
       </div>
     </div>
   </section>

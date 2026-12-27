@@ -6,7 +6,7 @@ Contexto e regras pra qualquer sessão futura do Claude trabalhar neste reposit�
 
 Site institucional + sistema de captura de leads do **Bastidores da Sindicatura**, projeto editorial da Juliana Moreira (CEO Sindicompany / Condo Academy). Stack:
 
-- **Static site** em `site/`, JSX renderizado no browser por Babel standalone (sem build step)
+- **Static site** em `site/` (é o que a gente edita). A cada publicação a Netlify roda `node scripts/montar-site.mjs`, que monta a versão rápida em `dist/` e publica ela: JSX já traduzido, React de produção, estilos juntos e, nas páginas de `PRONTAS`, o texto já escrito no HTML. O `/admin/` fica de fora e continua com Babel no navegador. `dist/` não vai pro repositório.
 - **Netlify Functions v2** (`export default async (req) => Response`) em `netlify/functions/`
 - **Netlify Blobs** como armazenamento (stores: `leads`, `leads-backup`, `cold-leads`, `cold-leads-summary`, `broadcasts`, `broadcast-recipients`, `broadcast-schedules`)
 - **Resend** pra envio de e-mails (transacionais + disparo em massa)
@@ -16,6 +16,7 @@ Site institucional + sistema de captura de leads do **Bastidores da Sindicatura*
 
 - Trabalhe na branch da sessão (ex.: `claude/<slug>`).
 - O Netlify deploya da branch **`main`**. Pra mudanças chegarem em produção, faça **fast-forward merge** da branch da sessão pra `main` e dê push em ambas. Sem PR (a usuária é não-técnica).
+- Rode `npm ci && node scripts/montar-site.mjs` antes de dar push. Se ele falhar, a publicação falha e o site antigo continua no ar.
 - Sempre que mexer em `site/admin/admin.jsx` ou `admin.css`, bumpe a query string `?v=...` em `site/admin/index.html` pra invalidar cache do browser dela.
 
 ## Regras invioláveis
@@ -65,16 +66,29 @@ Bug histórico: cache antigo do browser segurou versão quebrada do admin.jsx e 
 
 **HubStation · CNPJ 32.932.966/0001-53** é a controladora dos dados pessoais coletados. Sempre que mencionar a empresa na política de privacidade, regulamentos, ou termos legais, use esse nome e CNPJ.
 
-### 8. Área de Membros · botão flutuante em TODA página pública
+### 8. Menu, estilo e movimento em TODA página pública
 
-A `/membros/` é a área restrita pra leads quentes (quem se cadastrou em qualquer formulário do site). **Toda página pública (atual e futura) DEVE incluir** o script global do botão flutuante, logo antes de `</body>`:
+A `/membros/` é a área restrita pra leads quentes (quem se cadastrou em qualquer formulário do site). **Toda página pública (atual e futura) DEVE incluir**, logo antes de `</head>` e depois do `<style>` da página:
+
+```html
+  <link rel="stylesheet" href="/bs-visual.css" />
+</head>
+```
+
+e logo antes de `</body>`:
 
 ```html
   <script src="/bs-members-link.js" defer></script>
+  <script src="/bs-motion.js" defer></script>
 </body>
 ```
 
-O script já trata: skip em `/admin/` e `/membros/`, troca de label quando o membro está logado, layout mobile.
+- `bs-members-link.js` monta o menu do topo (links, Área de Membros, "Reservar vaga", tela cheia no celular), o rodapé "Powered By" e o aviso de saída dos guias. Pula `/admin/` e `/membros/` e troca o rótulo quando o membro está logado.
+- `bs-visual.css` tem o desenho do menu, as entradas ao rolar e as cores que dão leitura em fundo claro. Reserva o espaço do menu no topo: página não precisa de cabeçalho próprio.
+- `bs-motion.js` anima. Só mexe em aparência (`data-mv` e variáveis de estilo), **nunca** em texto que o React controla. `bs-home.css` é só da página inicial.
+- Quem pede menos movimento no aparelho recebe tudo parado, e sem JavaScript a página continua legível. Manter assim em qualquer efeito novo.
+- Letra mínima: 11px. Areia e lavanda como texto em fundo claro usam `--areia-tinta` e `--lavanda-tinta`.
+- Página que depende de data ou de dado salvo no navegador só mostra isso dentro de `useEffect` (o HTML vem pronto da publicação).
 
 **Quem é membro:** apenas leads quentes ativos (store `leads`, com `unsubscribed: false` e `ativo !== false`). Leads frios NÃO viram membros automaticamente — só depois que preencherem qualquer formulário do site.
 
@@ -84,7 +98,7 @@ O script já trata: skip em `/admin/` e `/membros/`, troca de label quando o mem
 
 ### 9. Novo material = atualizar Área de Membros E rascunhos de e-mail
 
-**Regra invioável:** toda vez que um novo material for publicado no site (nova landing `/algo/` + `material.pdf`), OBRIGATORIAMENTE atualizar TRÊS lugares além dos habituais (submit.mjs, email-resend.mjs, netlify.toml, admin.jsx ORIGEM_LABELS/ORDER, sitemap.xml, CLAUDE.md):
+**Regra invioável:** toda vez que um novo material for publicado no site (nova landing `/algo/` + `material.pdf`), OBRIGATORIAMENTE atualizar QUATRO lugares além dos habituais (submit.mjs, email-resend.mjs, netlify.toml, admin.jsx ORIGEM_LABELS/ORDER, sitemap.xml, CLAUDE.md):
 
 1. **Array `MATERIAIS`** em `site/membros/index.html` — adicionar entry no topo (mais recentes primeiro) com `{volume, eyebrow, titulo, desc, pdf, landing, tags}`. É a fonte da verdade do painel da Área de Membros.
 
@@ -92,16 +106,18 @@ O script já trata: skip em `/admin/` e `/membros/`, troca de label quando o mem
 
 3. **`MEMBROS_INVITE_HTML`** em `site/admin/admin.jsx` — atualizar a lista de materiais dentro do e-mail de convite pra Área de Membros (bloco "O que tem dentro") E o contador ("São X materiais reunidos…"). Mover o novo material pro bloco "Novidades" no topo se for lançamento recente.
 
-Se um material for publicado sem essas 3 atualizações: a Área de Membros vai mostrar biblioteca desatualizada, o painel de broadcast vai estar incompleto e o e-mail que convida pra biblioteca vai mentir sobre o que tem lá dentro. Todos os três **quebram a promessa da marca** — nunca esquecer.
+4. **Vitrines do site** — `GUIAS` em `site/bs-guias.jsx` (prateleira da página inicial, no topo da lista), `CATALOGO` em `site/premium/index.html` (se for sellable), capa em `site/vault/thumbs/<slug>.jpg` (400x566) e a URL em `PRONTAS` de `scripts/montar-site.mjs`. A landing usa a mesma capa em `<img className="ck-capa">` dentro de `.ck-form-wrap`.
+
+Se um material for publicado sem essas 4 atualizações: a Área de Membros vai mostrar biblioteca desatualizada, o painel de broadcast vai estar incompleto e o e-mail que convida pra biblioteca vai mentir sobre o que tem lá dentro. Tudo isso **quebra a promessa da marca** — nunca esquecer.
 
 ## Convenções
 
 - **Português coloquial** em mensagens UI e nos commits (a Juliana lê tudo).
 - **Sem emojis** em arquivos do código.
 - **Cache-bust de assets do admin**: bumpe `?v=20260612X` (incrementa letra) em `site/admin/index.html` ao mudar `admin.jsx` ou `admin.css`.
-- **Validar JSX antes de pushar**: babel cli vs babel-standalone do navegador podem divergir. Comando rápido:
+- **Validar antes de pushar**: `node scripts/montar-site.mjs` traduz e desenha as páginas públicas e para no primeiro erro. O admin fica de fora dele, então valida separado:
   ```
-  node -e "require('/tmp/node_modules/@babel/core').transformSync(require('fs').readFileSync('site/admin/admin.jsx','utf8'), {presets:['/tmp/node_modules/@babel/preset-react'], filename:'admin.jsx'}); console.log('OK')"
+  npx esbuild site/admin/admin.jsx --loader:.jsx=jsx --outfile=/dev/null
   ```
 - **Funções Netlify de longa duração**: usar suffix `-background` no nome do arquivo pra ganhar 15min de runtime (ex.: `cold-leads-summary-build-background.mjs`).
 - **Pre-bilt indices**: pra evitar timeout em loops sobre Netlify Blobs grandes (~14k cold leads), construir índice resumo num blob único via background function. Ver `cold-leads-summary-build-background.mjs` como referência.
@@ -159,7 +175,7 @@ Produto de ticket médio entre o grátis (PDFs individuais) e a Mentoria (R$ 4.9
 Upgrade de Básico → Plus é permitido (webhook detecta tier maior e nunca faz downgrade).
 
 **Arquivos:**
-- `site/premium/index.html` · landing standalone (React inline, sem build step)
+- `site/premium/index.html` · landing standalone (React inline)
 - `site/premium/obrigado/index.html` · success page
 - `netlify/functions/create-premium-checkout.mjs` · cria sessão Stripe (produto: `premium-biblioteca`)
 - `netlify/functions/stripe-webhook.mjs` · rota `processPremiumCheckout()` (detecta `metadata.produto === 'premium-biblioteca'`) + e-mail de boas-vindas específico
