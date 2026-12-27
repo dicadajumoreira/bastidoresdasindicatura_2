@@ -381,12 +381,12 @@ async function sendPremiumWelcomeEmail({email, nome, sessionAmount, tier, upgrad
   const antesDoInicio = Date.now() < PRIMEIRO_ENCONTRO;
 
   const bulletList = isPlus ? `
-          <li>Os 15 guias premium (LGPD, NR-1, Reforma Tributária, ChatGPT, Saúde Mental, Terceirizados, Carregadores e mais)</li>
+          <li>Os 16 guias premium (LGPD, NR-1, Reforma Tributária, ChatGPT, Claude, Saúde Mental, Terceirizados, Carregadores e mais)</li>
           <li>Todo guia novo que eu lançar enquanto seu acesso estiver valendo</li>
           <li><strong>12 encontros mensais on-line</strong>, ao vivo pelo Microsoft Teams, comigo e convidados (60 minutos cada). Toda primeira quinta-feira do mês, às 8h (horário de Brasília), com um tema específico. O primeiro é em 4 de março de 2027. Link, gravação e material de apoio (em até 72 horas) ficam na aba Encontros da Área de Membros</li>
           <li><strong>Grupo VIP no WhatsApp</strong>, só pra quem é Plus</li>
           <li>Certificado de participação (em breve)</li>` : `
-          <li>Os 15 guias premium (LGPD, NR-1, Reforma Tributária, ChatGPT, Saúde Mental, Terceirizados, Carregadores e mais)</li>
+          <li>Os 16 guias premium (LGPD, NR-1, Reforma Tributária, ChatGPT, Claude, Saúde Mental, Terceirizados, Carregadores e mais)</li>
           <li>Todo guia novo que eu lançar enquanto seu acesso estiver valendo</li>
           <li>Certificado de participação (em breve)</li>
           <li style="opacity:0.6">Encontros on-line e grupo VIP ficam no plano Plus</li>`;
@@ -408,7 +408,7 @@ async function sendPremiumWelcomeEmail({email, nome, sessionAmount, tier, upgrad
           ${tierSubtitle}.
         </p>
         <p style="font-size:15px;line-height:1.65;color:#1A1C29;margin:0 0 22px">
-          ${valorFmt ? `Recebemos o pagamento de <strong>${valorFmt}</strong>. ` : ''}${renovacao ? 'Você continua com' : 'Você já tem'} acesso aos <strong>15 guias Bastidores</strong>, mais todo guia novo que eu lançar nesse período. <strong>Seu acesso vale até ${ate}.</strong>${antesDoInicio && !renovacao ? ' O seu ano só começa a contar em 4 de março de 2027. Até lá é por minha conta.' : ''} Não tem cobrança automática: 30 dias antes de vencer eu te aviso por e-mail, e você decide se renova.
+          ${valorFmt ? `Recebemos o pagamento de <strong>${valorFmt}</strong>. ` : ''}${renovacao ? 'Você continua com' : 'Você já tem'} acesso aos <strong>16 guias Bastidores</strong>, mais todo guia novo que eu lançar nesse período. <strong>Seu acesso vale até ${ate}.</strong>${antesDoInicio && !renovacao ? ' O seu ano só começa a contar em 4 de março de 2027. Até lá é por minha conta.' : ''} Não tem cobrança automática: 30 dias antes de vencer eu te aviso por e-mail, e você decide se renova.
         </p>
         <p style="font-size:15px;line-height:1.65;color:#1A1C29;margin:0 0 22px">
           <strong>${semSenha ? 'Próximo passo' : 'Como acessar'}:</strong> ${semSenha ? 'crie sua senha na Área de Membros' : 'entre com seu e-mail e senha na Área de Membros'} pra abrir a biblioteca completa.
@@ -477,7 +477,7 @@ async function sendWelcomeEmail({email, nome, modalidade, sessionAmount, upgrade
           ${valorFmt ? `Recebemos o pagamento de <strong>${valorFmt}</strong>. ` : ''}Você já está oficialmente inscrito(a) na Mentoria Bastidores da Sindicatura, Turma 01 · 2027.
         </p>${upgrade ? '' : `
         <p style="font-size:15px;line-height:1.65;color:#1A1C29;margin:0 0 26px">
-          A Mentoria inclui o plano Plus até <strong>${dataBR(plusAte)}</strong>: os 15 guias, os guias novos que eu lançar nesse período, os 12 encontros mensais on-line e o grupo VIP no WhatsApp.
+          A Mentoria inclui o plano Plus até <strong>${dataBR(plusAte)}</strong>: os 16 guias, os guias novos que eu lançar nesse período, os 12 encontros mensais on-line e o grupo VIP no WhatsApp.
         </p>`}
         <p style="font-size:15px;line-height:1.65;color:#1A1C29;margin:0 0 22px">
           <strong>${semSenha ? 'Próximo passo' : 'Como acessar'}:</strong> ${semSenha ? 'crie sua senha na Área de Membros' : 'entre com seu e-mail e senha na Área de Membros'} pra ver a Sala da Mentoria, o calendário das aulas e os materiais exclusivos.
