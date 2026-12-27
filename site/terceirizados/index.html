@@ -303,6 +303,7 @@
 <body>
   <div id="root"></div>
 
+  <script type="text/babel" src="/bs-biblioteca.jsx"></script>
   <script type="text/babel">
     const TerceirizadosLanding = () => {
       const [data, setData] = React.useState(() => {
@@ -368,6 +369,7 @@
       return (
         <div className="ck-stage">
           <div className="ck-root bs-root">
+            <BsBibliotecaLink />
             <section className="ck-hero">
               <div className="ck-hero-text">
                 <div className="ck-hero-eyebrow">
@@ -483,6 +485,8 @@
                 </form>
               </div>
             </section>
+
+            <BsBiblioteca atual="terceirizados" />
 
             <div className="ck-footer-block">
               <p className="ck-footer-text">

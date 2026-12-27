@@ -166,6 +166,8 @@
 .bs-guias-topo { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 72px; align-items: end; padding: 0 var(--pad-x); }
 .bs-guias-title { font: 400 80px/0.96 var(--font-display); letter-spacing: -0.025em; margin: 24px 0 0; color: var(--offwhite); }
 .bs-guias-title em { color: var(--sand); }
+.bs-guias-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin-top: 24px; }
+.bs-guias-acoes .bs-cta-primary { letter-spacing: 0.12em; }
 .bs-guias-texto p { font-size: 18px; line-height: 1.65; margin: 0 0 14px; color: rgba(247, 245, 242, 0.76); }
 .bs-prat {
   list-style: none; margin: 34px 0 0; display: flex; gap: 6px;

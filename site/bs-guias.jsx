@@ -1,6 +1,6 @@
 // Bastidores · PRATELEIRA DE GUIAS
-// Todo guia gratuito entra aqui (mais novo primeiro). Guia de época e guia
-// que é só da Biblioteca ficam de fora. A capa leva pra página do guia, onde ele é gratuito.
+// Só os guias que têm página própria (mais novo primeiro). Guia novo sai só na
+// Biblioteca e não entra aqui. A capa leva pra página do guia.
 
 const GUIAS = [
   ['reputacao-sindico', 'V21', 'Tudo o que pode destruir a reputação de um síndico'],
@@ -42,7 +42,10 @@ const BsGuias = () => (
           Se quiser todos juntos, a Biblioteca abre a coleção
           inteira por 1 ano.
         </p>
-        <a href="/premium/" className="bs-cta-ghost">Conhecer a Biblioteca</a>
+        <div className="bs-guias-acoes">
+          <a href="/premium/?plano=basico" className="bs-cta-primary">Comprar a Biblioteca por R$ 97</a>
+          <a href="/premium/" className="bs-cta-ghost">Conhecer antes</a>
+        </div>
       </div>
     </div>
 
