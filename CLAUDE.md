@@ -105,11 +105,13 @@ e logo antes de `</body>`:
 
 2. **`MATERIAL_BROADCASTS`** em `site/admin/admin.jsx` — adicionar rascunho de e-mail marketing pra base (padrão: eyebrow "Guia/E-book gratuito · [tema]", título direto "Um guia gratuito para…", desc em 3 frases). Todo material publicado precisa ter rascunho pronto pra disparo.
 
-3. **`MEMBROS_INVITE_HTML`** em `site/admin/admin.jsx` — atualizar a lista de materiais dentro do e-mail de convite pra Área de Membros (bloco "O que tem dentro") E o contador ("São X materiais reunidos…"). Mover o novo material pro bloco "Novidades" no topo se for lançamento recente.
+3. **`MEMBROS_INVITE_HTML`** em `site/admin/admin.jsx` — atualizar a lista de materiais dentro do e-mail de convite pra Área de Membros (bloco "O que tem dentro"). Mover o novo material pro bloco "Novidades" no topo se for lançamento recente.
 
 4. **Vitrines do site** — `GUIAS` em `site/bs-guias.jsx` (prateleira da página inicial, no topo da lista), `CATALOGO` em `site/premium/index.html` (se for sellable), capa em `site/vault/thumbs/<slug>.jpg` (400x566) e a URL em `PRONTAS` de `scripts/montar-site.mjs`. A landing usa a mesma capa em `<img className="ck-capa">` dentro de `.ck-form-wrap`.
 
-**Guia só da Biblioteca (sem página gratuita):** é o caso da série **IA na Vida Real**: ChatGPT, Volume 01 (`IA01`, `/vault/ia-na-vida-real-chatgpt.pdf`) e Claude, Volume 02 (`IA02`, `/vault/ia-na-vida-real-claude.pdf`). A série tem numeração própria (`IA01`, `IA02`...), separada dos volumes dos Bastidores, e o texto da etiqueta na capa vai em `selo`. Nesse caso o item em `MATERIAIS` fica **sem `landing`** (só abre pra quem tem o Premium), não entra em `submit.mjs`, `email-resend.mjs`, `sitemap.xml`, `PRONTAS` nem em `GUIAS`, e o rascunho de e-mail aponta pra `/premium/`. Continua obrigatório: `MATERIAIS`, `CATALOGO`, capa, rascunho, convite e a contagem de guias nos textos (`grep -rn "16 guias" site netlify`).
+**Guia só da Biblioteca (sem página gratuita):** é o caso da série **IA na Vida Real**: ChatGPT, Volume 01 (`IA01`, `/vault/ia-na-vida-real-chatgpt.pdf`) e Claude, Volume 02 (`IA02`, `/vault/ia-na-vida-real-claude.pdf`). A série tem numeração própria (`IA01`, `IA02`...), separada dos volumes dos Bastidores, e o texto da etiqueta na capa vai em `selo`. Nesse caso o item em `MATERIAIS` fica **sem `landing`** (só abre pra quem tem o Premium), não entra em `submit.mjs`, `email-resend.mjs`, `sitemap.xml`, `PRONTAS` nem em `GUIAS`, e o rascunho de e-mail aponta pra `/premium/`. Continua obrigatório: `MATERIAIS`, `CATALOGO`, capa, rascunho e convite.
+
+**Nunca escrever quantos guias existem** (pedido da Juliana): em página, e-mail, painel do membro ou checkout é "os guias", "todos os guias", sem número. Assim nada fica desatualizado a cada lançamento. Conferir com `grep -rnE "[0-9]+ (guias|materiais|PDFs)|Todos os [0-9]+" site netlify` e olhar também a descrição dos produtos na Stripe, que aparece na tela de pagamento.
 
 **Antes de publicar um PDF novo:** comparar com o texto original. No do ChatGPT a montagem tinha engolido os itens dos checklists, as alternativas do teste e as referências. No do Claude, os quadradinhos vinham dobrados, as fichas esticadas e os botões de acesso rápido sem link. Conferir também a última página (costuma vir em branco), título sozinho no pé da página e texto escondido (`pdftotext` mostra).
 
@@ -171,7 +173,7 @@ Lista completa de origens válidas em `netlify/functions/submit.mjs` — `VALID_
 
 ## Biblioteca Premium (produto intermediário)
 
-Produto de ticket médio entre o grátis (PDFs individuais) e a Mentoria (R$ 4.997+). **Página de venda:** `/premium/` · **Entrega:** 1 ano de acesso aos 16 guias na Área de Membros (14 que também têm página gratuita + os 2 da série IA na Vida Real, só da Biblioteca) + todo guia novo lançado nesse período.
+Produto de ticket médio entre o grátis (PDFs individuais) e a Mentoria (R$ 4.997+). **Página de venda:** `/premium/` · **Entrega:** 1 ano de acesso a todos os guias na Área de Membros (os que também têm página gratuita + os da série IA na Vida Real, só da Biblioteca) + todo guia novo lançado nesse período.
 
 **Dois tiers (desde dez/2026):**
 - **Básico** — R$ 97 cartão ou R$ 87,30 Pix (10% off) — biblioteca + atualizações + certificado futuro.

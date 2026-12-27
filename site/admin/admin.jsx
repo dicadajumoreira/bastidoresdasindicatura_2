@@ -4359,7 +4359,7 @@ const MEMBROS_INVITE_HTML = `<table cellpadding="0" cellspacing="0" border="0" w
         <h1 style="font-family:'Bodoni Moda',Georgia,serif;font-weight:400;font-size:34px;line-height:1.05;margin:0 0 18px;color:#1A1C29">{{nome}}, sua <em>biblioteca</em> tá pronta.</h1>
 
         <p style="font-size:16px;line-height:1.6;color:#1A1C29;margin:0 0 16px">
-          A <strong>Área de Membros</strong> do Bastidores acabou de crescer. Chegaram <strong>4 guias novos</strong>: ChatGPT e Claude (série IA na Vida Real, Vol. 01 e 02), Reputação do Síndico (Vol. 21) e Reforma Tributária (Vol. 20), reunidos com toda a biblioteca que já publicamos.
+          A <strong>Área de Membros</strong> do Bastidores acabou de crescer. Chegaram <strong>guias novos</strong>: ChatGPT e Claude (série IA na Vida Real, Vol. 01 e 02), Reputação do Síndico (Vol. 21) e Reforma Tributária (Vol. 20), reunidos com toda a biblioteca que já publicamos.
         </p>
 
         <table cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:22px 0;background:#FBF8F2;border-left:3px solid #B89579">
@@ -4373,7 +4373,7 @@ const MEMBROS_INVITE_HTML = `<table cellpadding="0" cellspacing="0" border="0" w
         </table>
 
         <p style="font-size:16px;line-height:1.6;color:#1A1C29;margin:0 0 24px">
-          São <strong>16 materiais</strong> reunidos num só painel. Os que você já pediu abrem na hora, em PDF. Os outros aparecem com cadeado e abrem com a Biblioteca Premium.
+          Os <strong>guias</strong> ficam reunidos num só painel. Os que você já pediu abrem na hora, em PDF. Os outros aparecem com cadeado e abrem com a Biblioteca Premium.
         </p>
 
         <p style="text-align:center;margin:0 0 12px">
