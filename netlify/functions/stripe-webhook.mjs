@@ -10,8 +10,6 @@
 //
 // Variaveis de ambiente esperadas:
 //   STRIPE_SECRET_KEY      — sk_live_... ou sk_test_...
-//   STRIPE_WEBHOOK_SECRET  — whsec_... (gerado ao criar o webhook no
-//                            Dashboard do Stripe)
 
 import Stripe from 'stripe';
 import { getStore } from '@netlify/blobs';
@@ -28,41 +26,36 @@ const FROM = 'Bastidores da Sindicatura <contato@dicadajumoreira.com.br>';
 export default async (req) => {
   if (req.method !== 'POST') return new Response('Method not allowed', {status: 405});
 
-  if (!process.env.STRIPE_SECRET_KEY || !process.env.STRIPE_WEBHOOK_SECRET) {
-    return new Response('Stripe env vars não configuradas', {status: 500});
+  if (!process.env.STRIPE_SECRET_KEY) {
+    return new Response('STRIPE_SECRET_KEY não configurada', {status: 500});
   }
 
-  const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
-  const sig = req.headers.get('stripe-signature') || '';
-  const rawBody = await req.text();
+  let aviso;
+  try { aviso = await req.json(); } catch { return new Response('JSON inválido', {status: 400}); }
+  const id = String(aviso?.data?.object?.id || '');
 
-  let event;
-  try {
-    event = await stripe.webhooks.constructEventAsync(
-      rawBody, sig, process.env.STRIPE_WEBHOOK_SECRET,
-    );
-  } catch (err) {
-    console.error('[stripe-webhook] assinatura invalida:', err.message);
-    return new Response('Invalid signature', {status: 400});
-  }
+  // Pagamento confirmado. O segundo evento cobre meios que confirmam depois
+  // de a pessoa fechar o checkout.
+  if (aviso?.type === 'checkout.session.completed' || aviso?.type === 'checkout.session.async_payment_succeeded') {
+    if (!/^cs_\w+$/.test(id)) return new Response('Sessão inválida', {status: 400});
 
-  // Evento principal: pagamento confirmado. O segundo evento cobre meios que
-  // confirmam depois de a pessoa fechar o checkout.
-  if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') {
-    const session = event.data.object;
+    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
     try {
+      // Do aviso só se aproveita o número da sessão. Quem pagou, o quê e quanto
+      // vem sempre da própria Stripe, então aviso inventado não libera nada.
+      const session = await stripe.checkout.sessions.retrieve(id);
       await processCheckoutCompleted(stripe, session);
     } catch (err) {
       console.error('[stripe-webhook] erro processando session:', err.message);
+      if (err.statusCode === 404) return new Response('Sessão não encontrada', {status: 400});
       // Devolve erro pra Stripe tentar de novo: a pessoa ja pagou e ainda
       // nao tem acesso. Repetir e seguro, cada sessao so conta uma vez.
       return new Response('Falha ao registrar a compra', {status: 500});
     }
   }
-  // payment_intent.payment_failed pra ter visibilidade de falhas (apenas log).
-  if (event.type === 'payment_intent.payment_failed') {
-    const pi = event.data.object;
-    console.warn('[stripe-webhook] pagamento falhou:', pi.id, pi.last_payment_error?.message);
+  // Pagamento recusado: só registra, pra dar visibilidade.
+  if (aviso?.type === 'payment_intent.payment_failed' && /^pi_\w+$/.test(id)) {
+    console.warn('[stripe-webhook] pagamento recusado:', id);
   }
 
   return new Response('ok', {status: 200});
@@ -77,6 +70,11 @@ async function processCheckoutCompleted(stripe, session) {
   }
 
   const meta = session.metadata || {};
+  // A conta da Stripe pode receber outras vendas. Só as daqui liberam acesso.
+  if (meta.produto !== 'premium-biblioteca' && meta.origem !== 'mentoria-paga') {
+    console.warn('[stripe-webhook] venda de outro produto, ignorada:', session.id);
+    return;
+  }
   const email = String(meta.email || session.customer_email || '').trim().toLowerCase();
   if (!email) {
     console.error('[stripe-webhook] session sem email:', session.id);

@@ -80,8 +80,12 @@ export default async (req) => {
   const returnUrl = String(body.returnUrl || `${origin}/membros/?tab=dados`);
 
   try {
+    // Usa a configuração padrão do painel da Stripe. Se não houver, a primeira ativa.
+    const {data} = await stripe.billingPortal.configurations.list({active: true, limit: 10});
+    const config = data.find((c) => c.is_default) || data[0];
     const portal = await stripe.billingPortal.sessions.create({
       customer: customerId,
+      ...(config ? {configuration: config.id} : {}),
       return_url: returnUrl,
     });
     return json({ok: true, url: portal.url});
@@ -93,7 +97,7 @@ export default async (req) => {
         error: 'Portal de pagamento ainda nao foi configurado no painel da Stripe. Fale com a gente.',
       }, 503);
     }
-    return json({error: 'Falha ao abrir portal: ' + err.message}, 500);
+    return json({error: 'Não consegui abrir o portal agora. Tente de novo em um minuto.'}, 500);
   }
 };
 
