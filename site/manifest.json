@@ -1,0 +1,45 @@
+{
+  "name": "Bastidores da Sindicatura",
+  "short_name": "Bastidores",
+  "description": "Biblioteca completa da Juliana Moreira pra quem gere condominio: guias, encontros ao vivo e comunidade.",
+  "start_url": "/membros/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0A0B10",
+  "theme_color": "#0A0B10",
+  "lang": "pt-BR",
+  "categories": ["education", "business", "productivity"],
+  "icons": [
+    {
+      "src": "/favicon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Minha biblioteca",
+      "short_name": "Biblioteca",
+      "url": "/membros/",
+      "icons": [{ "src": "/favicon-512.png", "sizes": "512x512" }]
+    },
+    {
+      "name": "Virar Premium",
+      "short_name": "Premium",
+      "url": "/premium/"
+    }
+  ]
+}

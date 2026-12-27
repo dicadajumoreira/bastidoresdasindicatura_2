@@ -11,6 +11,11 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#0A0B10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Bastidores" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1415,6 +1420,8 @@
       const [profileMsg, setProfileMsg] = React.useState('');
       const [portalBusy, setPortalBusy] = React.useState(false);
       const [portalErr, setPortalErr] = React.useState('');
+      const [payments, setPayments] = React.useState(null);
+      const [paymentsBusy, setPaymentsBusy] = React.useState(false);
 
       // Se o aluno perder o acesso a mentoria enquanto esta na aba
       // Mentoria, volta pra biblioteca (a aba some do nav tambem).
@@ -1590,12 +1597,19 @@
       const openProfile = async () => {
         setLoggedView('profile');
         setProfileErr(''); setProfileMsg('');
-        if (profileData) return; // já carregou nesta sessão
+        // Carrega pagamentos em background (nao bloqueia o form)
+        if (!payments && (member.premium || member.mentoria)) {
+          setPaymentsBusy(true);
+          post('/.netlify/functions/membros-payments', {token: member.token}).then(({ok, data}) => {
+            setPaymentsBusy(false);
+            if (ok && Array.isArray(data.payments)) setPayments(data.payments);
+          });
+        }
+        if (profileData) return;
         setProfileBusy(true);
         const {ok, data} = await post('/.netlify/functions/membros-get-profile', {token: member.token});
         setProfileBusy(false);
         if (!ok) { setProfileErr(data.error || 'Falha ao carregar.'); return; }
-        // input type=date espera YYYY-MM-DD; banco salva MM-DD-YYYY
         const raw = String(data.lead.data_nascimento || '');
         const m = raw.match(/^(\d{2})-(\d{2})-(\d{4})$/);
         const dateForInput = m ? `${m[3]}-${m[1]}-${m[2]}` : raw;
@@ -2562,9 +2576,48 @@
 
                 {profileData && (member.premium || member.mentoria) && (
                   <div className="mb-profile-card" style={{marginTop: 24}}>
-                    <h3 className="mb-profile-section-head" style={{marginTop: 0}}>Pagamento</h3>
+                    <h3 className="mb-profile-section-head" style={{marginTop: 0}}>Meus pagamentos</h3>
+                    {paymentsBusy && <p className="mb-profile-hint">Carregando…</p>}
+                    {!paymentsBusy && payments && payments.length === 0 && (
+                      <p className="mb-profile-hint">Ainda não tem pagamento registrado.</p>
+                    )}
+                    {!paymentsBusy && payments && payments.length > 0 && (
+                      <table style={{width: '100%', borderCollapse: 'collapse', fontSize: 13, marginBottom: 18}}>
+                        <thead>
+                          <tr style={{color: 'rgba(247,245,242,0.55)', textAlign: 'left', fontSize: 11, letterSpacing: '0.12em', textTransform: 'uppercase'}}>
+                            <th style={{padding: '8px 0', borderBottom: '1px solid rgba(218,189,169,0.18)'}}>Data</th>
+                            <th style={{padding: '8px 0', borderBottom: '1px solid rgba(218,189,169,0.18)'}}>Produto</th>
+                            <th style={{padding: '8px 0', borderBottom: '1px solid rgba(218,189,169,0.18)'}}>Método</th>
+                            <th style={{padding: '8px 0', borderBottom: '1px solid rgba(218,189,169,0.18)', textAlign: 'right'}}>Valor</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {payments.map((p) => {
+                            const d = p.paidAt ? new Date(p.paidAt) : null;
+                            const dataFmt = d ? d.toLocaleDateString('pt-BR') : '—';
+                            const nomeProduto = p.produto === 'premium-biblioteca'
+                              ? `Biblioteca Premium${p.tier === 'plus' ? ' Plus' : ' Básico'}`
+                              : p.modalidade
+                                ? `Mentoria ${String(p.modalidade).charAt(0).toUpperCase() + String(p.modalidade).slice(1)}`
+                                : 'Pagamento';
+                            const metodoFmt = /pix/i.test(p.metodo || '') ? 'Pix' : /card/i.test(p.metodo || '') ? 'Cartão' : (p.metodo || '—');
+                            const valor = typeof p.amount === 'number'
+                              ? ((p.amount / 100).toLocaleString('pt-BR', {style: 'currency', currency: (p.currency || 'brl').toUpperCase()}))
+                              : '—';
+                            return (
+                              <tr key={p.sessionId}>
+                                <td style={{padding: '12px 0', borderBottom: '1px solid rgba(247,245,242,0.06)'}}>{dataFmt}</td>
+                                <td style={{padding: '12px 0', borderBottom: '1px solid rgba(247,245,242,0.06)'}}>{nomeProduto}</td>
+                                <td style={{padding: '12px 0', borderBottom: '1px solid rgba(247,245,242,0.06)'}}>{metodoFmt}</td>
+                                <td style={{padding: '12px 0', borderBottom: '1px solid rgba(247,245,242,0.06)', textAlign: 'right', fontWeight: 700}}>{valor}</td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    )}
                     <p className="mb-profile-hint" style={{marginBottom: 14}}>
-                      Trocar cartão, ver faturas e recibos do seu pagamento é pelo portal seguro da Stripe.
+                      Pra trocar cartão, atualizar cobrança ou baixar o recibo oficial, use o portal seguro da Stripe:
                     </p>
                     <button
                       type="button"

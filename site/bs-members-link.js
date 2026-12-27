@@ -13,7 +13,18 @@
 
 (function () {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
+
+  // Registra o Service Worker uma vez. Pula em /admin (console da
+  // Juliana — nao precisa cachear) e fora de HTTPS/localhost.
   const path = window.location.pathname || '';
+  const isAdmin = path.startsWith('/admin');
+  const isSecure = window.location.protocol === 'https:' || window.location.hostname === 'localhost';
+  if (!isAdmin && isSecure && 'serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    });
+  }
+
   if (path.startsWith('/admin') || path.startsWith('/membros')) return;
 
   function inject() {
@@ -183,4 +194,89 @@
   } else {
     inject();
   }
+
+  // ===========================================================
+  // Pop-up de saida (exit intent): mostra 1x por sessao em
+  // landings de material, sugerindo o Premium.
+  // Nao mostra em /premium/, /premium/obrigado/, /politica-de-privacidade/,
+  // /regulamento-mba/ e pra quem ja esta logado como membro.
+  // ===========================================================
+  const EXIT_SKIP = ['/premium', '/comprar-', '/politica-de-privacidade', '/regulamento-mba', '/mba', '/'];
+  const isLandingWithExitPopup = () => {
+    if (path === '/' || path === '/index.html') return false; // home nao
+    return !EXIT_SKIP.some((p) => path === p || path.startsWith(p + '/'));
+  };
+  const alreadyMember = () => {
+    try {
+      const saved = sessionStorage.getItem('bs-membros-token');
+      if (!saved) return false;
+      const data = JSON.parse(saved);
+      return !!(data && data.email && data.exp && Date.now() < data.exp);
+    } catch { return false; }
+  };
+  const EXIT_SEEN_KEY = 'bs-exit-popup-seen-v1';
+  const SESSION_EXIT_KEY = 'bs-exit-popup-session';
+
+  function showExitPopup() {
+    if (document.getElementById('bs-exit-popup')) return;
+    try {
+      if (sessionStorage.getItem(SESSION_EXIT_KEY)) return;
+      sessionStorage.setItem(SESSION_EXIT_KEY, '1');
+      localStorage.setItem(EXIT_SEEN_KEY, Date.now().toString());
+    } catch {}
+
+    const bd = document.createElement('div');
+    bd.id = 'bs-exit-popup';
+    bd.style.cssText = 'position:fixed;inset:0;background:rgba(10,11,16,0.86);z-index:999999;display:flex;align-items:center;justify-content:center;padding:20px;animation:bsExitFade 180ms ease;';
+    bd.innerHTML = `
+      <style>
+        @keyframes bsExitFade { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes bsExitUp { from { transform: translateY(16px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+      </style>
+      <div style="background:#FBF8F2;color:#1A1C29;max-width:460px;width:100%;padding:38px 32px;border-radius:2px;position:relative;font-family:-apple-system,'Segoe UI',sans-serif;animation:bsExitUp 220ms ease;box-shadow:0 20px 60px rgba(0,0,0,0.5);">
+        <button type="button" aria-label="Fechar" id="bs-exit-popup-close" style="position:absolute;top:10px;right:12px;background:transparent;border:0;font-size:28px;color:#8a8881;cursor:pointer;line-height:1;padding:4px 10px;">&times;</button>
+        <p style="margin:0 0 8px;font-size:11px;letter-spacing:0.22em;text-transform:uppercase;font-weight:800;color:#B89579;">Antes de ir</p>
+        <h3 style="margin:0 0 14px;font-family:'Bodoni Moda',Georgia,serif;font-size:28px;font-weight:500;line-height:1.15;letter-spacing:-0.01em;">
+          Que tal os <em style="color:#B89579;font-style:italic;">15 guias</em> de uma vez?
+        </h3>
+        <p style="margin:0 0 20px;font-size:14px;line-height:1.55;color:rgba(26,28,41,0.72);">
+          A Biblioteca Premium reúne toda a coleção dos Bastidores por R$ 97 (pagamento único). Acesso pra sempre, e cada material novo que eu lançar entra automático.
+        </p>
+        <a href="/premium/" style="display:inline-block;background:#1A1C29;color:#F7F5F2;padding:14px 26px;text-decoration:none;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;font-weight:800;">Conhecer o Premium</a>
+        <button type="button" id="bs-exit-popup-later" style="background:transparent;border:0;color:rgba(26,28,41,0.5);font-size:12px;margin-left:12px;cursor:pointer;text-decoration:underline;">Fica pra depois</button>
+      </div>
+    `;
+    document.body.appendChild(bd);
+    const close = () => { try { document.body.removeChild(bd); } catch {} };
+    bd.querySelector('#bs-exit-popup-close').addEventListener('click', close);
+    bd.querySelector('#bs-exit-popup-later').addEventListener('click', close);
+    bd.addEventListener('click', (e) => { if (e.target === bd) close(); });
+  }
+
+  function armExitIntent() {
+    if (!isLandingWithExitPopup()) return;
+    if (alreadyMember()) return;
+    let armed = false;
+    setTimeout(() => { armed = true; }, 8000); // da 8s de leitura antes
+
+    // Desktop: mouse sai pra cima
+    document.addEventListener('mouseout', (e) => {
+      if (!armed) return;
+      if (e.clientY > 0) return;
+      if (e.relatedTarget || e.toElement) return;
+      showExitPopup();
+    });
+
+    // Mobile: scroll pra cima rapido depois de rolar razoavelmente
+    let lastY = window.scrollY || 0;
+    let scrolledEnough = false;
+    document.addEventListener('scroll', () => {
+      const y = window.scrollY || 0;
+      if (y > 600) scrolledEnough = true;
+      if (!armed || !scrolledEnough) { lastY = y; return; }
+      if (y < lastY - 150) showExitPopup();
+      lastY = y;
+    }, {passive: true});
+  }
+  armExitIntent();
 })();
