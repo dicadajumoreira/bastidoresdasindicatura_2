@@ -186,7 +186,7 @@ Upgrade de Básico → Plus é permitido (webhook detecta tier maior e nunca faz
 - Backend (`membros-login`, `membros-validate`, `membros-get-profile`) devolve `premium` + `premiumAt`
 - Aba **Meu cadastro** permite editar nome, endereço (CEP, rua, número, complemento, bairro, cidade, UF, país), documento (CPF/CNPJ), WhatsApp, Instagram/LinkedIn/Facebook/site, bio, atuação, condomínio onde atua, data de nascimento. Endpoints: `membros-get-profile` + `membros-update-profile`.
 - Botão **"Abrir portal de pagamento"** (só aparece pra quem tem `premium` ou `mentoria`) chama `/api/membros-stripe-portal`, que cria uma sessão do Stripe Customer Portal e redireciona. Lá o membro troca cartão, vê faturas e baixa recibos.
-- O Portal precisa ser configurado uma vez no Stripe Dashboard → Settings → Billing → Customer Portal (ativar, escolher o que o cliente pode alterar, salvar). Sem isso, a chamada retorna "No configuration provided".
+- O portal já está configurado na Stripe (dez/2026): o membro muda nome, endereço, telefone, documento e cartão. O e-mail não muda por lá, porque é o login. O endpoint usa a configuração padrão do painel da Stripe ou, se não houver, a primeira ativa.
 - O `stripeCustomerId` é guardado no lead a partir do `checkout.session.completed` e usado pelo portal. Pra compras antigas sem esse campo, o endpoint faz fallback buscando o customer por e-mail na API da Stripe e salva pra próximas chamadas.
 
 **Env vars obrigatórias no Netlify (criar 4 price IDs no Stripe Dashboard primeiro):**
@@ -195,7 +195,7 @@ Upgrade de Básico → Plus é permitido (webhook detecta tier maior e nunca faz
 - `STRIPE_PRICE_PREMIUM_PLUS_CARD` · price ID Plus cartão (R$ 197 em 12x)
 - `STRIPE_PRICE_PREMIUM_PLUS_PIX` · price ID Plus Pix (R$ 177,30 à vista)
 
-Reaproveita `STRIPE_SECRET_KEY` e `STRIPE_WEBHOOK_SECRET` já configurados.
+Reaproveita a `STRIPE_SECRET_KEY` já configurada.
 
 **Prazo de acesso (regra única, dez/2026):** cada compra dá **1 ano**. Não existe acesso vitalício na Biblioteca. Toda a conta fica em `netlify/lib/premium-access.mjs`; nenhum outro arquivo calcula data.
 - Quem compra antes de 4/3/2027 entra na hora, mas o ano só conta a partir desse dia.
@@ -248,7 +248,6 @@ Após pagamento confirmado, `stripe-webhook.mjs`:
 
 **Variáveis de ambiente obrigatórias no Netlify:**
 - `STRIPE_SECRET_KEY` (sk_live_... ou sk_test_...)
-- `STRIPE_WEBHOOK_SECRET` (whsec_...)
 - `STRIPE_PRICE_EXP_CARD` · price ID Experience cartão
 - `STRIPE_PRICE_EXP_PIX` · price ID Experience Pix
 - `STRIPE_PRICE_EXEC_CARD` · price ID Executive cartão
@@ -257,6 +256,8 @@ Após pagamento confirmado, `stripe-webhook.mjs`:
 Webhook configurado em Stripe Dashboard → Developers → Webhooks → endpoint:
 `https://bastidoresdasindicatura.com.br/api/stripe-webhook`
 Eventos: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `payment_intent.payment_failed`. Se a gravação da compra falhar, o webhook responde 500 e a Stripe tenta de novo; cada sessão só conta uma vez.
+
+O webhook não usa segredo de assinatura: do aviso ele só aproveita o número da sessão e busca o resto direto na Stripe (`checkout.sessions.retrieve`). Sessão sem `metadata.produto` da Biblioteca nem `metadata.origem` da Mentoria é venda de outra coisa e não libera acesso, então todo checkout novo precisa mandar esses campos.
 
 ## WhatsApp Cloud API (Fase 1 / MVP — em construção)
 
