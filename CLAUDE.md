@@ -36,7 +36,7 @@ Padrão de markup:
 </p>
 ```
 
-Páginas que entregam material via download direto (sem capturar dados) não precisam. Páginas do MBA (sorteio) usam variação estendida com o regulamento:
+Páginas que entregam material via download direto (sem capturar dados) não precisam. Página de sorteio usa variação estendida com o regulamento (foi assim no do MBA):
 
 > Ao se inscrever você aceita o [regulamento do sorteio](/regulamento-mba/) e a [política de privacidade](/politica-de-privacidade/).
 
@@ -44,7 +44,7 @@ Páginas que entregam material via download direto (sem capturar dados) não pre
 
 Cada material tem um **`origem`** salvo no banco (ex.: `'sorteio-mba'`, `'checklist'`, `'bombeiro'`). **Nunca renomeie** esses identificadores ao mudar uma URL pública. Mantém a continuidade dos cadastros e do histórico de disparos.
 
-Exemplo: a URL `/sorteio-mba/` foi renomeada pra `/mba/`, mas o `origem: 'sorteio-mba'` continua o mesmo em `submit.mjs`, `admin.jsx`, broadcast templates etc.
+Exemplo: a URL `/sorteio-mba/` foi renomeada pra `/mba/` e depois encerrada, mas o `origem: 'sorteio-mba'` continua o mesmo em `submit.mjs`, `admin.jsx` etc., porque os inscritos seguem no banco.
 
 ### 3. Leads frios e quentes ficam separados
 
@@ -152,13 +152,14 @@ Se um material for publicado sem essas 4 atualizações: a Área de Membros vai 
 | `/reforma-tributaria/` | `reforma-tributaria` | submit.mjs |
 | `/reputacao-sindico/` | `reputacao-sindico` | submit.mjs |
 | `/copa-condominio/` | `copa-condominio` | submit.mjs |
-| `/mba/` | `sorteio-mba` | submit.mjs |
 | `/comprar-experience/` | `mentoria-paga` | stripe-webhook.mjs |
 | `/comprar-executive/` | `mentoria-paga` | stripe-webhook.mjs |
 | `/premium/` | `biblioteca-premium` | stripe-webhook.mjs (produto: premium-biblioteca) |
 | Home (mentoria) | `mentoria` | submit.mjs (via bs-form.jsx) |
 
 A Série Arquétipos (bombeiro / político / solitário / burocrata / estrategista / sargento) e o quiz foram **descontinuados em dez/2026**. As landings e o quiz foram removidos; cada URL antiga redireciona 301 pra `/premium/`. As origens continuam no `ORIGEM_ORDER` do admin pro histórico de leads antigos continuar legível, mas o `submit.mjs` não aceita mais essas origens em novos cadastros.
+
+O sorteio do MBA (`/mba/`, origem `sorteio-mba`) foi **encerrado em dez/2026**. A página e os rascunhos de e-mail saíram; `/mba/` e `/sorteio-mba/` redirecionam 301 pra página inicial, que é a da Mentoria. Os inscritos, a origem no painel e a Roleta continuam. O `/regulamento-mba/` fica no ar pra consulta.
 
 Lista completa de origens válidas em `netlify/functions/submit.mjs` — `VALID_ORIGENS`.
 
@@ -246,7 +247,7 @@ A partir de dez/2026, os 14 PDFs **sellable** (os que a Biblioteca Premium vende
 
 **Exceções (NÃO redirecionadas, ficam em `/{slug}/material.pdf` normal):**
 - `/copa-condominio/material.pdf` — entrega pós-captura pela landing
-- `/mba/material.pdf` — apresentação da Mentoria MBA
+- `/mba/material.pdf` — apresentação do MBA (link de e-mails já enviados; a página `/mba/` foi encerrada)
 
 **Modelo de segurança:** security by obscurity. Quem souber o path `/vault/<slug>.pdf` pode baixar. Suficiente pra evitar compartilhamento casual e tirar os links do Google/OG previews. Se um dia precisar hardening forte, trocar por function que serve PDF com auth JWT.
 

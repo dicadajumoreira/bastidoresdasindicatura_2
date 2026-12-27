@@ -16,7 +16,6 @@ const MAP: Record<string, string> = {
   "/saude-mental/": "/saude-mental/index.html",
   "/gestao-sob-ataque/": "/gestao-sob-ataque/index.html",
   "/terceirizados/": "/terceirizados/index.html",
-  "/mba/": "/mba/index.html",
   "/membros/": "/membros/index.html",
 };
 
@@ -47,5 +46,5 @@ export default async (request: Request, context: Context) => {
 };
 
 export const config = {
-  path: ["/", "/checklist/", "/ebook-ia/", "/sindico-profissional/", "/sobrevivencia-whatsapp/", "/50-frases/", "/nr1/", "/conflitos/", "/saude-mental/", "/gestao-sob-ataque/", "/terceirizados/", "/mba/", "/membros/"],
+  path: ["/", "/checklist/", "/ebook-ia/", "/sindico-profissional/", "/sobrevivencia-whatsapp/", "/50-frases/", "/nr1/", "/conflitos/", "/saude-mental/", "/gestao-sob-ataque/", "/terceirizados/", "/membros/"],
 };

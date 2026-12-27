@@ -94,10 +94,6 @@
 
 [[edge_functions]]
   function = "serve-html"
-  path = "/mba/"
-
-[[edge_functions]]
-  function = "serve-html"
   path = "/premium/"
 
 [[edge_functions]]
@@ -141,16 +137,31 @@
   status = 301
   force = true
 
-# Redirect 301 da URL antiga pra preservar links já compartilhados
+# ---------- Sorteio do MBA encerrado (dez/2026) ----------
+# As inscrições fecharam em 12/06/2026. Quem abre um link antigo cai na
+# página da Mentoria. O regulamento (/regulamento-mba/) e a apresentação
+# do curso (/mba/material.pdf) continuam no ar.
+[[redirects]]
+  from = "/mba/"
+  to = "/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/mba"
+  to = "/"
+  status = 301
+  force = true
+
 [[redirects]]
   from = "/sorteio-mba/"
-  to = "/mba/"
+  to = "/"
   status = 301
   force = true
 
 [[redirects]]
   from = "/sorteio-mba"
-  to = "/mba/"
+  to = "/"
   status = 301
   force = true
 
