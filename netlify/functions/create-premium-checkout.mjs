@@ -4,7 +4,7 @@
 // Dois tiers:
 //   - basico (R$ 97 cartao em 12x / R$ 87,30 Pix): 14 PDFs + atualizacoes
 //   - plus   (R$ 197 cartao em 12x / R$ 177,30 Pix): tudo do basico +
-//            encontro mensal ao vivo (60min) + grupo WhatsApp VIP
+//            12 encontros mensais ao vivo (60min) + grupo WhatsApp VIP
 //
 // Body: { nome, email, whatsapp, tier: 'basico'|'plus', metodo: 'card'|'pix' }
 // Resposta: { url: 'https://checkout.stripe.com/...' }

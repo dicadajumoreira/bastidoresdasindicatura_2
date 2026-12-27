@@ -11,29 +11,29 @@ import { getStore } from '@netlify/blobs';
 
 export function defaultAulas() {
   return [
-    {numero: 1,  data: '2026-09-01', titulo: 'Aula 01', tipo: 'grupo',      descricao: '', recordingLink: ''},
-    {numero: 2,  data: '2026-09-08', titulo: 'Aula 02', tipo: 'grupo',      descricao: '', recordingLink: ''},
-    {numero: 3,  data: '2026-09-09', titulo: 'Mentoria Particular', tipo: 'particular', descricao: 'Sessão individual · só Executive', recordingLink: ''},
-    {numero: 4,  data: '2026-09-15', titulo: 'Aula 03', tipo: 'grupo',      descricao: '', recordingLink: ''},
-    {numero: 5,  data: '2026-09-22', titulo: 'Aula 04', tipo: 'grupo',      descricao: '', recordingLink: ''},
-    {numero: 6,  data: '2026-09-29', titulo: 'Aula 05', tipo: 'grupo',      descricao: '', recordingLink: ''},
-    {numero: 7,  data: '2026-10-06', titulo: 'Aula 06', tipo: 'grupo',      descricao: '', recordingLink: ''},
-    {numero: 8,  data: '2026-10-13', titulo: 'Aula 07', tipo: 'grupo',      descricao: '', recordingLink: ''},
-    {numero: 9,  data: '2026-10-14', titulo: 'Mentoria Particular', tipo: 'particular', descricao: 'Sessão individual · só Executive', recordingLink: ''},
-    {numero: 10, data: '2026-10-20', titulo: 'Aula 08', tipo: 'grupo',      descricao: '', recordingLink: ''},
-    {numero: 11, data: '2026-10-27', titulo: 'Aula 09', tipo: 'grupo',      descricao: '', recordingLink: ''},
-    {numero: 12, data: '2026-11-03', titulo: 'Aula 10', tipo: 'grupo',      descricao: '', recordingLink: ''},
-    {numero: 13, data: '2026-11-10', titulo: 'Aula 11', tipo: 'grupo',      descricao: '', recordingLink: ''},
-    {numero: 14, data: '2026-11-17', titulo: 'Aula 12', tipo: 'grupo',      descricao: '', recordingLink: ''},
+    {numero: 1,  data: '2027-03-02', titulo: 'Aula 01', tipo: 'grupo',      descricao: '', recordingLink: ''},
+    {numero: 2,  data: '2027-03-09', titulo: 'Aula 02', tipo: 'grupo',      descricao: '', recordingLink: ''},
+    {numero: 3,  data: '', titulo: 'Mentoria Particular', tipo: 'particular', descricao: 'Sessão individual · só Executive', recordingLink: ''},
+    {numero: 4,  data: '2027-03-16', titulo: 'Aula 03', tipo: 'grupo',      descricao: '', recordingLink: ''},
+    {numero: 5,  data: '2027-03-23', titulo: 'Aula 04', tipo: 'grupo',      descricao: '', recordingLink: ''},
+    {numero: 6,  data: '2027-03-30', titulo: 'Aula 05', tipo: 'grupo',      descricao: '', recordingLink: ''},
+    {numero: 7,  data: '2027-04-06', titulo: 'Aula 06', tipo: 'grupo',      descricao: '', recordingLink: ''},
+    {numero: 8,  data: '2027-04-13', titulo: 'Aula 07', tipo: 'grupo',      descricao: '', recordingLink: ''},
+    {numero: 9,  data: '', titulo: 'Mentoria Particular', tipo: 'particular', descricao: 'Sessão individual · só Executive', recordingLink: ''},
+    {numero: 10, data: '2027-04-20', titulo: 'Aula 08', tipo: 'grupo',      descricao: '', recordingLink: ''},
+    {numero: 11, data: '2027-04-27', titulo: 'Aula 09', tipo: 'grupo',      descricao: '', recordingLink: ''},
+    {numero: 12, data: '2027-05-04', titulo: 'Aula 10', tipo: 'grupo',      descricao: '', recordingLink: ''},
+    {numero: 13, data: '2027-05-11', titulo: 'Aula 11', tipo: 'grupo',      descricao: '', recordingLink: ''},
+    {numero: 14, data: '2027-05-18', titulo: 'Aula 12', tipo: 'grupo',      descricao: '', recordingLink: ''},
   ];
 }
 
 export function defaultConfig() {
   return {
-    teamsLink: 'https://teams.microsoft.com/meet/276780535847602?p=cbQfvA1GTBBDNNYTQ7',
+    teamsLink: '',
     horario: 'Terças · 07h30 às 09h00 (horário de Brasília)',
     horarioParticular: 'Horário individual a combinar',
-    calendario: 'Setembro a Novembro de 2026',
+    calendario: 'Março a Maio de 2027',
     notes: '',
     aulas: defaultAulas(),
     updatedAt: null,
@@ -56,6 +56,14 @@ export async function loadMentoriaConfig({sanitize = false} = {}) {
     const hasTipo = cfg.aulas.every((a) => a.tipo);
     if (!hasTipo) cfg.aulas = defaults.aulas;
   }
+  // A turma passou de set/2026 pra mar/2027. Se a agenda salva ainda for a
+  // de 2026, troca só as datas e mantém título, descrição e materiais.
+  if (cfg.aulas.length === defaults.aulas.length && cfg.aulas.every((a) => String(a.data || '').startsWith('2026-'))) {
+    cfg.aulas = cfg.aulas.map((a, i) => ({...a, data: defaults.aulas[i].data}));
+    cfg.calendario = defaults.calendario;
+  }
+  // Sala da turma de 2026, que não vale mais.
+  if (String(cfg.teamsLink || '').includes('276780535847602')) cfg.teamsLink = '';
   if (!cfg.teamsLink || !cfg.teamsLink.trim()) cfg.teamsLink = defaults.teamsLink;
   if (!cfg.horario || !cfg.horario.trim()) cfg.horario = defaults.horario;
   if (!cfg.horarioParticular || !cfg.horarioParticular.trim()) cfg.horarioParticular = defaults.horarioParticular;

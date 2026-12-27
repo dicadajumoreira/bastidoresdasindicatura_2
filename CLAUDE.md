@@ -152,7 +152,7 @@ Produto de ticket médio entre o grátis (PDFs individuais) e a Mentoria (R$ 4.9
 
 **Dois tiers (desde dez/2026):**
 - **Básico** — R$ 97 cartão (12x sem juros) ou R$ 87,30 Pix (10% off) — biblioteca + atualizações + certificado futuro.
-- **Plus** — R$ 197 cartão (12x sem juros) ou R$ 177,30 Pix (10% off) — tudo do Básico + encontro mensal coletivo on-line, ao vivo, com a Ju Moreira e convidados, toda primeira quinta-feira do mês, às 8h de Brasília, com tema específico (60 min, Microsoft Teams) + grupo WhatsApp VIP + encontros gravados no acervo.
+- **Plus** — R$ 197 cartão (12x sem juros) ou R$ 177,30 Pix (10% off) — tudo do Básico + 12 encontros mensais coletivos on-line, ao vivo, com a Ju Moreira e convidados, toda primeira quinta-feira do mês, às 8h de Brasília, com tema específico (60 min, Microsoft Teams) + grupo WhatsApp VIP + encontros gravados no acervo.
 
 Upgrade de Básico → Plus é permitido (webhook detecta tier maior e nunca faz downgrade).
 
@@ -194,7 +194,7 @@ Reaproveita `STRIPE_SECRET_KEY` e `STRIPE_WEBHOOK_SECRET` já configurados.
 
 ### Encontros mensais on-line (plano Plus)
 
-Coletivos, on-line pelo Microsoft Teams, toda primeira quinta-feira do mês, às 8h de Brasília (60 min), com a Ju Moreira e convidados. Gravação e material de apoio entram na Área de Membros em até 72 horas.
+Coletivos, on-line pelo Microsoft Teams, toda primeira quinta-feira do mês, às 8h de Brasília (60 min), com a Ju Moreira e convidados. O primeiro é em 4 de março de 2027, depois do Carnaval. Cada compra do Plus dá direito a 12 encontros ao vivo (não há bloqueio automático depois do 12º). Gravação e material de apoio entram na Área de Membros em até 72 horas.
 
 - **Painel:** `/admin` → Encontros (`EncontrosPanel` em `admin.jsx`). Link do Teams único + lista de encontros (data, tema, convidados, gravação, materiais). O botão "Adicionar encontro" já sugere a próxima primeira quinta-feira.
 - **Membro:** aba "Encontros" em `/membros/` (`EncontrosView`), só pra `premiumTier === 'plus'`.
