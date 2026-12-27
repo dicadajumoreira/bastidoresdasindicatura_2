@@ -2020,10 +2020,9 @@
 .bs-footer-powered {
   padding: 14px var(--pad-x) 22px;
   text-align: center;
-  font-size: 10px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: rgba(247, 245, 242, 0.38);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: rgba(247, 245, 242, 0.6);
   border-top: 1px solid rgba(218, 189, 169, 0.08);
 }
 .bs-footer-powered a {
