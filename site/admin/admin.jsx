@@ -746,6 +746,7 @@ const LeadDetail = ({lead, onClose, onUpdated, onDeleted, onHardDeleted, cluster
 
         <Section title="Atuação">
           <Field k="Atua como" v={lead.atuacao} />
+          {lead.referredBy && <Field k="Indicado por" v={lead.referredBy} />}
           {lead.tempoMercado && <Field k="Tempo no mercado" v={lead.tempoMercado} />}
           {lead.qtdCondominios && <Field k="Condomínios sob gestão" v={lead.qtdCondominios} />}
         </Section>
