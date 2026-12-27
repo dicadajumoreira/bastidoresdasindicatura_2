@@ -4,7 +4,7 @@
 // Mudou o preço na Stripe, muda aqui também.
 
 const BIBLIOTECA_PRECO = {basico: 'R$ 97', plus: 'R$ 197'};
-const BIBLIOTECA_CAPAS = ['terceirizados', 'reforma-tributaria', 'conflitos', 'ia-na-vida-real-chatgpt', 'lgpd', 'ia-na-vida-real-claude'];
+const BIBLIOTECA_CAPAS = ['terceirizados', 'reforma-tributaria', 'conflitos', 'ia-na-vida-real-chatgpt', 'lgpd', 'ia-na-vida-real-gemini'];
 
 const BibliotecaSeta = () => (
   <svg width="18" height="12" viewBox="0 0 18 12" fill="none" aria-hidden="true">
