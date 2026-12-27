@@ -222,8 +222,18 @@
 
 # ---------- PDFs antigos agora direcionam pra Biblioteca Premium ----------
 # Links antigos do tipo /{slug}/material.pdf caem na pagina de venda.
-# A entrega pos-captura (form) e a Area de Membros usam /vault/{slug}.pdf.
+# A Area de Membros usa /vault/{slug}.pdf.
 # NAO redirecionar /mba/material.pdf (apresentacao do curso, link de e-mails).
+[[redirects]]
+  from = "/checklist/material.html"
+  to = "/premium/"
+  status = 301
+
+[[redirects]]
+  from = "/checklist/material"
+  to = "/premium/"
+  status = 301
+
 [[redirects]]
   from = "/checklist/material.pdf"
   to = "/premium/"
@@ -344,6 +354,12 @@
   for = "/app/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+# Os guias sao da Biblioteca: buscador nao guarda nem mostra o PDF.
+[[headers]]
+  for = "/vault/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, noarchive"
 
 [[headers]]
   for = "/assets/fonts/*"

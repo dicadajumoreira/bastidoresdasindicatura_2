@@ -8,8 +8,8 @@
 //   - No upgrade (Básico valendo que vira Plus pagando a diferença), a
 //     biblioteca acompanha o Plus, sem somar outro ano.
 //   - A Mentoria inclui o Plus por 1 ano, contado da inscrição.
-//   - Vencido, a conta continua: ficam abertos só os guias pedidos nos
-//     formulários do site.
+//   - Vencido, a conta continua: ficam abertos só os guias que a pessoa pediu
+//     quando eles ainda saíam por formulário.
 //
 // No lead e no índice ficam duas datas:
 //   premiumExpiresAt  até quando a biblioteca fica aberta

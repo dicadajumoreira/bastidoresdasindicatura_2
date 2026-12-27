@@ -38,11 +38,13 @@ const PRONTAS = new Set([
   '/reputacao-sindico/',
 ]);
 
-// Fica como está: carrega e traduz no navegador.
+// Não é traduzido na publicação.
 const FORA = [/^admin\//, /^checklist\/material\.html$/, /^assets\//];
 
 fs.rmSync(DIST, {recursive: true, force: true});
 fs.cpSync(SITE, DIST, {recursive: true});
+// O checklist em página inteira serve só pra gerar o PDF: não vai pro ar.
+fs.rmSync(path.join(DIST, 'checklist/material.html'));
 fs.mkdirSync(path.join(DIST, 'app'), {recursive: true});
 
 const gravados = new Map();

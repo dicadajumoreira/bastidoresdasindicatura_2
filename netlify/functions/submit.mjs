@@ -21,10 +21,10 @@ export const config = {
   path: ['/api/submit', '/.netlify/functions/submit'],
 };
 
-const VALID_ORIGENS = new Set(['mentoria', 'mentoria-paga', 'biblioteca-premium', 'checklist', 'ebook-ia', 'sindico-profissional', 'sobrevivencia-whatsapp', '50-frases', 'nr1', 'reputacao-sindico', 'conflitos', 'saude-mental', 'gestao-sob-ataque', 'terceirizados', 'carregadores', 'lgpd', 'reforma-tributaria', 'sorteio-mba']);
-
-// Origens de material gratuito (isca): exigem os 7 campos do formulário padrão.
-const MATERIAL_ORIGENS = new Set(['checklist', 'ebook-ia', 'sindico-profissional', 'sobrevivencia-whatsapp', '50-frases', 'nr1', 'reputacao-sindico', 'conflitos', 'saude-mental', 'gestao-sob-ataque', 'terceirizados', 'lgpd', 'reforma-tributaria', 'sorteio-mba']);
+// Os guias agora saem só pela Biblioteca. As origens deles (checklist, lgpd,
+// conflitos...) continuam nos cadastros antigos, e é por elas que a Área de
+// Membros sabe o que cada pessoa já tinha pedido. Aqui não entram mais.
+const VALID_ORIGENS = new Set(['mentoria', 'sorteio-mba']);
 
 // Só o próprio sistema escreve estes campos (compra, painel, descadastro).
 // Se vierem no corpo de um formulário, são ignorados.
@@ -45,8 +45,12 @@ export default async (req) => {
   let body;
   try { body = await req.json(); } catch { return json({error: 'Invalid JSON'}, 400); }
 
-  // Validação por tipo de formulário
-  const origem = VALID_ORIGENS.has(body.origem) ? body.origem : 'mentoria';
+  // O formulário da Mentoria não manda origem. Qualquer outra é de página que
+  // não recebe mais cadastro.
+  const origem = body.origem || 'mentoria';
+  if (!VALID_ORIGENS.has(origem)) {
+    return json({error: 'Este guia agora sai só pela Biblioteca: https://bastidoresdasindicatura.com.br/premium/', closed: true}, 410);
+  }
 
   // ENCERRAMENTO: sorteio do MBA fechou às 23h59 de 12/06/2026 (Brasília).
   // Bloqueia qualquer cadastro nessa origem depois disso, mesmo se alguém
@@ -61,7 +65,7 @@ export default async (req) => {
 
   // Campos obrigatórios padronizados em TODOS os formulários:
   // nome, cidade, estado, e-mail, WhatsApp, Instagram, atuação, data de nascimento.
-  // Mentoria adicionalmente exige 'modalidade'; quiz adiciona perfil/perfil_nome.
+  // Mentoria adicionalmente exige 'modalidade'.
   const baseRequired = ['nome', 'cidade', 'estado', 'email', 'whatsapp', 'instagram', 'atuacao', 'data_nascimento'];
   const required = origem === 'mentoria' ? [...baseRequired, 'modalidade'] : baseRequired;
 
@@ -112,7 +116,7 @@ export default async (req) => {
   };
 
   // 1) Gravação principal (com retry). Se falhar de vez, devolve erro: o front
-  //    mostra "tente novamente" e NÃO entrega o PDF, então o lead não some.
+  //    mostra "tente novamente", então o lead não some.
   try {
     const store = getStore({name: 'leads', consistency: 'strong'});
     await saveWithRetry(store, id, lead);

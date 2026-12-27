@@ -1,6 +1,7 @@
 // Bastidores · COMPRA DA BIBLIOTECA NAS PÁGINAS DOS GUIAS
-// Toda página de guia usa os dois: BsBibliotecaLink (faixa abaixo do menu) e
-// BsBiblioteca (depois do formulário). /premium/?plano=basico|plus já abre a compra.
+// Toda página de guia usa os três: BsBibliotecaLink (faixa abaixo do menu),
+// BsCompraGuia (cartão da abertura, com a capa) e BsBiblioteca (bloco escuro).
+// O guia não sai mais de graça: /premium/?plano=basico|plus já abre a compra.
 // Mudou o preço na Stripe, muda aqui também.
 
 const BIBLIOTECA_PRECO = {basico: 'R$ 97', plus: 'R$ 197'};
@@ -29,10 +30,52 @@ const BsBibliotecaLink = () => {
   const membro = useMembro();
   return (
     <a className="bs-bib-link" href={membro ? '/membros/?ir=planos' : '/premium/?plano=basico'}>
-      <span>Prefere levar tudo?</span>
-      <b>Comprar a Biblioteca inteira por {BIBLIOTECA_PRECO.basico}</b>
+      <span>Este guia vem na Biblioteca.</span>
+      <b>{membro ? 'Ver os planos na minha conta' : 'Comprar a Biblioteca inteira por ' + BIBLIOTECA_PRECO.basico}</b>
       <BibliotecaSeta />
     </a>
+  );
+};
+
+// Quem já tinha pedido o guia continua com ele aberto na Área de Membros.
+const BsCompraGuia = ({atual}) => {
+  const membro = useMembro();
+  return (
+    <div className="bs-compra">
+      <img className="ck-capa" src={'/vault/thumbs/' + atual + '.jpg'} width="400" height="566" alt="" />
+      <div className="bs-compra-topo">
+        <span className="bs-compra-tag">Biblioteca Premium</span>
+        <h2 className="bs-compra-titulo">Este guia abre com a Biblioteca.</h2>
+      </div>
+      <p className="bs-compra-texto">
+        {membro
+          ? 'Você está com a conta aberta. Se este guia já é seu, ele está na sua biblioteca.'
+          : 'Você compra uma vez e lê todos os guias por 1\u00a0ano, este e os que eu lançar no caminho.'}
+      </p>
+      <div className="bs-compra-planos">
+        {membro ? (
+          <>
+            <a className="bs-compra-bt is-cheio" href="/membros/"><b>Abrir minha biblioteca</b><BibliotecaSeta /></a>
+            <a className="bs-compra-bt" href="/membros/?ir=planos"><b>Ver os planos</b><BibliotecaSeta /></a>
+          </>
+        ) : (
+          <>
+            <a className="bs-compra-bt is-cheio" href="/premium/?plano=basico">
+              <span><b>Comprar por {BIBLIOTECA_PRECO.basico}</b><small>Todos os guias por 1 ano</small></span><BibliotecaSeta />
+            </a>
+            <a className="bs-compra-bt" href="/premium/?plano=plus">
+              <span><b>Plus por {BIBLIOTECA_PRECO.plus}</b><small>Os guias e 12 encontros <i>on-line</i> comigo</small></span><BibliotecaSeta />
+            </a>
+          </>
+        )}
+      </div>
+      <p className="bs-compra-nota">Pagamento único, sem cobrança automática. Garantia de 7 dias.</p>
+      {!membro && (
+        <p className="bs-compra-volta">
+          Já tinha pedido este guia? Ele continua na sua conta. <a href="/membros/">Entrar na Área de Membros</a>
+        </p>
+      )}
+    </div>
   );
 };
 
@@ -50,9 +93,9 @@ const BsBiblioteca = ({atual}) => {
         <span className="bs-eyebrow">Biblioteca Premium · 1 ano de acesso</span>
         <h2 className="bs-bib-titulo">Leve a Biblioteca <em>inteira.</em></h2>
         <p className="bs-bib-lead">
-          Todos os guias dos Bastidores num lugar só, sem preencher formulário
-          a cada um. Os próximos saem só por lá, e o que eu lançar durante o seu
-          ano entra na sua conta.
+          Todos os guias dos Bastidores num lugar só, no computador ou no
+          celular. O que eu lançar durante o seu ano entra na sua conta, sem
+          pagar de novo.
         </p>
         <div className="bs-bib-acoes">
           {membro ? (
@@ -74,4 +117,5 @@ const BsBiblioteca = ({atual}) => {
 };
 
 window.BsBibliotecaLink = BsBibliotecaLink;
+window.BsCompraGuia = BsCompraGuia;
 window.BsBiblioteca = BsBiblioteca;

@@ -108,6 +108,8 @@
     .mb-cta:hover { opacity: 0.85; }
     .mb-cta:disabled { opacity: 0.4; cursor: not-allowed; }
 
+    .mb-login-nova { margin: 22px 0 0; padding-top: 18px; border-top: 1px solid rgba(247, 245, 242, 0.14); font-size: 14px; line-height: 1.5; color: rgba(247, 245, 242, 0.76); }
+    .mb-login-nova a { color: var(--sand); text-underline-offset: 3px; }
     .mb-link-row {
       display: flex;
       justify-content: space-between;
@@ -1415,7 +1417,8 @@
       link:  {icon: '🔗', label: 'Link',  color: 'var(--sand)'},
     };
 
-    // Guia sem 'landing' é só da Biblioteca: não tem página gratuita.
+    // 'landing' diz de qual formulário antigo o guia saía. É assim que quem se
+    // cadastrou antes continua com ele aberto: não tirar de nenhum item.
     // 'selo' é o texto da etiqueta na capa, quando o código não serve.
     const MATERIAIS = [
       {volume:'IA03', selo:'IA 03', eyebrow:'IA na Vida Real · Volume 03', titulo:'Gemini para transformar informação dispersa em rotina organizada', desc:'E-mail, agenda, documentos e planilhas do Google trabalhando juntos. São 22 capítulos, um deles sobre gestão de condomínios, e 216 pedidos prontos para copiar e adaptar. Tem ainda checklists, fichas para preencher, teste com gabarito e um desafio de 30 dias.', pdf:'/vault/ia-na-vida-real-gemini.pdf', thumb:'/vault/thumbs/ia-na-vida-real-gemini.jpg', tags:['guia']},
@@ -2352,7 +2355,7 @@
         : member.premiumExpired ? {
           eyebrow: `Seu acesso venceu em ${dataBR(member.premiumExpiresAt)}`,
           titulo: <>Quer <em>abrir tudo</em> de novo?</>,
-          desc: 'Sua conta continua aqui, com os guias que você pediu pelos formulários. Renovando, a biblioteca inteira volta na hora, por mais 1 ano.',
+          desc: 'Sua conta continua aqui. Renovando, a biblioteca inteira volta na hora, por mais 1 ano.',
           cta: 'Ver os planos',
           acao: () => irPara('planos'),
         }
@@ -2490,6 +2493,7 @@
                 <button className="mb-link" onClick={() => setMode('request')}>Criar / esqueci minha senha</button>
                 <a href="/" className="mb-link" style={{textDecoration: 'none'}}>← Voltar pro site</a>
               </div>
+              <p className="mb-login-nova">Ainda não tem conta? Ela vem com a <a href="/premium/">Biblioteca</a>.</p>
             </div>
           </div>
         );
