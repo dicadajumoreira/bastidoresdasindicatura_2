@@ -56,9 +56,10 @@ export async function loadMentoriaConfig({sanitize = false} = {}) {
     const hasTipo = cfg.aulas.every((a) => a.tipo);
     if (!hasTipo) cfg.aulas = defaults.aulas;
   }
-  // A turma passou de set/2026 pra mar/2027. Se a agenda salva ainda for a
-  // de 2026, troca só as datas e mantém título, descrição e materiais.
-  if (cfg.aulas.length === defaults.aulas.length && cfg.aulas.every((a) => String(a.data || '').startsWith('2026-'))) {
+  // A turma começa em 2/3/2027. Se a agenda salva for toda de antes disso,
+  // troca só as datas e mantém título, descrição e materiais.
+  const datas = cfg.aulas.map((a) => String(a.data || '')).filter(Boolean);
+  if (cfg.aulas.length === defaults.aulas.length && datas.length > 0 && datas.every((d) => d < '2027-03-01')) {
     cfg.aulas = cfg.aulas.map((a, i) => ({...a, data: defaults.aulas[i].data}));
     cfg.calendario = defaults.calendario;
   }
