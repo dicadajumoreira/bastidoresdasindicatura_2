@@ -26,7 +26,7 @@ const BsHero = () => (
     <div className="bs-hero-text">
       <div className="bs-hero-eyebrow">
         <span className="bs-rule"></span>
-        <span className="bs-eyebrow">Mentoria executiva · Turma 01 · 2026</span>
+        <span className="bs-eyebrow">Mentoria executiva · Turma 01 · 2027</span>
       </div>
 
       <h1 className="bs-hero-title">

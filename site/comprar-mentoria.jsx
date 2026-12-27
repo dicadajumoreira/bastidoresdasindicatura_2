@@ -72,7 +72,7 @@
           </a>
           <div className="cmp-brand">
             <span className="cmp-brand-l1">Bastidores da Sindicatura</span>
-            <span className="cmp-brand-l2">Mentoria · Turma 01 · 2026</span>
+            <span className="cmp-brand-l2">Mentoria · Turma 01 · 2027</span>
           </div>
         </header>
 

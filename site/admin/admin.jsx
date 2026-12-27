@@ -4157,7 +4157,7 @@ function buildMaterialHtml(m) {
         <hr style="border:none;border-top:1px dashed #E8E2D8;margin:24px 0">
         <p style="font-family:'Bodoni Moda',Georgia,serif;font-style:italic;font-size:18px;color:#1A1C29;margin:0 0 8px">P.S.</p>
         <p style="font-size:14px;line-height:1.6;color:#1A1C29;margin:0 0 16px">
-          Se quiser ir além dos materiais, conheça a <strong>Mentoria Bastidores da Sindicatura.</strong> Turma 01 começa em setembro de 2026, com vagas limitadas.
+          Se quiser ir além dos materiais, conheça a <strong>Mentoria Bastidores da Sindicatura.</strong> Turma 01 começa em março de 2027, com vagas limitadas.
         </p>
         <p style="margin:0 0 8px">
           <a href="https://bastidoresdasindicatura.com.br/#vagas" style="color:#B89579;font-weight:600">Conhecer a Mentoria</a>
@@ -4430,14 +4430,14 @@ const MENTORIA_INVITE_HTML = `<table cellpadding="0" cellspacing="0" border="0" 
     <table cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:560px;background:#F7F5F2">
       <tr><td style="padding:32px 40px 18px;border-bottom:1px solid #E8E2D8">
         <p style="margin:0;font-family:'Bodoni Moda',Georgia,serif;font-style:italic;font-size:20px;color:#1A1C29;letter-spacing:-.01em">Bastidores da Sindicatura</p>
-        <p style="margin:6px 0 0;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#B89579;font-weight:600">Mentoria · Turma 01 · 2026</p>
+        <p style="margin:6px 0 0;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#B89579;font-weight:600">Mentoria · Turma 01 · 2027</p>
       </td></tr>
       <tr><td style="padding:40px">
         <p style="margin:0 0 6px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#B89579;font-weight:700">Aplicações abertas</p>
         <h1 style="font-family:'Bodoni Moda',Georgia,serif;font-weight:400;font-size:34px;line-height:1.05;margin:0 0 18px;color:#1A1C29">{{nome}}, quero te ver <em>dentro</em>.</h1>
 
         <p style="font-size:16px;line-height:1.6;color:#1A1C29;margin:0 0 16px">
-          A <strong>Turma 01 da Mentoria Bastidores da Sindicatura</strong> começa em <strong>setembro de 2026</strong>. Doze encontros ao vivo comigo, uma comunidade pequena que se conhece e um método estruturado pra <em>profissionalizar a gestão de vez</em>.
+          A <strong>Turma 01 da Mentoria Bastidores da Sindicatura</strong> começa em <strong>março de 2027</strong>. Doze encontros ao vivo comigo, uma comunidade pequena que se conhece e um método estruturado pra <em>profissionalizar a gestão de vez</em>.
         </p>
 
         <p style="font-size:16px;line-height:1.6;color:#1A1C29;margin:0 0 16px">
@@ -4473,7 +4473,7 @@ const MENTORIA_INVITE_HTML = `<table cellpadding="0" cellspacing="0" border="0" 
           <li>Você faz a aplicação no formulário</li>
           <li>Nossa equipe entra em contato pra uma conversa rápida</li>
           <li>Confirmada a vaga, você recebe as instruções pra pagamento</li>
-          <li>Em setembro de 2026 começamos ao vivo</li>
+          <li>Em março de 2027 começamos ao vivo</li>
         </ol>
 
         <p style="font-family:'Bodoni Moda',Georgia,serif;font-style:italic;font-size:18px;color:#B89579;margin:32px 0 0;text-align:center;line-height:1.4">
@@ -4513,7 +4513,7 @@ const MENTORIA_COLD_HTML = `<table cellpadding="0" cellspacing="0" border="0" wi
     <table cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:560px;background:#F7F5F2">
       <tr><td style="padding:32px 40px 18px;border-bottom:1px solid #E8E2D8">
         <p style="margin:0;font-family:'Bodoni Moda',Georgia,serif;font-style:italic;font-size:20px;color:#1A1C29;letter-spacing:-.01em">Bastidores da Sindicatura</p>
-        <p style="margin:6px 0 0;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#B89579;font-weight:600">Mentoria · Turma 01 · 2026</p>
+        <p style="margin:6px 0 0;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#B89579;font-weight:600">Mentoria · Turma 01 · 2027</p>
       </td></tr>
       <tr><td style="padding:40px">
         <p style="margin:0 0 6px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#B89579;font-weight:700">Aplicações abertas</p>
@@ -4530,7 +4530,7 @@ const MENTORIA_COLD_HTML = `<table cellpadding="0" cellspacing="0" border="0" wi
         <p style="font-family:'Bodoni Moda',Georgia,serif;font-style:italic;font-size:22px;color:#1A1C29;margin:32px 0 12px">O que é a Mentoria</p>
 
         <p style="font-size:16px;line-height:1.6;color:#1A1C29;margin:0 0 16px">
-          A <strong>Turma 01 da Mentoria Bastidores da Sindicatura</strong> começa em <strong>setembro de 2026</strong>. Doze encontros ao vivo comigo, uma comunidade pequena que se conhece e um método estruturado pra <em>profissionalizar a gestão de vez</em>.
+          A <strong>Turma 01 da Mentoria Bastidores da Sindicatura</strong> começa em <strong>março de 2027</strong>. Doze encontros ao vivo comigo, uma comunidade pequena que se conhece e um método estruturado pra <em>profissionalizar a gestão de vez</em>.
         </p>
 
         <p style="font-size:16px;line-height:1.6;color:#1A1C29;margin:0 0 16px">
@@ -4562,7 +4562,7 @@ const MENTORIA_COLD_HTML = `<table cellpadding="0" cellspacing="0" border="0" wi
           <li>Você faz a aplicação no formulário</li>
           <li>Nossa equipe entra em contato pra uma conversa rápida</li>
           <li>Confirmada a vaga, você recebe as instruções pra pagamento</li>
-          <li>Em setembro de 2026 começamos ao vivo</li>
+          <li>Em março de 2027 começamos ao vivo</li>
         </ol>
 
         <p style="font-family:'Bodoni Moda',Georgia,serif;font-style:italic;font-size:18px;color:#B89579;margin:32px 0 0;text-align:center;line-height:1.4">

@@ -279,7 +279,7 @@ function leadEmail(lead, info, unsubscribeUrl) {
     <hr style="border:none;border-top:1px dashed #E8E2D8;margin:32px 0">
     <p style="font-family:'Bodoni Moda',Georgia,serif;font-style:italic;font-size:18px;color:#1A1C29;margin:0 0 8px">P.S.</p>
     <p style="font-size:14px;line-height:1.6;color:#1A1C29;margin:0 0 16px">
-      Se quiser ir além do material, conheça a <strong>Mentoria Bastidores da Sindicatura.</strong> Turma 01 começa em setembro de 2026, vagas limitadas.
+      Se quiser ir além do material, conheça a <strong>Mentoria Bastidores da Sindicatura.</strong> Turma 01 começa em março de 2027, vagas limitadas.
     </p>
     <p style="margin:0 0 8px">
       <a href="${SITE}/#vagas" style="color:#B89579;font-weight:600">Conhecer a Mentoria</a>
