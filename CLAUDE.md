@@ -23,20 +23,20 @@ Site institucional + sistema de captura de leads do **Bastidores da Sindicatura*
 
 ### 1. Política de privacidade em TODO formulário de captura
 
-**Toda página com formulário que captura dados pessoais DEVE ter, logo abaixo do botão de envio**, o consentimento:
+**Toda página com formulário que captura dados pessoais DEVE ter, logo abaixo do botão de envio**, o consentimento (o modelo no ar é o da Mentoria, em `site/bs-form.jsx`):
 
 > Ao se inscrever você aceita a [política de privacidade](/politica-de-privacidade/).
 
 Padrão de markup:
 
 ```jsx
-<p className="ck-micro" style={{marginTop: 6}}>
+<p className="bs-form-micro" style={{marginTop: 6}}>
   Ao se inscrever você aceita a{' '}
   <a href="/politica-de-privacidade/" style={{color: 'var(--sand)', textDecoration: 'underline'}}>política de privacidade</a>.
 </p>
 ```
 
-Páginas que entregam material via download direto (sem capturar dados) não precisam. Página de sorteio usa variação estendida com o regulamento (foi assim no do MBA):
+Página sem captura de dados não precisa. Página de sorteio usa variação estendida com o regulamento (foi assim no do MBA):
 
 > Ao se inscrever você aceita o [regulamento do sorteio](/regulamento-mba/) e a [política de privacidade](/politica-de-privacidade/).
 
@@ -99,21 +99,23 @@ e logo antes de `</body>`:
 
 ### 9. Novo material = atualizar Área de Membros E rascunhos de e-mail
 
-**Guia novo sai só na Biblioteca** (decisão da Juliana, dez/2026). Não criar mais página gratuita com formulário. As que já existem continuam no ar.
+**Nenhum guia sai de graça** (decisão da Juliana, 27/dez/2026). Os formulários que entregavam PDF foram encerrados. As 14 páginas continuam no ar, só com a compra da Biblioteca, e guia novo sai direto na Biblioteca, sem página própria. Não escrever "grátis", "gratuito" nem "baixe" em página, e-mail ou imagem de compartilhamento.
 
-**Toda página de guia oferece a compra da Biblioteca inteira:** `<BsBibliotecaLink />` como primeira coisa dentro de `.ck-root` (faixa abaixo do menu) e `<BsBiblioteca atual="<slug>" />` depois do formulário. Os dois vêm de `site/bs-biblioteca.jsx` (preços na tela em `BIBLIOTECA_PRECO`). O botão leva a `/premium/?plano=basico` ou `?plano=plus`, que já chega com a compra aberta. Quem está com a conta aberta vai pra aba Planos.
+**Quem já tinha pedido um guia continua com ele aberto** na Área de Membros. Quem diz isso é a `origem` do cadastro antigo combinada com o `landing` do item em `MATERIAIS`: não apagar nenhum dos dois, nem o PDF em `/vault/`.
+
+**Toda página de guia oferece a compra da Biblioteca inteira:** `<BsBibliotecaLink />` como primeira coisa dentro de `.ck-root` (faixa abaixo do menu), `<BsCompraGuia atual="<slug>" />` ao lado do título (cartão com a capa) e `<BsBiblioteca atual="<slug>" />` depois. Os três vêm de `site/bs-biblioteca.jsx` (preços na tela em `BIBLIOTECA_PRECO`). O botão leva a `/premium/?plano=basico` ou `?plano=plus`, que já chega com a compra aberta. Quem está com a conta aberta vai pra aba Planos.
 
 **Regra invioável:** toda vez que um guia novo for publicado, OBRIGATORIAMENTE atualizar estes QUATRO lugares:
 
 1. **Array `MATERIAIS`** em `site/membros/index.html` — adicionar entry no topo (mais recentes primeiro) com `{volume, eyebrow, titulo, desc, pdf, landing, tags}`. É a fonte da verdade do painel da Área de Membros.
 
-2. **`MATERIAL_BROADCASTS`** em `site/admin/admin.jsx` — adicionar rascunho de e-mail marketing pra base (título direto, desc em 3 frases, botão pra `/premium/`). Todo material publicado precisa ter rascunho pronto pra disparo.
+2. **`MATERIAL_BROADCASTS`** em `site/admin/admin.jsx` — adicionar rascunho de e-mail marketing pra base (título direto, desc em 3 frases). O botão pra `/premium/` e a frase sobre a Biblioteca já vêm prontos em `buildMaterialHtml`. Todo material publicado precisa ter rascunho pronto pra disparo.
 
 3. **`MEMBROS_INVITE_HTML`** em `site/admin/admin.jsx` — atualizar a lista de materiais dentro do e-mail de convite pra Área de Membros (bloco "O que tem dentro"). Mover o novo material pro bloco "Novidades" no topo se for lançamento recente.
 
 4. **Vitrines do site** — `CATALOGO` em `site/premium/index.html` e capa em `site/vault/thumbs/<slug>.jpg` (400x566). A prateleira da página inicial (`GUIAS` em `site/bs-guias.jsx`) é só dos guias que têm página própria.
 
-**Como cadastrar:** o modelo é a série **IA na Vida Real**: ChatGPT, Volume 01 (`IA01`, `/vault/ia-na-vida-real-chatgpt.pdf`), Claude, Volume 02 (`IA02`, `/vault/ia-na-vida-real-claude.pdf`), e Gemini, Volume 03 (`IA03`, `/vault/ia-na-vida-real-gemini.pdf`). A série tem numeração própria (`IA01`, `IA02`...), separada dos volumes dos Bastidores, e o texto da etiqueta na capa vai em `selo`. O item em `MATERIAIS` fica **sem `landing`** (só abre pra quem tem o Premium), não entra em `submit.mjs`, `email-resend.mjs`, `sitemap.xml`, `PRONTAS` nem em `GUIAS`, e o rascunho de e-mail aponta pra `/premium/`. Continua obrigatório: `MATERIAIS`, `CATALOGO`, capa, rascunho e convite.
+**Como cadastrar:** o modelo é a série **IA na Vida Real**: ChatGPT, Volume 01 (`IA01`, `/vault/ia-na-vida-real-chatgpt.pdf`), Claude, Volume 02 (`IA02`, `/vault/ia-na-vida-real-claude.pdf`), e Gemini, Volume 03 (`IA03`, `/vault/ia-na-vida-real-gemini.pdf`). A série tem numeração própria (`IA01`, `IA02`...), separada dos volumes dos Bastidores, e o texto da etiqueta na capa vai em `selo`. O item em `MATERIAIS` fica **sem `landing`** (só abre pra quem tem o Premium), não entra em `sitemap.xml`, `PRONTAS` nem em `GUIAS`, e o rascunho de e-mail já aponta pra `/premium/`. Continua obrigatório: `MATERIAIS`, `CATALOGO`, capa, rascunho e convite.
 
 **Nunca escrever quantos guias existem** (pedido da Juliana): em página, e-mail, painel do membro ou checkout é "os guias", "todos os guias", sem número. Assim nada fica desatualizado a cada lançamento. Conferir com `grep -rnE "[0-9]+ (guias|materiais|PDFs)|Todos os [0-9]+" site netlify` e olhar também a descrição dos produtos na Stripe, que aparece na tela de pagamento.
 
@@ -148,24 +150,12 @@ Se um material for publicado sem essas 4 atualizações: a Área de Membros vai 
 
 | Página | Origem | Endpoint |
 |--|--|--|
-| `/checklist/` | `checklist` | submit.mjs |
-| `/ebook-ia/` | `ebook-ia` | submit.mjs |
-| `/sindico-profissional/` | `sindico-profissional` | submit.mjs |
-| `/sobrevivencia-whatsapp/` | `sobrevivencia-whatsapp` | submit.mjs |
-| `/50-frases/` | `50-frases` | submit.mjs |
-| `/nr1/` | `nr1` | submit.mjs |
-| `/conflitos/` | `conflitos` | submit.mjs |
-| `/saude-mental/` | `saude-mental` | submit.mjs |
-| `/gestao-sob-ataque/` | `gestao-sob-ataque` | submit.mjs |
-| `/terceirizados/` | `terceirizados` | submit.mjs |
-| `/carregadores/` | `carregadores` | submit.mjs |
-| `/lgpd/` | `lgpd` | submit.mjs |
-| `/reforma-tributaria/` | `reforma-tributaria` | submit.mjs |
-| `/reputacao-sindico/` | `reputacao-sindico` | submit.mjs |
 | `/comprar-experience/` | `mentoria-paga` | stripe-webhook.mjs |
 | `/comprar-executive/` | `mentoria-paga` | stripe-webhook.mjs |
 | `/premium/` | `biblioteca-premium` | stripe-webhook.mjs (produto: premium-biblioteca) |
 | Home (mentoria) | `mentoria` | submit.mjs (via bs-form.jsx) |
+
+As 14 páginas de guia (`/checklist/`, `/ebook-ia/`, `/sindico-profissional/`, `/sobrevivencia-whatsapp/`, `/50-frases/`, `/nr1/`, `/conflitos/`, `/saude-mental/`, `/gestao-sob-ataque/`, `/terceirizados/`, `/carregadores/`, `/lgpd/`, `/reforma-tributaria/`, `/reputacao-sindico/`) tinham formulário até 27/dez/2026. A origem de cada uma é o próprio nome do endereço e continua no banco, no painel e nos filtros de disparo, mas o `submit.mjs` responde 410 pra cadastro novo.
 
 A Série Arquétipos (bombeiro / político / solitário / burocrata / estrategista / sargento) e o quiz foram **descontinuados em dez/2026**. As landings e o quiz foram removidos; cada URL antiga redireciona 301 pra `/premium/`. As origens continuam no `ORIGEM_ORDER` do admin pro histórico de leads antigos continuar legível, mas o `submit.mjs` não aceita mais essas origens em novos cadastros.
 
@@ -177,7 +167,7 @@ Lista completa de origens válidas em `netlify/functions/submit.mjs` — `VALID_
 
 ## Biblioteca Premium (produto intermediário)
 
-Produto de ticket médio entre o grátis (PDFs individuais) e a Mentoria (R$ 4.997+). **Página de venda:** `/premium/` · **Entrega:** 1 ano de acesso a todos os guias na Área de Membros (os que também têm página gratuita + os da série IA na Vida Real, só da Biblioteca) + todo guia novo lançado nesse período.
+Produto de entrada, antes da Mentoria (R$ 4.997+). **Página de venda:** `/premium/` · **Entrega:** 1 ano de acesso a todos os guias na Área de Membros + todo guia novo lançado nesse período.
 
 **Dois tiers (desde dez/2026):**
 - **Básico** — R$ 97 cartão ou R$ 87,30 Pix (10% off) — biblioteca + atualizações + certificado futuro.
@@ -232,7 +222,7 @@ Reaproveita a `STRIPE_SECRET_KEY` já configurada.
 - Quem compra antes de 4/3/2027 entra na hora, mas o ano só conta a partir desse dia.
 - Quem renova antes de vencer soma 1 ano ao fim do atual. No Plus, o prazo sempre comporta 12 encontros.
 - No lead e no índice ficam `premiumExpiresAt` (biblioteca) e `plusExpiresAt` (encontros). O índice guarda as datas cruas e `findLeadByEmail` devolve o que está valendo hoje (`premium`, `premiumTier`, `premiumExpired`). Endpoint novo deve ler dali, nunca do campo cru.
-- Vencido: a conta continua, só com os guias pedidos nos formulários.
+- Vencido: a conta continua, só com os guias que a pessoa tinha pedido quando havia formulário.
 - Pagamento único, sem cobrança automática. `premium-aviso-renovacao-background.mjs` (agendada, 9h de Brasília) avisa por e-mail 30 dias antes, uma vez por vencimento (store `premium-avisos`).
 - Campos de acesso, pagamento e status só são escritos pelo sistema. O `submit.mjs` ignora esses nomes se vierem num formulário (`CAMPOS_DO_SISTEMA`): campo novo desse tipo entra na lista.
 
@@ -250,19 +240,18 @@ Coletivos, on-line pelo Microsoft Teams, toda primeira quinta-feira do mês, às
 
 ### Vault (PDFs na pasta /vault/) + redirect dos links antigos (dez/2026)
 
-A partir de dez/2026, os 14 PDFs **sellable** (os que a Biblioteca Premium vende) vivem em `site/vault/<slug>.pdf`. Os links antigos `/{slug}/material.pdf` dos 14 foram redirecionados pra `/premium/` (302) em `netlify.toml`. Isso fecha a torneira do link público: quem não é lead/membro cai na venda.
+A partir de dez/2026, os PDFs que a Biblioteca Premium vende vivem em `site/vault/<slug>.pdf`. Os links antigos `/{slug}/material.pdf` dos 14 foram redirecionados pra `/premium/` (302) em `netlify.toml`. Isso fecha a torneira do link público: quem não é lead/membro cai na venda.
 
-**O que entrega grátis continua funcionando:**
-- As 14 landings (`/checklist/`, `/lgpd/`, etc.) seguem com formulário de captura. Após preencher, a landing chama `window.location.href = '/vault/<slug>.pdf'` pra entregar o PDF.
-- `email-resend.mjs` MATERIALS também aponta pra `/vault/<slug>.pdf` nos e-mails de boas-vindas.
-- Área de Membros (`site/membros/index.html` MATERIAIS) aponta pra `/vault/<slug>.pdf`.
+**Quem abre os PDFs:** só a Área de Membros (`MATERIAIS` em `site/membros/index.html` aponta pra `/vault/<slug>.pdf`). Nenhuma página pública, formulário ou e-mail leva ao arquivo. O `/vault/*` sai com `X-Robots-Tag: noindex`.
+
+**Checklist em página inteira:** `site/checklist/material.html` é só o arquivo de origem do PDF. A publicação deixa ele de fora e o endereço redireciona 301 pra `/premium/`.
 
 **Exceções (NÃO redirecionadas, ficam em `/{slug}/material.pdf` normal):**
 - `/mba/material.pdf` — apresentação do MBA (link de e-mails já enviados; a página `/mba/` foi encerrada)
 
 **Modelo de segurança:** security by obscurity. Quem souber o path `/vault/<slug>.pdf` pode baixar. Suficiente pra evitar compartilhamento casual e tirar os links do Google/OG previews. Se um dia precisar hardening forte, trocar por function que serve PDF com auth JWT.
 
-**Ao adicionar material novo sellable:** colocar o PDF em `site/vault/<slug>.pdf` (NÃO em `site/<slug>/material.pdf`), atualizar `email-resend.mjs` MATERIALS pra `/vault/<slug>.pdf`, e adicionar redirect no `netlify.toml` de `/{slug}/material.pdf` → `/premium/` (302) se o caminho antigo ainda for linkável de algum lugar.
+**Ao adicionar guia novo:** colocar o PDF em `site/vault/<slug>.pdf` (NÃO em `site/<slug>/material.pdf`) e seguir os quatro lugares da regra 9.
 
 ## Stripe (pagamento da Mentoria)
 

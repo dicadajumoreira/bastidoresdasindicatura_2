@@ -4131,65 +4131,51 @@ const MentoriaPanel = ({onLogout, onBackToOverview, leadsAll, leadsLoading, onRe
    BROADCAST PANEL — disparo de e-mail pros leads
    ============================================================ */
 
-// Templates de materiais (rascunhos prontos). Pra cada material publicado,
-// um e-mail pré-formatado que convida quem AINDA NÃO baixou a pegar.
-// Quando você publicar um novo material, basta adicionar uma entrada aqui
-// e ele já aparece na lista de rascunhos disponíveis.
+// Rascunhos prontos, um por guia. Os guias saem só pela Biblioteca: o botão do
+// e-mail e a frase que explica isso ficam em buildMaterialHtml, iguais pra todos.
+// Guia novo é uma entrada aqui, e ele já aparece na lista do painel.
 const MATERIAL_BROADCASTS = [
-  // Os guias da série IA na Vida Real são só da Biblioteca: não têm página gratuita, o botão leva pra venda.
   {
     origem: 'ia-na-vida-real-gemini',
     nome: 'Gemini · IA na Vida Real, Volume 03',
     eyebrow: 'Guia novo na Biblioteca · Gemini',
     titulo: 'Gemini para transformar informação dispersa em rotina organizada.',
-    desc: 'Este é para quem perde tempo procurando e-mail, documento e compromisso em lugares diferentes. São 22 capítulos, boa parte deles sobre usar o Gemini junto com o Gmail, a Agenda, o Drive e as planilhas do Google, mais 216 pedidos prontos para copiar e um desafio de 30 dias. Ele faz parte da Biblioteca Premium: se você já tem a sua, é só entrar na Área de Membros que ele está lá.',
-    landingPath: '/premium/',
-    ctaLabel: 'Conhecer a Biblioteca',
+    desc: 'Este é para quem perde tempo procurando e-mail, documento e compromisso em lugares diferentes. São 22 capítulos, boa parte deles sobre usar o Gemini junto com o Gmail, a Agenda, o Drive e as planilhas do Google, mais 216 pedidos prontos para copiar e um desafio de 30 dias.',
   },
   {
     origem: 'ia-na-vida-real-claude',
     nome: 'Claude · IA na Vida Real, Volume 02',
     eyebrow: 'Guia novo na Biblioteca · Claude',
     titulo: 'Claude para transformar suas ideias em algo útil.',
-    desc: 'Este é para quem tem muita ideia e pouco tempo para tirar do papel. São 22 capítulos, um deles só sobre gestão condominial, 216 pedidos prontos para copiar e um desafio de 30 dias para sair com um projeto pronto. Ele faz parte da Biblioteca Premium: se você já tem a sua, é só entrar na Área de Membros que ele está lá.',
-    landingPath: '/premium/',
-    ctaLabel: 'Conhecer a Biblioteca',
+    desc: 'Este é para quem tem muita ideia e pouco tempo para tirar do papel. São 22 capítulos, um deles só sobre gestão condominial, 216 pedidos prontos para copiar e um desafio de 30 dias para sair com um projeto pronto.',
   },
   {
     origem: 'ia-na-vida-real-chatgpt',
     nome: 'ChatGPT · IA na Vida Real, Volume 01',
     eyebrow: 'Guia novo na Biblioteca · ChatGPT',
     titulo: 'ChatGPT para recuperar o controle do seu tempo.',
-    desc: 'Escrevi este guia para quem já perdeu tempo demais com tarefa que não deveria ocupar o dia inteiro. São 22 capítulos, um deles só para síndicos, 216 pedidos prontos para copiar e um desafio de 30 dias. Ele faz parte da Biblioteca Premium: se você já tem a sua, é só entrar na Área de Membros que ele está lá.',
-    landingPath: '/premium/',
-    ctaLabel: 'Conhecer a Biblioteca',
+    desc: 'Escrevi este guia para quem já perdeu tempo demais com tarefa que não deveria ocupar o dia inteiro. São 22 capítulos, um deles só para síndicos, 216 pedidos prontos para copiar e um desafio de 30 dias.',
   },
   {
     origem: 'reforma-tributaria',
     nome: 'Reforma Tributária nos Condomínios',
-    eyebrow: 'Guia gratuito · Reforma Tributária',
-    titulo: 'Um guia gratuito para entender a Reforma Tributária no seu condomínio.',
+    eyebrow: 'Volume 20 · Guia técnico',
+    titulo: 'O que a Reforma Tributária muda no seu condomínio.',
     desc: 'Preparei um material prático em PDF para síndicos, administradoras, contadores e conselheiros. O que muda na prática, o que já está valendo e o que ainda depende de regulamentação. Sem juridiquês, com o que você precisa saber antes da próxima assembleia.',
-    landingPath: '/reforma-tributaria/',
-    ctaLabel: 'Baixar o guia em PDF',
   },
   {
     origem: 'reputacao-sindico',
     nome: 'Reputação do Síndico',
-    eyebrow: 'Guia gratuito · Reputação do síndico',
-    titulo: 'Um guia gratuito para proteger sua reputação como síndico.',
+    eyebrow: 'Volume 21 · Guia da carreira',
+    titulo: 'Um guia para proteger sua reputação como síndico.',
     desc: 'Preparei um material prático em PDF para síndicos que querem crescer na carreira sem perder autoridade, credibilidade e mercado. 18 capítulos sobre o que corrói a reputação (comunicação, registro, WhatsApp, prestação de contas, conselho, favorecimento) com 5 testes diagnósticos, diagnóstico completo de risco e plano de ação de 30 dias.',
-    landingPath: '/reputacao-sindico/',
-    ctaLabel: 'Baixar o guia em PDF',
   },
   {
     origem: 'lgpd',
     nome: 'LGPD em Condomínios',
-    eyebrow: 'Guia gratuito · LGPD em condomínios',
+    eyebrow: 'Volume 19 · Guia definitivo',
     titulo: 'LGPD. O manual de quem vive a Sindicatura.',
-    desc: 'Preparei um material prático em PDF para síndicos, administradoras e conselheiros. 16 capítulos e 25 falhas mapeadas em cinco áreas críticas — cadastro, portaria, câmeras, comunicação e fornecedor. Sem juridiquês, com o que você precisa olhar, cobrar e documentar antes que o vazamento bata na porta da assembleia.',
-    landingPath: '/lgpd/',
-    ctaLabel: 'Baixar o guia em PDF',
+    desc: 'Preparei um material prático em PDF para síndicos, administradoras e conselheiros. 16 capítulos e 25 falhas mapeadas em cinco áreas críticas: cadastro, portaria, câmeras, comunicação e fornecedor. Sem juridiquês, com o que você precisa olhar, cobrar e documentar antes que o vazamento bata na porta da assembleia.',
   },
   {
     origem: 'carregadores',
@@ -4197,17 +4183,13 @@ const MATERIAL_BROADCASTS = [
     eyebrow: 'Volume 18 · Guia prático',
     titulo: 'Carregador: O que o síndico precisa saber antes de aprovar.',
     desc: 'O carro elétrico chegou na garagem e veio com pressa. 27 capítulos + 4 modelos prontos sobre marco regulatório (NBR 17019, NBR 5410, IEC 61851-1, LIGABOM 029/2025), aprovação interna, fluxo de assembleia, checklist e termo de responsabilidade.',
-    landingPath: '/carregadores/',
-    ctaLabel: 'Baixar o guia em PDF',
   },
   {
     origem: 'terceirizados',
     nome: 'Terceirizados em Condomínios',
     eyebrow: 'Volume 17 · Guia prático',
     titulo: 'O que ninguém fiscaliza até dar problema.',
-    desc: 'Um guia prático pra o síndico evitar passivo trabalhista, falha contratual, acidente e desvio de função. 30 capítulos sobre risco, contrato, fiscalização, jornada, LGPD — mais 4 bônus práticos.',
-    landingPath: '/terceirizados/',
-    ctaLabel: 'Baixar o guia em PDF',
+    desc: 'Um guia prático pra o síndico evitar passivo trabalhista, falha contratual, acidente e desvio de função. 30 capítulos sobre risco, contrato, fiscalização, jornada e LGPD, mais 4 bônus práticos.',
   },
   {
     origem: 'saude-mental',
@@ -4215,8 +4197,6 @@ const MATERIAL_BROADCASTS = [
     eyebrow: 'Volume 08 · Guia editorial',
     titulo: 'A profissão que todo mundo cobra mas poucos compreendem.',
     desc: 'Um guia sobre o custo emocional invisível da profissão, com 10 capítulos, autoavaliação com +50 itens e plano de ação de 30 dias.',
-    landingPath: '/saude-mental/',
-    ctaLabel: 'Baixar o guia em PDF',
   },
   {
     origem: 'gestao-sob-ataque',
@@ -4224,8 +4204,6 @@ const MATERIAL_BROADCASTS = [
     eyebrow: 'Volume 09 · Guia editorial',
     titulo: 'Quando a oposição saudável vira sabotagem.',
     desc: '20 capítulos pra atravessar boatos, grupos inflamados e tentativas de destituição. Com 10 modelos prontos de resposta e checklist de proteção da gestão.',
-    landingPath: '/gestao-sob-ataque/',
-    ctaLabel: 'Baixar o guia em PDF',
   },
   {
     origem: 'conflitos',
@@ -4233,8 +4211,6 @@ const MATERIAL_BROADCASTS = [
     eyebrow: 'Volume 07 · Guia editorial',
     titulo: 'O que ninguém te conta sobre conflito no condomínio.',
     desc: 'Os casos mais absurdos de conflito real em condomínio, com método pra desarmar antes de virarem crise.',
-    landingPath: '/conflitos/',
-    ctaLabel: 'Baixar o guia em PDF',
   },
   {
     origem: 'nr1',
@@ -4242,8 +4218,6 @@ const MATERIAL_BROADCASTS = [
     eyebrow: 'Volume 06 · Guia editorial',
     titulo: 'A norma que mudou o jogo da gestão de pessoas no condomínio.',
     desc: 'Tudo sobre a NR-1 aplicada à realidade condominial. O que muda na prática e como se adequar sem virar refém de auditoria.',
-    landingPath: '/nr1/',
-    ctaLabel: 'Baixar o guia em PDF',
   },
   {
     origem: '50-frases',
@@ -4251,8 +4225,6 @@ const MATERIAL_BROADCASTS = [
     eyebrow: 'Volume 05 · Guia editorial',
     titulo: 'As frases certas pra responder no condomínio.',
     desc: '50 respostas prontas para os comentários, cobranças e provocações mais comuns no dia a dia da sindicatura.',
-    landingPath: '/50-frases/',
-    ctaLabel: 'Baixar o guia em PDF',
   },
   {
     origem: 'sobrevivencia-whatsapp',
@@ -4260,35 +4232,27 @@ const MATERIAL_BROADCASTS = [
     eyebrow: 'Volume 04 · Manual',
     titulo: 'Como sobreviver ao grupo de WhatsApp do condomínio.',
     desc: 'O guia prático pra parar de ser refém do grupo. Comunicação, protocolo e quando responder (ou não).',
-    landingPath: '/sobrevivencia-whatsapp/',
-    ctaLabel: 'Baixar o manual em PDF',
   },
   {
     origem: 'checklist',
     nome: 'Checklist para Assembleias Condominiais',
-    eyebrow: 'Guia gratuito · Checklist de assembleia',
-    titulo: 'Um checklist gratuito para conduzir assembleias sem susto.',
+    eyebrow: 'Volume 01 · Checklist',
+    titulo: 'Um checklist para conduzir assembleias sem susto.',
     desc: 'Preparei um material prático em PDF para síndicos, gestores e conselheiros. Como convocar, conduzir, apurar votos e lavrar ata do jeito que a lei pede. Sem improviso, com o que você precisa antes de bater o martelo.',
-    landingPath: '/checklist/',
-    ctaLabel: 'Baixar o checklist em PDF',
   },
   {
     origem: 'ebook-ia',
     nome: 'IA aplicada aos Condomínios',
-    eyebrow: 'E-book gratuito · IA em condomínios',
-    titulo: 'Um e-book gratuito para usar IA no seu condomínio.',
-    desc: 'Preparei um material prático em PDF para síndicos, administradoras e gestores. Como aplicar Inteligência Artificial no dia a dia — comunicação, ata, resposta a morador, análise de balancete. Sem tecniquês, com casos reais e prompts prontos pra copiar e usar.',
-    landingPath: '/ebook-ia/',
-    ctaLabel: 'Baixar o e-book em PDF',
+    eyebrow: 'Volume 02 · Tecnologia',
+    titulo: 'Um e-book para usar IA no seu condomínio.',
+    desc: 'Preparei um material prático em PDF para síndicos, administradoras e gestores. Como aplicar Inteligência Artificial no dia a dia: comunicação, ata, resposta a morador, análise de balancete. Sem tecniquês, com casos reais e prompts prontos pra copiar e usar.',
   },
   {
     origem: 'sindico-profissional',
     nome: 'Síndico Profissional',
-    eyebrow: 'E-book gratuito · Síndico profissional',
-    titulo: 'Um e-book gratuito para viver da sindicatura profissional.',
-    desc: 'Preparei um material prático em PDF para quem quer se profissionalizar como síndico. Como se posicionar, precificar, prospectar condomínio e entregar valor — com método, não improviso. O que ninguém te conta antes de começar.',
-    landingPath: '/sindico-profissional/',
-    ctaLabel: 'Baixar o e-book em PDF',
+    eyebrow: 'Volume 03 · Editorial',
+    titulo: 'Um e-book para viver da sindicatura profissional.',
+    desc: 'Preparei um material prático em PDF para quem quer se profissionalizar como síndico. Como se posicionar, precificar, prospectar condomínio e entregar valor com método. O que ninguém te conta antes de começar.',
   },
 ];
 
@@ -4313,7 +4277,6 @@ const DRAFT_FOOTER_HTML = `<tr><td style="padding:20px 40px;border-top:1px solid
 
 // Constrói o HTML do e-mail pra um material, com a identidade da marca.
 function buildMaterialHtml(m) {
-  const url = `https://bastidoresdasindicatura.com.br${m.landingPath}`;
   return `<table cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#F2EFE9;font-family:Georgia,'Bodoni Moda',serif">
   <tr><td align="center" style="padding:32px 16px">
     <table cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:560px;background:#F7F5F2">
@@ -4325,9 +4288,10 @@ function buildMaterialHtml(m) {
         <p style="margin:0 0 8px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#B89579;font-weight:700">${m.eyebrow}</p>
         <h1 style="font-family:'Bodoni Moda',Georgia,serif;font-weight:400;font-size:32px;line-height:1.1;margin:0 0 18px;color:#1A1C29">Olá, {{nome}}.</h1>
         <p style="font-size:18px;line-height:1.4;color:#1A1C29;margin:0 0 18px;font-family:'Bodoni Moda',Georgia,serif;font-style:italic">${m.titulo}</p>
-        <p style="font-size:15px;line-height:1.6;color:#1A1C29;margin:0 0 28px">${m.desc}</p>
+        <p style="font-size:15px;line-height:1.6;color:#1A1C29;margin:0 0 16px">${m.desc}</p>
+        <p style="font-size:15px;line-height:1.6;color:#1A1C29;margin:0 0 28px">Ele faz parte da <strong>Biblioteca Premium</strong>: se você já tem a sua, é só entrar na Área de Membros que ele está lá.</p>
         <p style="text-align:center;margin:0 0 32px">
-          <a href="${url}" style="display:inline-block;background:#1A1C29;color:#F7F5F2;padding:16px 28px;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase">${m.ctaLabel}</a>
+          <a href="https://bastidoresdasindicatura.com.br/premium/" style="display:inline-block;background:#1A1C29;color:#F7F5F2;padding:16px 28px;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase">Conhecer a Biblioteca</a>
         </p>
         <hr style="border:none;border-top:1px dashed #E8E2D8;margin:24px 0">
         <p style="font-family:'Bodoni Moda',Georgia,serif;font-style:italic;font-size:18px;color:#1A1C29;margin:0 0 8px">P.S.</p>

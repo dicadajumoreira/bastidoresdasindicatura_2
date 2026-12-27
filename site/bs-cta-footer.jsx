@@ -107,7 +107,7 @@ const BsFooter = () => (
         </div>
         <div className="bs-footer-col">
           <span className="bs-eyebrow" style={{color: 'var(--sand)'}}>Biblioteca</span>
-          <a href="#guias">Guias gratuitos</a>
+          <a href="#guias">Guias</a>
           <a href="/premium/">Biblioteca completa</a>
           <a href="/membros/">Área de Membros</a>
         </div>

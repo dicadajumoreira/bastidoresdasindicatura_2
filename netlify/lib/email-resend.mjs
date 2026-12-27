@@ -1,7 +1,7 @@
 // Disparo de e-mails transacionais via Resend
 // Dois fluxos:
 //   1) Notificação pra Juliana quando alguém se cadastra
-//   2) Boas-vindas pro lead com link do material (quando aplicável)
+//   2) Boas-vindas pra quem se cadastrou
 //
 // Best-effort: se o Resend falhar, NÃO derruba o cadastro.
 // A chave RESEND_API_KEY é lida do ambiente do Netlify.
@@ -21,28 +21,14 @@ export function makeUnsubscribeUrl(email, type = 'transacional') {
   return `${SITE}/sair?t=${encodeURIComponent(token)}`;
 }
 
-// Mapa de origem → metadata do material entregue
-const MATERIALS = {
-  'mentoria': { nome: 'Aplicação Mentoria', flow: 'mentoria', pdf: null },
-  'checklist': { nome: 'Checklist · Como organizar uma assembleia', flow: 'material', pdf: '/vault/checklist.pdf' },
-  'ebook-ia': { nome: 'E-book · Inteligência Artificial em Condomínios', flow: 'material', pdf: '/vault/ebook-ia.pdf' },
-  'sindico-profissional': { nome: 'E-book · Síndico Profissional', flow: 'material', pdf: '/vault/sindico-profissional.pdf' },
-  'sobrevivencia-whatsapp': { nome: 'Manual · Sobrevivência ao WhatsApp do Condomínio', flow: 'material', pdf: '/vault/sobrevivencia-whatsapp.pdf' },
-  '50-frases': { nome: 'Guia · 50 Frases para responder sem perder a cabeça', flow: 'material', pdf: '/vault/50-frases.pdf' },
-  'nr1': { nome: 'Guia · NR-1 nos Condomínios', flow: 'material', pdf: '/vault/nr1.pdf' },
-  'conflitos': { nome: 'Guia · Conflitos absurdos em condomínio', flow: 'material', pdf: '/vault/conflitos.pdf' },
-  'saude-mental': { nome: 'Guia · Saúde Mental do Síndico', flow: 'material', pdf: '/vault/saude-mental.pdf' },
-  'gestao-sob-ataque': { nome: 'Guia · Gestão sob Ataque', flow: 'material', pdf: '/vault/gestao-sob-ataque.pdf' },
-  'terceirizados': { nome: 'Guia · Terceirizados em Condomínios', flow: 'material', pdf: '/vault/terceirizados.pdf' },
-  'carregadores': { nome: 'Guia · Carregadores elétricos em condomínios', flow: 'material', pdf: '/vault/carregadores.pdf' },
-  'lgpd': { nome: 'Guia · LGPD em Condomínios', flow: 'material', pdf: '/vault/lgpd.pdf' },
-  'reforma-tributaria': { nome: 'Guia · Reforma Tributária nos Condomínios', flow: 'material', pdf: '/vault/reforma-tributaria.pdf' },
-  'reputacao-sindico': { nome: 'Guia · Reputação do Síndico', flow: 'material', pdf: '/vault/reputacao-sindico.pdf' },
-  'sorteio-mba': { nome: 'Sorteio MBA IBMEC', flow: 'sorteio', pdf: null },
+// Formulários que ainda recebem cadastro
+const FORMULARIOS = {
+  'mentoria': { nome: 'Aplicação Mentoria', flow: 'mentoria' },
+  'sorteio-mba': { nome: 'Sorteio MBA IBMEC', flow: 'sorteio' },
 };
 
 function getInfo(origem) {
-  return MATERIALS[origem] || { nome: origem || 'Cadastro', flow: 'generic', pdf: null };
+  return FORMULARIOS[origem] || FORMULARIOS.mentoria;
 }
 
 function esc(s) {
@@ -78,7 +64,7 @@ export async function sendEmails(lead) {
     tasks.push(safePost({
       from: FROM,
       to: [lead.email],
-      subject: leadSubject(lead, info),
+      subject: leadSubject(info),
       html: leadEmail(lead, info, makeUnsubscribeUrl(lead.email, 'transacional')),
     }, 'lead'));
   }
@@ -112,11 +98,9 @@ async function postEmail(payload) {
 // ============================================================
 // SUBJECTS
 // ============================================================
-function leadSubject(lead, info) {
-  if (info.flow === 'mentoria') return 'Sua aplicação · Bastidores da Sindicatura';
+function leadSubject(info) {
   if (info.flow === 'sorteio') return 'Inscrição confirmada · Sorteio MBA IBMEC';
-  if (lead.perfil_nome) return `Seu perfil é O ${lead.perfil_nome} · Bastidores da Sindicatura`;
-  return `Seu guia chegou · ${info.nome}`;
+  return 'Sua aplicação · Bastidores da Sindicatura';
 }
 
 // ============================================================
@@ -186,7 +170,6 @@ function adminEmail(lead, info) {
     ['Instagram', lead.instagram],
     ['Atuação', lead.atuacao],
     ['Modalidade', lead.modalidade],
-    ['Perfil (Quiz)', lead.perfil_nome ? `${lead.perfil_nome} (${lead.perfil || ''})` : ''],
     ['Origem', info.nome],
   ].filter(([, v]) => v);
 
@@ -214,23 +197,6 @@ function leadEmail(lead, info, unsubscribeUrl) {
   const fn = firstName(lead.nome);
   const ola = fn ? `Olá, ${esc(fn)}.` : 'Olá.';
 
-  // MENTORIA — aplicação para a mentoria
-  if (info.flow === 'mentoria') {
-    return baseHtml(`
-      <h1 style="font-family:'Bodoni Moda',Georgia,serif;font-weight:400;font-size:36px;line-height:1.1;margin:0 0 24px;color:#1A1C29">${ola}</h1>
-      <p style="font-size:16px;line-height:1.6;color:#1A1C29;margin:0 0 16px">
-        Recebi sua aplicação pra <strong>Mentoria Bastidores da Sindicatura.</strong> Cada aplicação é lida pessoalmente.
-      </p>
-      <p style="font-size:16px;line-height:1.6;color:#1A1C29;margin:0 0 16px">
-        Em alguns dias eu (ou alguém do meu time) entro em contato pelo WhatsApp pra alinhar próximos passos.
-      </p>
-      <p style="font-family:'Bodoni Moda',Georgia,serif;font-style:italic;font-size:18px;line-height:1.4;color:#B89579;margin:24px 0 0">
-        O mercado ensina teoria.<br>A vida real ensina sobrevivência.
-      </p>
-      ${signature()}
-    `, unsubscribeUrl);
-  }
-
   // SORTEIO MBA
   if (info.flow === 'sorteio') {
     return baseHtml(`
@@ -254,34 +220,17 @@ function leadEmail(lead, info, unsubscribeUrl) {
     `, unsubscribeUrl);
   }
 
-  // MATERIAL (e-book / guia / arquétipo)
-  const pdfUrl = info.pdf ? `${SITE}${info.pdf}` : null;
-  const title = lead.perfil_nome
-    ? `Você é O ${esc(lead.perfil_nome)}.`
-    : 'Seu guia chegou.';
-  const intro = lead.perfil_nome
-    ? 'O guia do seu arquétipo está abaixo. Diagnóstico, ferramentas e plano de ação pra virar a chave.'
-    : `Aqui está o material que você pediu${fn ? ', ' + esc(fn) : ''}.`;
-
+  // MENTORIA
   return baseHtml(`
-    <p style="margin:0 0 6px;font-family:'Bodoni Moda',Georgia,serif;font-style:italic;font-size:15px;color:#B89579">${esc(info.nome)}</p>
-    <h1 style="font-family:'Bodoni Moda',Georgia,serif;font-weight:400;font-size:36px;line-height:1.05;margin:0 0 20px;color:#1A1C29">${title}</h1>
-    <p style="font-size:16px;line-height:1.6;color:#1A1C29;margin:0 0 28px">${intro}</p>
-    ${pdfUrl ? `
-      <p style="text-align:center;margin:0 0 32px">
-        <a href="${pdfUrl}" style="display:inline-block;background:#1A1C29;color:#F7F5F2;padding:16px 28px;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase">Abrir o guia em PDF</a>
-      </p>
-      <p style="text-align:center;margin:0 0 32px;font-size:12px;color:#8a8881">
-        Se o botão não funcionar: <a href="${pdfUrl}" style="color:#B89579">${pdfUrl}</a>
-      </p>
-    ` : ''}
-    <hr style="border:none;border-top:1px dashed #E8E2D8;margin:32px 0">
-    <p style="font-family:'Bodoni Moda',Georgia,serif;font-style:italic;font-size:18px;color:#1A1C29;margin:0 0 8px">P.S.</p>
-    <p style="font-size:14px;line-height:1.6;color:#1A1C29;margin:0 0 16px">
-      Se quiser ir além do material, conheça a <strong>Mentoria Bastidores da Sindicatura.</strong> Turma 01 começa em março de 2027, vagas limitadas.
+    <h1 style="font-family:'Bodoni Moda',Georgia,serif;font-weight:400;font-size:36px;line-height:1.1;margin:0 0 24px;color:#1A1C29">${ola}</h1>
+    <p style="font-size:16px;line-height:1.6;color:#1A1C29;margin:0 0 16px">
+      Recebi sua aplicação pra <strong>Mentoria Bastidores da Sindicatura.</strong> Cada aplicação é lida pessoalmente.
     </p>
-    <p style="margin:0 0 8px">
-      <a href="${SITE}/#vagas" style="color:#B89579;font-weight:600">Conhecer a Mentoria</a>
+    <p style="font-size:16px;line-height:1.6;color:#1A1C29;margin:0 0 16px">
+      Em alguns dias eu (ou alguém do meu time) entro em contato pelo WhatsApp pra alinhar próximos passos.
+    </p>
+    <p style="font-family:'Bodoni Moda',Georgia,serif;font-style:italic;font-size:18px;line-height:1.4;color:#B89579;margin:24px 0 0">
+      O mercado ensina teoria.<br>A vida real ensina sobrevivência.
     </p>
     ${signature()}
   `, unsubscribeUrl);

@@ -407,7 +407,7 @@
       padding-top: 14px;
     }
     .pr-compare-table {
-      width: 100%; min-width: 820px;
+      width: 100%; min-width: 700px;
       border-collapse: collapse;
       font-size: 14px;
       color: var(--graphite, #1A1C29);
@@ -420,6 +420,7 @@
       background: #FBF8F2;
     }
     .pr-compare-table thead th.pr-compare-first { background: transparent; }
+    .pr-compare-table th:not(:first-child) { width: 21%; }
     .pr-compare-table thead th.pr-compare-highlight {
       background: #F3EADE;
       position: relative;
@@ -478,8 +479,8 @@
       color: rgba(26,28,41,0.45);
     }
     .pr-compare-table tbody td.pr-compare-highlight,
-    .pr-compare-table tbody tr td:nth-child(3),
-    .pr-compare-table tbody tr td:nth-child(4) {
+    .pr-compare-table tbody tr td:nth-child(2),
+    .pr-compare-table tbody tr td:nth-child(3) {
       background: rgba(243,234,222,0.4);
     }
     .pr-compare-cta-row td {
@@ -640,8 +641,8 @@
 
     const FAQ = [
       {q: 'Qual a diferença entre Básico e Plus?', a: 'No Básico (R$ 97) você tem 1 ano de acesso a todos os guias e a cada guia novo que eu lançar nesse período. No Plus (R$ 197), além disso tem 12 encontros on-line, ao vivo, comigo e convidados, um por mês, sempre na primeira quinta-feira, às 8h (60 minutos cada), a partir de 4 de março de 2027, e o grupo VIP no WhatsApp. A gravação e o material de apoio entram na Área de Membros em até 72 horas. Se depois você quiser subir do Básico pro Plus, é só entrar na Área de Membros e pagar a diferença: os 12 encontros contam a partir dali.'},
-      {q: 'Já baixei alguns PDFs gratuitamente. Vale a pena pagar?', a: 'Depende. Os PDFs que você já baixou continuam seus. Quem paga quer o resto da coleção e os guias novos, que agora saem só na Biblioteca. Fica tudo num lugar com login, sem preencher formulário a cada guia.'},
-      {q: 'Quanto tempo dura o acesso?', a: (ANTES_DO_INICIO ? 'Cada compra dá 1 ano de acesso. Você entra na hora, e o ano só começa a contar em 4 de março de 2027. ' : 'Cada compra dá 1 ano de acesso, contado do dia do pagamento. ') + 'É pagamento único, sem cobrança automática: 30 dias antes de vencer eu aviso por e-mail e você decide se renova. Renovando antes, o novo ano começa quando o atual termina. Se não renovar, sua conta continua, com os guias que você pediu pelos formulários do site, e os PDFs que você já baixou são seus.'},
+      {q: 'Já tenho alguns guias. Vale a pena pagar?', a: 'Depende. O que você já pediu pelo site continua seu e aberto na sua conta. A Biblioteca abre o resto da coleção e os guias novos, que agora saem só por lá.'},
+      {q: 'Quanto tempo dura o acesso?', a: (ANTES_DO_INICIO ? 'Cada compra dá 1 ano de acesso. Você entra na hora, e o ano só começa a contar em 4 de março de 2027. ' : 'Cada compra dá 1 ano de acesso, contado do dia do pagamento. ') + 'É pagamento único, sem cobrança automática: 30 dias antes de vencer eu aviso por e-mail e você decide se renova. Renovando antes, o novo ano começa quando o atual termina. Se não renovar, sua conta continua e os PDFs que você já baixou são seus. O que fecha é a biblioteca, até você voltar.'},
       {q: 'Como funcionam os encontros do Plus?', a: 'São 12 encontros, um por mês, 100% on-line e ao vivo pelo Microsoft Teams. São coletivos, comigo e convidados, toda primeira quinta-feira do mês, às 8h da manhã (horário de Brasília). O primeiro é em 4 de março de 2027. Cada um dura 60 minutos e tem um tema específico. A gravação e o material de apoio ficam na Área de Membros em até 72 horas depois do encontro. Se você faltar, vê depois.'},
       {q: 'Posso pedir reembolso?', a: 'Garantia de 7 dias. Se não gostar, manda um e-mail pra contato@dicadajumoreira.com.br e eu devolvo tudo.'},
       {q: 'Como funciona o pagamento?', a: 'Via Stripe, o processador do Shopify e vários outros. O cartão libera assim que o pagamento é aprovado.', comPix: 'Via Stripe, o processador do Shopify e vários outros. Pix libera na hora com 10% off. Cartão libera assim que o pagamento é aprovado.'},
@@ -886,11 +887,6 @@
                 <thead>
                   <tr>
                     <th className="pr-compare-first"></th>
-                    <th>
-                      <span className="pr-compare-eyebrow">Grátis</span>
-                      <span className="pr-compare-name">Guias avulsos</span>
-                      <span className="pr-compare-price">R$ 0</span>
-                    </th>
                     <th className="pr-compare-highlight">
                       <span className="pr-compare-eyebrow">Biblioteca</span>
                       <span className="pr-compare-name">Básico</span>
@@ -912,18 +908,17 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <tr><td>Guias em PDF</td><td>Só o que você baixar</td><td>Todos</td><td>Todos</td><td>Todos</td></tr>
-                  <tr><td>Tempo de acesso</td><td>O PDF baixado é seu</td><td>1 ano</td><td>1 ano</td><td>Sem prazo no conteúdo da turma</td></tr>
-                  <tr><td>Guias novos lançados no período</td><td className="is-off">—</td><td>Sim</td><td>Sim</td><td>Sim</td></tr>
-                  <tr><td>Biblioteca com login e organização</td><td className="is-off">—</td><td>Sim</td><td>Sim</td><td>Sim</td></tr>
-                  <tr><td>Certificado de participação</td><td className="is-off">—</td><td>Em breve</td><td>Em breve</td><td>Sim</td></tr>
-                  <tr><td>Encontro mensal on-line e ao vivo, com convidados (1ª quinta-feira do mês, 8h, a partir de março/2027)</td><td className="is-off">—</td><td className="is-off">—</td><td>12 encontros on-line</td><td>12 encontros on-line</td></tr>
-                  <tr><td>Grupo VIP no WhatsApp</td><td className="is-off">—</td><td className="is-off">—</td><td>Sim</td><td>Sim</td></tr>
-                  <tr><td>Aulas em pequenos grupos</td><td className="is-off">—</td><td className="is-off">—</td><td className="is-off">—</td><td>12 no ano</td></tr>
-                  <tr><td>Suporte direto comigo</td><td className="is-off">—</td><td className="is-off">—</td><td className="is-off">—</td><td>Sim</td></tr>
+                  <tr><td>Guias em PDF</td><td>Todos</td><td>Todos</td><td>Todos</td></tr>
+                  <tr><td>Tempo de acesso</td><td>1 ano</td><td>1 ano</td><td>Sem prazo no conteúdo da turma</td></tr>
+                  <tr><td>Guias novos lançados no período</td><td>Sim</td><td>Sim</td><td>Sim</td></tr>
+                  <tr><td>Biblioteca com login e organização</td><td>Sim</td><td>Sim</td><td>Sim</td></tr>
+                  <tr><td>Certificado de participação</td><td>Em breve</td><td>Em breve</td><td>Sim</td></tr>
+                  <tr><td>Encontro mensal on-line e ao vivo, com convidados (1ª quinta-feira do mês, 8h, a partir de março/2027)</td><td className="is-off">—</td><td>12 encontros on-line</td><td>12 encontros on-line</td></tr>
+                  <tr><td>Grupo VIP no WhatsApp</td><td className="is-off">—</td><td>Sim</td><td>Sim</td></tr>
+                  <tr><td>Aulas em pequenos grupos</td><td className="is-off">—</td><td className="is-off">—</td><td>12 no ano</td></tr>
+                  <tr><td>Suporte direto comigo</td><td className="is-off">—</td><td className="is-off">—</td><td>Sim</td></tr>
                   <tr className="pr-compare-cta-row">
                     <td></td>
-                    <td><a href="/#guias">Ver os guias</a></td>
                     <td><a href="#" onClick={(e) => {e.preventDefault(); openCheckout('basico');}}>Quero o Básico</a></td>
                     <td><a href="#" onClick={(e) => {e.preventDefault(); openCheckout('plus');}}>Quero o Plus</a></td>
                     <td><a href="/#contato">Quero a Mentoria</a></td>

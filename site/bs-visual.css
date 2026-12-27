@@ -27,11 +27,11 @@ html { scroll-padding-top: calc(var(--nav) + 12px); }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.5s; }
 
 /* Dentro de fundo claro, areia e lavanda escurecem sozinhas. */
-.bs-manifesto, .bs-estrutura, .bs-tier-executive, .bs-form-wrap, .ck-form-wrap, .cmp-form-card {
+.bs-manifesto, .bs-estrutura, .bs-tier-executive, .bs-form-wrap, .bs-compra, .cmp-form-card {
   --sand-deep: var(--areia-tinta);
   --lavender-deep: var(--lavanda-tinta);
 }
-.ck-micro a, .bs-form-micro a { color: var(--areia-tinta) !important; }
+.bs-form-micro a { color: var(--areia-tinta) !important; }
 
 /* ================= MENU ================= */
 .bs-nav *, .bs-menu, .bs-menu * { box-sizing: border-box; }
@@ -159,11 +159,10 @@ body > .card { margin-block: auto; box-sizing: border-box; }
 .ck-hero-title .l4 { animation-delay: 0.7s; }
 .ck-hero-lead { animation-delay: 0.8s; }
 .ck-hero-meta { animation-delay: 1s; }
-.ck-form-wrap { animation: bs-cartao 1.7s 0.25s var(--calma) both; }
 @keyframes bs-sobe { from { opacity: 0; transform: translateY(0.45em); } }
 @keyframes bs-cartao { from { opacity: 0; transform: translateY(30px); } }
 
-/* Título grande sem empurrar o formulário pra fora da tela. */
+/* Título grande sem empurrar o cartão de compra pra fora da tela. */
 @media (min-width: 1101px) {
   .ck-hero { grid-template-columns: minmax(0, 1fr) min(500px, 36vw); gap: 64px; padding-top: 84px; }
   .ck-hero-title { font-size: min(7vw, 104px); line-height: 0.94; }
@@ -181,30 +180,48 @@ body > .card { margin-block: auto; box-sizing: border-box; }
 .cmp-prices { animation-delay: 0.75s; }
 .cmp-form-card { animation: bs-cartao 1.7s 0.25s var(--calma) both; }
 
-/* A capa do guia sai de dentro do cartão do formulário. */
+/* Cartão de compra na abertura. A capa do guia sai de dentro dele. */
+.bs-compra { position: relative; background: var(--offwhite); color: var(--onix); border-top: 4px solid var(--sand); padding: 44px 40px 36px; animation: bs-cartao 1.7s 0.25s var(--calma) both; }
 .ck-capa {
-  position: absolute; top: -44px; right: 30px; z-index: 2;
-  width: 128px; height: auto; aspect-ratio: 400 / 566;
+  position: absolute; top: -56px; right: 34px; z-index: 2;
+  width: 164px; height: auto; aspect-ratio: 400 / 566;
   box-shadow: 0 2px 3px rgba(18, 20, 32, 0.35), 0 26px 44px -12px rgba(18, 20, 32, 0.6);
   transform: perspective(700px) rotateY(var(--ty, -14deg)) rotateX(var(--tx, 4deg)) rotate(3deg);
   transition: transform 1s var(--suave);
   animation: bs-capa 2s 0.7s var(--calma) both;
 }
-.ck-form-wrap:has(.ck-capa) .ck-form-head { padding-right: 150px; min-height: 142px; }
 @keyframes bs-capa { from { opacity: 0; transform: perspective(700px) translateY(46px) rotateY(-34deg) rotate(8deg); } }
+.bs-compra-topo { padding-right: 184px; min-height: 164px; }
+.bs-compra-tag { display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--areia-tinta); margin-bottom: 14px; }
+.bs-compra-titulo { font: italic 400 36px/1.04 var(--font-display); letter-spacing: -0.015em; margin: 0; text-wrap: balance; }
+.bs-compra-texto { font-size: 17px; line-height: 1.55; margin: 22px 0 24px; color: var(--graphite); }
+.bs-compra-planos { display: grid; gap: 12px; }
+.bs-compra-bt {
+  display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 68px; padding: 12px 22px; box-sizing: border-box;
+  color: var(--onix); text-decoration: none; border: 1px solid rgba(26, 28, 41, 0.34); transition: background 0.3s, border-color 0.3s;
+}
+.bs-compra-bt b { display: block; font-size: 17px; font-weight: 600; line-height: 1.3; }
+.bs-compra-bt i { font-style: normal; white-space: nowrap; }
+.bs-compra-bt small { display: block; font-size: 14px; line-height: 1.4; margin-top: 2px; opacity: 0.78; }
+.bs-compra-bt svg { flex: none; color: var(--areia-tinta); transition: transform 0.4s var(--suave); }
+.bs-compra-bt:hover { border-color: var(--onix); }
+.bs-compra-bt:hover svg { transform: translateX(6px); }
+.bs-compra-bt.is-cheio { background: var(--onix); border-color: var(--onix); color: var(--offwhite); }
+.bs-compra-bt.is-cheio svg { color: var(--sand); }
+.bs-compra-bt.is-cheio:hover { background: var(--graphite); }
+.bs-compra-texto, .bs-compra-nota, .bs-compra-volta { text-wrap: pretty; }
+.bs-compra-nota { font-size: 14px; line-height: 1.5; margin: 16px 0 0; color: var(--graphite); }
+.bs-compra-volta { font-size: 14px; line-height: 1.55; margin: 22px 0 0; padding-top: 18px; border-top: 1px dashed rgba(26, 28, 41, 0.22); color: var(--graphite); }
+.bs-compra-volta a { color: var(--onix); font-weight: 600; text-underline-offset: 3px; }
 
-/* O fio do topo enche conforme os campos são preenchidos. */
-.ck-form-wrap::before { background: linear-gradient(var(--areia-tinta), var(--areia-tinta)) left / calc(var(--feito, 0) * 100%) 100% no-repeat, var(--sand) !important; transition: background-size 0.6s var(--suave); }
-.ck-cta { position: relative; overflow: hidden; }
-.ck-cta svg, .bs-cta-primary svg, .bs-tier-cta svg, .bs-form-cta svg { transition: transform 0.4s var(--suave); }
-.ck-cta:hover svg, .bs-cta-primary:hover svg, .bs-tier-cta:hover svg, .bs-form-cta:hover svg { transform: translateX(6px); }
-.ck-field input, .ck-field select { background-image: linear-gradient(var(--areia-tinta), var(--areia-tinta)); background-repeat: no-repeat; background-position: left bottom; background-size: 0 2px; transition: background-size 0.5s var(--suave), border-color 0.2s; }
-.ck-field input:focus { background-size: 100% 2px; }
-.ck-field select { background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%231A1C29' stroke-width='1.2' fill='none'/%3E%3C/svg%3E"); background-position: right 0 center; background-size: 10px 6px; }
+.bs-cta-primary svg, .bs-tier-cta svg, .bs-form-cta svg { transition: transform 0.4s var(--suave); }
+.bs-cta-primary:hover svg, .bs-tier-cta:hover svg, .bs-form-cta:hover svg { transform: translateX(6px); }
+@media (max-width: 1100px) { .bs-compra { padding: 36px 30px 30px; } .bs-compra-topo { padding-right: 140px; } .ck-capa { width: 132px; right: 24px; } }
 @media (max-width: 720px) {
-  .ck-capa { width: 92px; top: -30px; right: 20px; }
-  .ck-form-wrap:has(.ck-capa) .ck-form-head { padding-right: 104px; min-height: 104px; }
-  .ck-form-wrap { margin-top: 26px; }
+  .bs-compra { margin-top: 34px; padding: 32px 24px 28px; }
+  .bs-compra-topo { padding-right: 116px; min-height: 124px; }
+  .bs-compra-titulo { font-size: 30px; }
+  .ck-capa { width: 112px; top: -34px; right: 18px; }
 }
 
 /* ================= COMPRA DA BIBLIOTECA (páginas dos guias) ================= */
@@ -261,8 +278,6 @@ body > .card { margin-block: auto; box-sizing: border-box; }
 /* ================= LETRA PEQUENA =================
    Nada de texto útil abaixo de 11px. */
 .ck-meta-k { font-size: 11px !important; letter-spacing: 0.2em !important; }
-.ck-micro { font-size: 12.5px; }
-.ck-label { font-size: 12px; letter-spacing: 0.16em; }
 
 @media (prefers-reduced-motion: reduce) {
   html.bs-suave { scroll-behavior: auto; }

@@ -37,10 +37,10 @@ const BsGuias = () => (
       </div>
       <div className="bs-guias-texto">
         <p>
-          São guias que eu escrevi pro dia a dia do síndico. Escolhe a capa,
-          preenche o formulário e o guia abre na hora, de graça.
-          Se quiser todos juntos, a Biblioteca abre a coleção
-          inteira por 1 ano.
+          São guias que eu escrevi pro dia a dia do síndico. Escolhe a capa
+          e vê o que tem dentro. Pra ler, é só entrar na Biblioteca: você
+          compra uma vez e todos ficam abertos por 1 ano, com os que eu
+          lançar nesse período.
         </p>
         <div className="bs-guias-acoes">
           <a href="/premium/?plano=basico" className="bs-cta-primary">Comprar a Biblioteca por R$ 97</a>
@@ -54,7 +54,7 @@ const BsGuias = () => (
         <li key={slug}>
           <a href={'/' + slug + '/'}>
             <img src={'/vault/thumbs/' + slug + '.jpg'} width="400" height="566" loading="lazy" alt="" draggable="false" />
-            <span className="bs-prat-vol">{vol} · Grátis</span>
+            <span className="bs-prat-vol">{vol}</span>
             <span className="bs-prat-nome">{nome}</span>
           </a>
         </li>

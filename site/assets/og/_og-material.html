@@ -1,14 +1,12 @@
 <!doctype html>
-<!-- Template padrão pra OG image de materiais gratuitos.
-     Use os data-* abaixo (e os search params ?type=, ?vol=, ?title=, ?desc=, ?url=)
-     pra customizar. O Chrome headless renderiza este HTML em 1200×630. -->
+<!-- Molde da imagem que aparece quando alguém compartilha a página de um guia.
+     Recebe ?tag=, ?title=, ?desc=, ?url= e ?capa= (slug em /vault/thumbs/).
+     Abrir pelo servidor local em 1200x630 e salvar como og-<slug>.png. -->
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8" />
 <title>OG · Material</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Epilogue:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tokens.css">
 <style>
   :root {
     --onix: #1A1C29;
@@ -71,8 +69,8 @@
     gap: 14px;
     margin-bottom: 22px;
     color: var(--sand);
-    font-size: 12px;
-    letter-spacing: 0.32em;
+    font-size: 17px;
+    letter-spacing: 0.2em;
     text-transform: uppercase;
     font-weight: 600;
   }
@@ -80,8 +78,9 @@
   .title {
     font-family: 'Bodoni Moda', serif;
     font-weight: 400;
-    font-size: 64px;
-    line-height: 0.96;
+    font-size: 66px;
+    line-height: 1;
+    text-wrap: balance;
     letter-spacing: -0.02em;
     color: var(--offwhite);
     margin-bottom: 22px;
@@ -93,10 +92,9 @@
   .desc {
     font-family: 'Bodoni Moda', serif;
     font-style: italic;
-    font-size: 20px;
-    line-height: 1.45;
+    font-size: 24px;
+    line-height: 1.4;
     color: rgba(247, 245, 242, 0.78);
-    max-width: 920px;
   }
   /* Rodapé: por Juliana + URL */
   .bottom {
@@ -109,16 +107,23 @@
   .by {
     font-family: 'Bodoni Moda', serif;
     font-style: italic;
-    font-size: 18px;
+    font-size: 22px;
     color: var(--sand);
   }
   .url {
-    font-size: 11px;
-    letter-spacing: 0.28em;
+    font-size: 15px;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: rgba(247, 245, 242, 0.55);
+    color: rgba(247, 245, 242, 0.62);
     font-weight: 500;
   }
+  /* Capa do guia, à direita */
+  .capa { position: absolute; right: 74px; top: 50%; width: 290px; height: auto; transform: translateY(-50%) rotate(3deg); box-shadow: 0 3px 5px rgba(0,0,0,0.4), 0 34px 60px -14px rgba(0,0,0,0.8); }
+  .tem-capa .logo, .tem-capa .center, .tem-capa .bottom { margin-right: 356px; }
+  .tem-capa .title { font-size: 56px; }
+  .tem-capa .desc { font-size: 22px; }
+  .tem-capa .by { font-size: 20px; white-space: nowrap; }
+  .tem-capa .url { font-size: 12px; letter-spacing: 0.06em; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -130,7 +135,7 @@
     <div class="center">
       <div class="tag">
         <span class="rule"></span>
-        <span id="og-tag">Material gratuito</span>
+        <span id="og-tag">Biblioteca Premium</span>
       </div>
       <h1 class="title" id="og-title">Título do material.</h1>
       <p class="desc" id="og-desc">Descrição.</p>
@@ -140,6 +145,7 @@
       <span class="url" id="og-url">bastidoresdasindicatura.com.br</span>
     </div>
   </div>
+  <img class="capa" id="og-capa" alt="" hidden>
 
   <script>
     // Customização via query string: ?tag=...&title=...&desc=...&url=...
@@ -147,6 +153,7 @@
     const p = new URLSearchParams(location.search);
     const $ = (id) => document.getElementById(id);
     if (p.has('tag')) $('og-tag').textContent = p.get('tag');
+    if (p.has('capa')) { $('og-capa').src = '/vault/thumbs/' + p.get('capa') + '.jpg'; $('og-capa').hidden = false; document.body.classList.add('tem-capa'); }
     if (p.has('desc')) $('og-desc').textContent = p.get('desc');
     if (p.has('url')) $('og-url').textContent = p.get('url');
     if (p.has('title')) {

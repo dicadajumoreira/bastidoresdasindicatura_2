@@ -169,19 +169,6 @@
     inclinar(document.querySelector('.pr-hero'), document.querySelector('.pr-leque'), 16);
   }
 
-  // ---------- Fio do formulário que enche ----------
-  function formularios() {
-    todos('.ck-form-wrap').forEach((cx) => {
-      const contar = () => {
-        const campos = todos('[required]', cx);
-        if (campos.length) cx.style.setProperty('--feito', (campos.filter((c) => (c.type === 'checkbox' ? c.checked : c.value && c.validity.valid)).length / campos.length).toFixed(3));
-      };
-      cx.addEventListener('input', contar);
-      cx.addEventListener('change', contar);
-      contar();
-    });
-  }
-
   // ---------- Prateleira de guias ----------
   function prateleira() {
     const faixa = document.querySelector('[data-prateleira]');
@@ -248,7 +235,7 @@
   window.addEventListener('load', () => setTimeout(() => document.documentElement.classList.add('bs-suave'), 400));
 
   quandoPronto(() => {
-    entradas(); paralaxe(); numeros(); acender(); partes(); ponteiro(); formularios(); prateleira(); barraCelular();
+    entradas(); paralaxe(); numeros(); acender(); partes(); ponteiro(); prateleira(); barraCelular();
     rodar();
   });
 })();
