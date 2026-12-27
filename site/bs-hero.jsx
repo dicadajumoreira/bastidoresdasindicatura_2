@@ -1,9 +1,7 @@
 // Bastidores · HERO
 // Hero documental sobre fundo Onix. Frase-marca "Nem tudo vai para a ata."
-// Composição: texto à esquerda, retrato Onix à direita, faixa de dados abaixo
-// e o letreiro que emenda com o manifesto. O menu vem do bs-members-link.js.
-
-const BASTIDORES = ['a pressão', 'o desgaste', 'os conflitos', 'as crises', 'as mensagens fora de hora', 'as decisões difíceis'];
+// Composição: texto à esquerda, retrato Onix à direita e faixa de dados abaixo.
+// O menu vem do bs-members-link.js.
 
 const BsHero = () => (
   <section className="bs-hero" data-screen-label="01 Hero">
@@ -83,16 +81,6 @@ const BsHero = () => (
       <div className="bs-strip-item">
         <span className="bs-strip-k">Vagas</span>
         <span className="bs-strip-v"><em>30 lugares</em></span>
-      </div>
-    </div>
-
-    <div className="bs-letreiro" aria-hidden="true">
-      <div className="bs-letreiro-fita">
-        {[0, 1].map((n) => (
-          <div key={n} className="bs-letreiro-volta">
-            {BASTIDORES.map((t) => <span key={t}>{t}</span>)}
-          </div>
-        ))}
       </div>
     </div>
   </section>

@@ -76,26 +76,26 @@
     .pr-hero-anchor:hover { background: var(--offwhite); }
     .pr-hero-anchor svg { transition: transform .4s var(--suave); }
     .pr-hero-anchor:hover svg { transform: translateX(6px); }
-    .pr-hero-text > * { animation: bs-sobe .95s var(--suave) both; }
-    .pr-hero-text > :nth-child(2) { animation-delay: .08s; }
-    .pr-hero-text > :nth-child(3) { animation-delay: .2s; }
-    .pr-hero-text > :nth-child(4) { animation-delay: .3s; }
+    .pr-hero-text > * { animation: bs-sobe 1.6s var(--calma) both; }
+    .pr-hero-text > :nth-child(2) { animation-delay: .2s; }
+    .pr-hero-text > :nth-child(3) { animation-delay: .5s; }
+    .pr-hero-text > :nth-child(4) { animation-delay: .75s; }
 
     /* Os guias se abrem em leque, como cartas na mão. */
     .pr-leque {
       position: relative; height: 500px;
       transform: perspective(1400px) rotateY(var(--ty, 0deg)) rotateX(var(--tx, 0deg));
-      transition: transform .8s var(--suave);
+      transition: transform 1.4s var(--suave);
     }
     .pr-leque img {
       position: absolute; left: 50%; top: 40px; width: 272px; height: auto; margin-left: -136px;
       transform-origin: 50% 150%;
       transform: rotate(calc(var(--p) * 11deg));
       box-shadow: 0 1px 2px rgba(0,0,0,.4), 0 30px 50px -18px rgba(0,0,0,.8);
-      animation: pr-abre 1.3s .25s var(--suave) both;
+      animation: pr-abre 2.4s .4s var(--calma) both;
       transition: transform .6s var(--suave);
     }
-    @keyframes pr-abre { from { transform: translateY(90px) rotate(0deg); opacity: 0; } 35% { opacity: 1; } }
+    @keyframes pr-abre { from { transform: translateY(60px) rotate(0deg); opacity: 0; } 35% { opacity: 1; } }
     @media (hover: hover) { .pr-leque img:hover { transform: rotate(calc(var(--p) * 11deg)) translateY(-26px); } }
 
     .pr-section-eyebrow {
@@ -540,7 +540,7 @@
       transition: transform .5s var(--suave);
     }
     .pr-faq-item[open] .pr-faq-q::after { transform: rotate(135deg); }
-    .pr-faq-item::details-content { height: 0; overflow: clip; transition: height .5s var(--suave), content-visibility .5s allow-discrete; }
+    .pr-faq-item::details-content { height: 0; overflow: clip; transition: height .7s var(--suave), content-visibility .7s allow-discrete; }
     .pr-faq-item[open]::details-content { height: auto; }
     .pr-faq-a {
       font-size: 16px;

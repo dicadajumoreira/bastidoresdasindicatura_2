@@ -8,7 +8,9 @@
 :root {
   --bs-visual: 1;
   --nav: 72px;
-  --suave: cubic-bezier(0.16, 1, 0.3, 1);
+  /* suave responde a clique e mouse; calma é a das entradas, sem arranque. */
+  --suave: cubic-bezier(0.22, 0.8, 0.3, 1);
+  --calma: cubic-bezier(0.33, 0.1, 0.25, 1);
   /* Areia e lavanda escuras o bastante pra ler sobre fundo claro. */
   --areia-tinta: #8A6445;
   --lavanda-tinta: #5B63AE;
@@ -22,6 +24,7 @@ html { scroll-padding-top: calc(var(--nav) + 12px); }
 ::selection { background: #DABDA9; color: #1A1C29; }
 :focus-visible { outline: 2px solid #B8C0FF; outline-offset: 3px; }
 @view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.5s; }
 
 /* Dentro de fundo claro, areia e lavanda escurecem sozinhas. */
 .bs-manifesto, .bs-estrutura, .bs-tier-executive, .bs-form-wrap, .ck-form-wrap, .cmp-form-card {
@@ -42,9 +45,9 @@ html { scroll-padding-top: calc(var(--nav) + 12px); }
   -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3);
   border-bottom: 1px solid rgba(247, 245, 242, 0.09);
   font-family: 'Epilogue', -apple-system, 'Segoe UI', sans-serif;
-  transition: transform 0.5s var(--suave), background 0.3s;
+  transition: transform 0.8s var(--suave), background 0.4s;
   view-transition-name: bs-nav;
-  animation: bs-desce 0.6s var(--suave) both;
+  animation: bs-desce 1.2s var(--calma) both;
 }
 .bs-nav.is-fora:not(:focus-within) { transform: translateY(-101%); }
 .bs-nav a { color: inherit; text-decoration: none; }
@@ -102,9 +105,9 @@ html { scroll-padding-top: calc(var(--nav) + 12px); }
   background: #121420; color: #F7F5F2;
   overflow-y: auto; overscroll-behavior: contain;
   clip-path: inset(0 0 100% 0); visibility: hidden;
-  transition: clip-path 0.6s var(--suave), visibility 0s 0.6s;
+  transition: clip-path 0.8s var(--suave), visibility 0s 0.8s;
 }
-.bs-menu-aberto .bs-menu { clip-path: inset(0); visibility: visible; transition: clip-path 0.6s var(--suave); }
+.bs-menu-aberto .bs-menu { clip-path: inset(0); visibility: visible; transition: clip-path 0.8s var(--suave); }
 .bs-menu-aberto body { overflow: hidden; }
 .bs-menu ul { list-style: none; margin: 0; padding: 0; }
 .bs-menu li { border-bottom: 1px solid rgba(247, 245, 242, 0.1); overflow: hidden; margin-left: -5px; padding-left: 5px; }
@@ -112,7 +115,7 @@ html { scroll-padding-top: calc(var(--nav) + 12px); }
   display: block; padding: 13px 0;
   font: italic 400 clamp(28px, 8.4vw, 40px)/1.1 'Bodoni Moda', Didot, Georgia, serif;
   color: inherit; text-decoration: none;
-  transform: translateY(110%); transition: transform 0.7s var(--suave); transition-delay: calc(var(--i) * 45ms + 90ms);
+  transform: translateY(110%); transition: transform 1s var(--suave); transition-delay: calc(var(--i) * 70ms + 120ms);
 }
 .bs-menu-aberto .bs-menu li a { transform: none; }
 .bs-menu-pe { display: grid; gap: 10px; }
@@ -141,24 +144,24 @@ body > .card { margin-block: auto; box-sizing: border-box; }
 /* ================= ENTRADA AO ROLAR =================
    O bs-motion.js marca só o que está abaixo da tela. Sem ele,
    tudo aparece normalmente. */
-[data-mv] { transition: opacity 0.9s var(--suave), transform 0.9s var(--suave), clip-path 1.1s var(--suave); transition-delay: calc(var(--mvd, 0) * 85ms); }
-[data-mv='fora'] { opacity: 0; transform: translateY(34px); }
+:root [data-mv] { transition: opacity 1.6s var(--calma), transform 1.8s var(--calma), clip-path 2s var(--calma); transition-delay: calc(var(--mvd, 0) * 140ms); }
+[data-mv='fora'] { opacity: 0; transform: translateY(28px); }
 [data-mv='fora'][data-mvt='titulo'] { opacity: 1; transform: translateY(26px); clip-path: inset(0 -6% 100% -6%); }
 [data-mv='dentro'][data-mvt='titulo'] { clip-path: inset(-12% -6% -22% -6%); }
 [data-mv='fora'][data-mvt='foto'] { opacity: 1; transform: none; clip-path: inset(100% 0 0 0); }
 [data-mv='dentro'][data-mvt='foto'] { clip-path: inset(0); }
 
 /* ================= PÁGINAS DOS GUIAS ================= */
-.ck-hero-title span, .ck-hero-lead, .ck-hero-meta, .ck-hero-eyebrow { animation: bs-sobe 0.95s var(--suave) both; }
-.ck-hero-title .l1 { animation-delay: 0.05s; }
-.ck-hero-title .l2 { animation-delay: 0.14s; }
-.ck-hero-title .l3 { animation-delay: 0.23s; }
-.ck-hero-title .l4 { animation-delay: 0.32s; }
-.ck-hero-lead { animation-delay: 0.34s; }
-.ck-hero-meta { animation-delay: 0.44s; }
-.ck-form-wrap { animation: bs-cartao 1s 0.12s var(--suave) both; }
+.ck-hero-title span, .ck-hero-lead, .ck-hero-meta, .ck-hero-eyebrow { animation: bs-sobe 1.6s var(--calma) both; }
+.ck-hero-title .l1 { animation-delay: 0.1s; }
+.ck-hero-title .l2 { animation-delay: 0.3s; }
+.ck-hero-title .l3 { animation-delay: 0.5s; }
+.ck-hero-title .l4 { animation-delay: 0.7s; }
+.ck-hero-lead { animation-delay: 0.8s; }
+.ck-hero-meta { animation-delay: 1s; }
+.ck-form-wrap { animation: bs-cartao 1.7s 0.25s var(--calma) both; }
 @keyframes bs-sobe { from { opacity: 0; transform: translateY(0.45em); } }
-@keyframes bs-cartao { from { opacity: 0; transform: translateY(40px); } }
+@keyframes bs-cartao { from { opacity: 0; transform: translateY(30px); } }
 
 /* Título grande sem empurrar o formulário pra fora da tela. */
 @media (min-width: 1101px) {
@@ -170,13 +173,13 @@ body > .card { margin-block: auto; box-sizing: border-box; }
 .ck-root { max-width: none; box-shadow: none; }
 
 /* Páginas de compra da Mentoria entram na mesma cadência. */
-.cmp-info-eyebrow, .cmp-info-title, .cmp-info-lead, .cmp-bullets li, .cmp-prices { animation: bs-sobe 0.9s var(--suave) both; }
+.cmp-info-eyebrow, .cmp-info-title, .cmp-info-lead, .cmp-bullets li, .cmp-prices { animation: bs-sobe 1.6s var(--calma) both; }
 .cmp-form-title { font-weight: 400; }
-.cmp-info-title { animation-delay: 0.07s; }
-.cmp-info-lead { animation-delay: 0.17s; }
-.cmp-bullets li { animation-delay: 0.26s; }
-.cmp-prices { animation-delay: 0.36s; }
-.cmp-form-card { animation: bs-cartao 1s 0.12s var(--suave) both; }
+.cmp-info-title { animation-delay: 0.15s; }
+.cmp-info-lead { animation-delay: 0.35s; }
+.cmp-bullets li { animation-delay: 0.55s; }
+.cmp-prices { animation-delay: 0.75s; }
+.cmp-form-card { animation: bs-cartao 1.7s 0.25s var(--calma) both; }
 
 /* A capa do guia sai de dentro do cartão do formulário. */
 .ck-capa {
@@ -184,11 +187,11 @@ body > .card { margin-block: auto; box-sizing: border-box; }
   width: 128px; height: auto; aspect-ratio: 400 / 566;
   box-shadow: 0 2px 3px rgba(18, 20, 32, 0.35), 0 26px 44px -12px rgba(18, 20, 32, 0.6);
   transform: perspective(700px) rotateY(var(--ty, -14deg)) rotateX(var(--tx, 4deg)) rotate(3deg);
-  transition: transform 0.6s var(--suave);
-  animation: bs-capa 1.1s 0.35s var(--suave) both;
+  transition: transform 1s var(--suave);
+  animation: bs-capa 2s 0.7s var(--calma) both;
 }
 .ck-form-wrap:has(.ck-capa) .ck-form-head { padding-right: 150px; min-height: 142px; }
-@keyframes bs-capa { from { opacity: 0; transform: perspective(700px) translateY(70px) rotateY(-50deg) rotate(12deg); } }
+@keyframes bs-capa { from { opacity: 0; transform: perspective(700px) translateY(46px) rotateY(-34deg) rotate(8deg); } }
 
 /* O fio do topo enche conforme os campos são preenchidos. */
 .ck-form-wrap::before { background: linear-gradient(var(--areia-tinta), var(--areia-tinta)) left / calc(var(--feito, 0) * 100%) 100% no-repeat, var(--sand) !important; transition: background-size 0.6s var(--suave); }

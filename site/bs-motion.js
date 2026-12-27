@@ -64,7 +64,7 @@
       agora.forEach((el) => {
         el.dataset.mv = 'dentro';
         // Terminou de entrar: solta o elemento pra não atrasar o efeito do mouse.
-        setTimeout(() => { delete el.dataset.mv; delete el.dataset.mvt; el.style.removeProperty('--mvd'); }, 2000);
+        setTimeout(() => { delete el.dataset.mv; delete el.dataset.mvt; el.style.removeProperty('--mvd'); }, 3200);
       });
     });
     // Imprimir mostra tudo, mesmo o que ainda não foi rolado.
@@ -95,8 +95,8 @@
       const casas = (el.dataset.conta.split('.')[1] || '').length;
       const t0 = performance.now();
       (function passo(t) {
-        const p = entre((t - t0) / 1500, 0, 1);
-        el.firstChild.nodeValue = (fim * (1 - Math.pow(1 - p, 4))).toLocaleString('pt-BR', {minimumFractionDigits: casas, maximumFractionDigits: casas});
+        const p = entre((t - t0) / 3000, 0, 1);
+        el.firstChild.nodeValue = (fim * (1 - Math.pow(1 - p, 3))).toLocaleString('pt-BR', {minimumFractionDigits: casas, maximumFractionDigits: casas});
         if (p < 1) requestAnimationFrame(passo);
       })(t0);
     }), {threshold: 0.6});
@@ -113,7 +113,7 @@
     naRolagem.push((y, h) => {
       listas.forEach((el) => [...el.children].forEach((li) => {
         const r = li.getBoundingClientRect();
-        li.style.setProperty('--f', entre((h * 0.9 - r.top) / (h * 0.32), 0, 1).toFixed(3));
+        li.style.setProperty('--f', entre((h * 0.96 - r.top) / (h * 0.42), 0, 1).toFixed(3));
       }));
       textos.forEach(({el, palavras}) => {
         const r = el.getBoundingClientRect();
@@ -199,15 +199,18 @@
     let rumo = 1;
     let visivel = false;
     const parar = () => { sozinha = false; faixa.classList.remove('is-solta'); };
-    const passo = () => {
+    // Anda por tempo, e não por quadro: igual em tela de 60 e de 120 Hz.
+    const passo = (t) => {
       if (!sozinha || !visivel) return;
       const antes = faixa.scrollLeft;
-      pos += 0.5 * rumo;
+      pos += Math.min(t - (ultimo || t), 50) * 0.014 * rumo;
+      ultimo = t;
       faixa.scrollLeft = pos;
       if (Math.abs(faixa.scrollLeft - antes) < 0.01 && Math.abs(pos - faixa.scrollLeft) > 1.5) { rumo *= -1; pos = faixa.scrollLeft; }
       requestAnimationFrame(passo);
     };
     let pos = 0;
+    let ultimo = 0;
     faixa.addEventListener('scroll', () => requestAnimationFrame(girar), {passive: true});
     window.addEventListener('resize', girar);
     ['pointerdown', 'wheel', 'touchstart', 'focusin', 'mouseenter'].forEach((ev) => faixa.addEventListener(ev, parar, {passive: true}));
@@ -220,7 +223,7 @@
       faixa.classList.add('is-solta');
       new IntersectionObserver((v) => {
         visivel = v[0].isIntersecting;
-        if (visivel && sozinha) { pos = faixa.scrollLeft; requestAnimationFrame(passo); }
+        if (visivel && sozinha) { pos = faixa.scrollLeft; ultimo = 0; requestAnimationFrame(passo); }
       }, {threshold: 0.25}).observe(faixa);
     }
   }

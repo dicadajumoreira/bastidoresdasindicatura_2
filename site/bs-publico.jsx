@@ -22,7 +22,7 @@ const BsVirada = () => {
     const olho = new IntersectionObserver((v) => {
       if (!v[0].isIntersecting) return;
       olho.disconnect();
-      espera = setTimeout(() => { if (!mexeu.current) setDepois(true); }, 1500);
+      espera = setTimeout(() => { if (!mexeu.current) setDepois(true); }, 2800);
     }, {threshold: 0.55});
     olho.observe(caixa.current);
     return () => { olho.disconnect(); clearTimeout(espera); };

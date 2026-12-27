@@ -86,6 +86,7 @@ e logo antes de `</body>`:
 - `bs-members-link.js` monta o menu do topo (links, Área de Membros, "Reservar vaga", tela cheia no celular), o rodapé "Powered By" e o aviso de saída dos guias. Pula `/admin/` e `/membros/` e troca o rótulo quando o membro está logado.
 - `bs-visual.css` tem o desenho do menu, as entradas ao rolar e as cores que dão leitura em fundo claro. Reserva o espaço do menu no topo: página não precisa de cabeçalho próprio.
 - `bs-motion.js` anima. Só mexe em aparência (`data-mv` e variáveis de estilo), **nunca** em texto que o React controla. `bs-home.css` é só da página inicial.
+- **Ritmo calmo** (pedido da Juliana): entrada leva de 1,6 a 2 segundos com `--calma`; `--suave` é só pra resposta a clique e mouse. Movimento contínuo anda por tempo, nunca por quadro. **Nada se movendo entre a abertura e o Capítulo I** da página inicial.
 - Quem pede menos movimento no aparelho recebe tudo parado, e sem JavaScript a página continua legível. Manter assim em qualquer efeito novo.
 - Letra mínima: 11px. Areia e lavanda como texto em fundo claro usam `--areia-tinta` e `--lavanda-tinta`.
 - Página que depende de data ou de dado salvo no navegador só mostra isso dentro de `useEffect` (o HTML vem pronto da publicação).
