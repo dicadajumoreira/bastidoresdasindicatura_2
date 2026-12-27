@@ -91,34 +91,6 @@
 
 [[edge_functions]]
   function = "serve-html"
-  path = "/bombeiro/"
-
-[[edge_functions]]
-  function = "serve-html"
-  path = "/politico/"
-
-[[edge_functions]]
-  function = "serve-html"
-  path = "/solitario/"
-
-[[edge_functions]]
-  function = "serve-html"
-  path = "/burocrata/"
-
-[[edge_functions]]
-  function = "serve-html"
-  path = "/estrategista/"
-
-[[edge_functions]]
-  function = "serve-html"
-  path = "/sargento/"
-
-[[edge_functions]]
-  function = "serve-html"
-  path = "/quiz/"
-
-[[edge_functions]]
-  function = "serve-html"
   path = "/mba/"
 
 [[edge_functions]]
@@ -171,11 +143,55 @@
   status = 301
   force = true
 
+# ---------- Serie Arquetipos descontinuada (dez/2026) ----------
+# As 6 landings e o quiz foram removidos. Qualquer link antigo cai
+# em /premium/ (biblioteca completa inclui tudo).
+[[redirects]]
+  from = "/bombeiro/*"
+  to = "/premium/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/politico/*"
+  to = "/premium/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/solitario/*"
+  to = "/premium/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/burocrata/*"
+  to = "/premium/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/estrategista/*"
+  to = "/premium/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/sargento/*"
+  to = "/premium/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/quiz/*"
+  to = "/premium/"
+  status = 301
+  force = true
+
 # ---------- PDFs antigos agora direcionam pra Biblioteca Premium ----------
 # Links antigos do tipo /{slug}/material.pdf caem na pagina de venda.
 # A entrega pos-captura (form) e a Area de Membros usam /vault/{slug}.pdf.
-# NAO redirecionar arquetipos (bombeiro, politico, solitario, burocrata,
-# estrategista, sargento), copa-condominio (entrega pos-captura ainda via
+# NAO redirecionar copa-condominio (entrega pos-captura ainda via
 # /copa-condominio/material.pdf) nem mba (apresentacao da mentoria).
 [[redirects]]
   from = "/checklist/material.pdf"

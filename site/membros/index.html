@@ -1182,13 +1182,6 @@
       {volume:'V19', eyebrow:'Volume 19 · Guia definitivo', titulo:'LGPD em Condomínios', desc:'O manual de quem vive a Sindicatura. 16 capítulos + 25 falhas mapeadas em cinco áreas críticas (cadastro, portaria, câmeras, comunicação e fornecedor). Sem juridiquês, com o que o síndico precisa olhar, cobrar e documentar antes que o vazamento bata na porta da assembleia.', pdf:'/vault/lgpd.pdf', thumb:'/vault/thumbs/lgpd.jpg', landing:'/lgpd/', tags:['guia']},
       {volume:'V18', eyebrow:'Volume 18 · Guia prático', titulo:'Carregadores elétricos em condomínios', desc:'O que o síndico precisa saber antes de aprovar. 27 capítulos + 4 modelos prontos sobre marco regulatório (NBR 17019, NBR 5410, IEC 61851-1, LIGABOM 029/2025), fluxo de aprovação, checklist e termo de responsabilidade.', pdf:'/vault/carregadores.pdf', thumb:'/vault/thumbs/carregadores.jpg', landing:'/carregadores/', tags:['guia']},
       {volume:'V17', eyebrow:'Volume 17 · Guia prático', titulo:'Terceirizados em Condomínios', desc:'O que ninguém fiscaliza até dar problema. 30 capítulos sobre risco, contrato, fiscalização, jornada, desvio de função, acidente, LGPD + 4 bônus.', pdf:'/vault/terceirizados.pdf', thumb:'/vault/thumbs/terceirizados.jpg', landing:'/terceirizados/', tags:['guia']},
-      {volume:'V16', eyebrow:'Série Arquétipos · 16', titulo:'O Sargento', desc:'Pra síndicos firmes que confundem autoridade com medo.', pdf:'/vault/sargento.pdf', thumb:'/vault/thumbs/sargento.jpg', landing:'/sargento/', tags:['arquetipos'], arquetipoKey:'sargento'},
-      {volume:'V15', eyebrow:'Série Arquétipos · 15', titulo:'O Estrategista', desc:'Pra quem já opera em modo estratégico e quer sustentar esse jeito de trabalhar.', pdf:'/vault/estrategista.pdf', thumb:'/vault/thumbs/estrategista.jpg', landing:'/estrategista/', tags:['arquetipos'], arquetipoKey:'estrategista'},
-      {volume:'V14', eyebrow:'Série Arquétipos · 14', titulo:'O Burocrata', desc:'Pra síndicos organizados que escrevem comunicado impecável e ninguém lê.', pdf:'/vault/burocrata.pdf', thumb:'/vault/thumbs/burocrata.jpg', landing:'/burocrata/', tags:['arquetipos'], arquetipoKey:'burocrata'},
-      {volume:'V13', eyebrow:'Série Arquétipos · 13', titulo:'O Solitário', desc:'Pra síndicos dedicados que viraram o gargalo da gestão. Delegação, processo e fim do modo herói.', pdf:'/vault/solitario.pdf', thumb:'/vault/thumbs/solitario.jpg', landing:'/solitario/', tags:['arquetipos'], arquetipoKey:'solitario'},
-      {volume:'V12', eyebrow:'Série Arquétipos · 12', titulo:'O Político', desc:'Pra síndicos bem-intencionados que estão perdendo autoridade na busca por consenso.', pdf:'/vault/politico.pdf', thumb:'/vault/thumbs/politico.jpg', landing:'/politico/', tags:['arquetipos'], arquetipoKey:'politico'},
-      {volume:'V11', eyebrow:'Série Arquétipos · 11', titulo:'O Bombeiro', desc:'Diagnóstico pra síndicos que vivem correndo atrás de problema. Matriz de prioridades, método 30-30-30.', pdf:'/vault/bombeiro.pdf', thumb:'/vault/thumbs/bombeiro.jpg', landing:'/bombeiro/', tags:['arquetipos'], arquetipoKey:'bombeiro'},
-      {volume:'V10', eyebrow:'Volume 10 · Quiz de arquétipos', titulo:'Que tipo de síndico você é?', desc:'Quiz de 10 perguntas em 2 minutos que revela seu arquétipo de gestão (Bombeiro, Político, Sargento, Solitário, Burocrata ou Estrategista). No final, libera o e-book do seu perfil, com armadilha típica do tipo e próximo passo pra evoluir.', pdf:null, landing:'/quiz/', tags:['quiz']},
       {volume:'V09', eyebrow:'Volume 09 · Guia editorial', titulo:'Gestão sob Ataque', desc:'20 capítulos pra atravessar boatos, grupos inflamados e tentativas de destituição.', pdf:'/vault/gestao-sob-ataque.pdf', thumb:'/vault/thumbs/gestao-sob-ataque.jpg', landing:'/gestao-sob-ataque/', tags:['guia']},
       {volume:'V08', eyebrow:'Volume 08 · Guia editorial', titulo:'Saúde Mental do Síndico', desc:'O custo emocional invisível da profissão. 10 capítulos, autoavaliação com +50 itens e plano de 30 dias.', pdf:'/vault/saude-mental.pdf', thumb:'/vault/thumbs/saude-mental.jpg', landing:'/saude-mental/', tags:['guia']},
       {volume:'V07', eyebrow:'Volume 07 · Guia editorial', titulo:'Conflitos absurdos em condomínio', desc:'Os casos mais absurdos de conflito real em condomínio, com método pra desarmar antes de virarem crise.', pdf:'/vault/conflitos.pdf', thumb:'/vault/thumbs/conflitos.jpg', landing:'/conflitos/', tags:['guia']},
@@ -1200,27 +1193,12 @@
       {volume:'V01', eyebrow:'Volume 01 · Checklist', titulo:'Como organizar uma assembleia', desc:'Checklist completo: do edital ao registro. Cabe no bolso, evita refazer.', pdf:'/vault/checklist.pdf', thumb:'/vault/thumbs/checklist.jpg', landing:'/checklist/', tags:['checklist']},
     ];
 
-    // Card especial mostrado no lugar dos 6 arquétipos quando o membro
-    // ainda não fez o quiz. Ao fazer o quiz, o backend grava perfil_nome
-    // e este card é substituído pelo arquétipo correspondente.
-    const QUIZ_CARD = {
-      volume: 'Quiz',
-      eyebrow: 'Arquétipos · Descubra seu perfil',
-      titulo: 'Que tipo de síndico você é?',
-      desc: 'Faça o quiz de 10 perguntas pra descobrir seu arquétipo de gestão. No fim, libero aqui o e-book do seu perfil, só pra você.',
-      pdf: null,
-      landing: '/quiz/',
-      tags: ['arquetipos'],
-      isQuiz: true,
-    };
-
     const FILTROS = [
       {id:'todos', label:'Todos'},
       {id:'guia', label:'Guias'},
       {id:'ebook', label:'E-books'},
       {id:'manual', label:'Manuais'},
       {id:'checklist', label:'Checklists'},
-      {id:'arquetipos', label:'Arquétipos'},
     ];
 
     // 3 lançamentos mais recentes recebem badge "Novo" na capa (Netflix-style)
@@ -1237,7 +1215,6 @@
       {id: 'carreira', title: 'Carreira & <em>comunicação</em>', match: (m) => ['V03','V04','V05','V07','V21'].includes(m.volume)},
       {id: 'crise', title: 'Crise & <em>resiliência</em>', match: (m) => ['V07','V08','V09','V22'].includes(m.volume)},
       {id: 'tecnologia', title: '<em>Tecnologia</em> e inovação', match: (m) => ['V02'].includes(m.volume)},
-      {id: 'arquetipos', title: 'Série <em>Arquétipos</em>', match: (m) => m.tags && (m.tags.includes('arquetipos') || m.tags.includes('quiz')) || m.isQuiz},
     ];
 
     // Monta as rows a partir dos materiais visiveis (ja filtrados por arquetipo
@@ -1580,21 +1557,11 @@
 
       // Catálogo: mostra TODOS os materiais. Bloqueio e desbloqueio
       // sao decididos em `isUnlocked(m)` abaixo.
-      const userPerfil = member && (member.perfil_nome || member.perfil) ? String(member.perfil_nome || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '') : null;
-      const arquetipoCard = userPerfil
-        ? MATERIAIS.find((m) => m.tags.includes('arquetipos') && m.arquetipoKey === userPerfil)
-        : null;
-      // Inclui todos os 22 materiais + Quiz card se o membro ainda nao fez
-      const visibleMateriais = [
-        ...MATERIAIS,
-        ...(userPerfil ? [] : [QUIZ_CARD]),
-      ];
+      const visibleMateriais = MATERIAIS;
       const filtered = filtro === 'todos' ? visibleMateriais : visibleMateriais.filter((m) => m.tags.includes(filtro));
 
       // === Bloqueio / Desbloqueio ===
       // - Premium (Basico ou Plus) desbloqueia TUDO
-      // - Quiz sempre desbloqueado (eh gratis)
-      // - Arquetipos: desbloqueado SE for o arquetipo do membro
       // - Guias/E-books/Manuais/Checklists: desbloqueado SE o email do
       //   membro estiver na lista de origens (lead ja se inscreveu antes)
       const memberOrigensSet = React.useMemo(
@@ -1605,10 +1572,6 @@
       const isUnlocked = (m) => {
         if (!m) return false;
         if (member && member.premium) return true;
-        if (m.isQuiz) return true;
-        if (m.tags && m.tags.includes('arquetipos')) {
-          return !!(arquetipoCard && m.arquetipoKey === arquetipoCard.arquetipoKey);
-        }
         const origem = originFromLanding(m.landing);
         return memberOrigensSet.has(origem);
       };
@@ -2072,8 +2035,8 @@
           {loggedView === 'library' && (() => {
             // Featured: priorizar materiais que o membro JA TEM.
             // Se ele nao tem nenhum, mostra o mais recente (como teaser de upgrade).
-            const unlockedFirst = visibleMateriais.filter((m) => !m.isQuiz && isUnlocked(m));
-            const featured = unlockedFirst[0] || visibleMateriais.find((m) => !m.isQuiz) || visibleMateriais[0];
+            const unlockedFirst = visibleMateriais.filter((m) => isUnlocked(m));
+            const featured = unlockedFirst[0] || visibleMateriais[0];
             const featuredUnlocked = featured && isUnlocked(featured);
             // Row "Seus materiais" (so pra quem NAO e Premium e tem pelo menos 1 desbloqueado)
             const seusMateriais = (!member.premium && unlockedFirst.length > 0) ? unlockedFirst : null;
@@ -2186,16 +2149,12 @@
                         return (
                           <button
                             key={m.volume}
-                            className={'mb-poster' + (m.isQuiz ? ' mb-poster-quiz' : '') + (unlocked ? '' : ' mb-poster-locked')}
+                            className={'mb-poster' + (unlocked ? '' : ' mb-poster-locked')}
                             onClick={() => setPreview(m)}
                             title={unlocked ? m.titulo : 'Material bloqueado, clique pra desbloquear'}
                           >
                             <div className="mb-poster-thumb">
-                              {m.isQuiz ? (
-                                <span className="mb-poster-thumb-icon">?</span>
-                              ) : m.thumb ? (
-                                <img src={m.thumb} alt={m.titulo} loading="lazy" />
-                              ) : null}
+                              {m.thumb && <img src={m.thumb} alt={m.titulo} loading="lazy" />}
                               <span className="mb-poster-vol-corner">{m.volume}</span>
                               {isNew && unlocked && <span className="mb-poster-badge">Novo</span>}
                               {isDone && unlocked && <span className="mb-poster-done" title="Você já leu" />}
@@ -2236,13 +2195,7 @@
                       <div className="mb-modal" onClick={(e) => e.stopPropagation()}>
                         <button className="mb-modal-close" onClick={() => setPreview(null)}>×</button>
                         <div className="mb-modal-poster" style={!unlocked ? {filter: 'grayscale(0.4) brightness(0.65)'} : {}}>
-                          {preview.isQuiz ? (
-                            <div style={{width:'100%',height:'100%',display:'flex',alignItems:'center',justifyContent:'center',background:'linear-gradient(135deg, var(--sand-deep), var(--sand))'}}>
-                              <span style={{fontFamily:'Bodoni Moda,Georgia,serif',fontStyle:'italic',fontSize:72,color:'#fff'}}>?</span>
-                            </div>
-                          ) : preview.thumb ? (
-                            <img src={preview.thumb} alt={preview.titulo} />
-                          ) : null}
+                          {preview.thumb && <img src={preview.thumb} alt={preview.titulo} />}
                         </div>
                         <div className="mb-modal-body">
                           {!unlocked && (
@@ -2259,20 +2212,14 @@
                           <h2 className="mb-modal-title">{preview.titulo}</h2>
                           <p className="mb-modal-desc">{preview.desc}</p>
 
-                          {!unlocked && !preview.isQuiz && (
+                          {!unlocked && (
                             <p style={{fontSize:13,color:'rgba(247,245,242,0.55)',marginTop:-10,marginBottom:22,fontStyle:'italic'}}>
-                              {preview.tags && preview.tags.includes('arquetipos')
-                                ? 'Esse arquétipo abre junto com o Premium. Lá dentro você também pega os outros cinco perfis e todo material novo que a gente for lançando.'
-                                : 'Esse material faz parte da Biblioteca Premium. Pagamento único, acesso pra sempre, e todo guia novo que a gente for lançando entra automático.'}
+                              Esse material faz parte da Biblioteca Premium. Pagamento único, acesso pra sempre, e todo guia novo que a gente for lançando entra automático.
                             </p>
                           )}
 
                           <div className="mb-modal-actions">
-                            {preview.isQuiz ? (
-                              <a className="mb-featured-cta" href={preview.landing} target="_blank" rel="noreferrer" onClick={() => setPreview(null)}>
-                                Fazer o Quiz
-                              </a>
-                            ) : !unlocked ? (
+                            {!unlocked ? (
                               <a className="mb-featured-cta" href="/premium/" onClick={() => setPreview(null)}>
                                 Virar Premium
                               </a>

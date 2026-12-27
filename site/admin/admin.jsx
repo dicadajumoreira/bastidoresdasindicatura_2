@@ -29,14 +29,11 @@ const ORIGEM_LABELS = {
   'reforma-tributaria': 'Guia Reforma Tributária',
   'reputacao-sindico': 'Guia Reputação do Síndico',
   'copa-condominio': 'Guia Copa do Mundo',
-  'bombeiro': 'Arquétipo · Bombeiro',
-  'politico': 'Arquétipo · Político',
-  'solitario': 'Arquétipo · Solitário',
-  'burocrata': 'Arquétipo · Burocrata',
-  'estrategista': 'Arquétipo · Estrategista',
-  'sargento': 'Arquétipo · Sargento',
   'sorteio-mba': 'Sorteio MBA IBMEC',
 };
+// NOTA: arquetipos (bombeiro/politico/solitario/burocrata/estrategista/sargento) nao
+// aceitam novos cadastros desde dez/2026, mas leads antigos com essas origens
+// continuam no banco — por isso o rotulo de fallback ainda cobre.
 const ORIGEM_ORDER = ['mentoria', 'sorteio-mba', 'checklist', 'ebook-ia', 'sindico-profissional', 'sobrevivencia-whatsapp', '50-frases', 'nr1', 'reputacao-sindico', 'copa-condominio', 'conflitos', 'saude-mental', 'gestao-sob-ataque', 'terceirizados', 'carregadores', 'lgpd', 'reforma-tributaria', 'bombeiro', 'politico', 'solitario', 'burocrata', 'estrategista', 'sargento'];
 
 /* ============================================================
@@ -4118,60 +4115,6 @@ const MATERIAL_BROADCASTS = [
     landingPath: '/sindico-profissional/',
     ctaLabel: 'Baixar o e-book em PDF',
   },
-  {
-    origem: 'bombeiro',
-    nome: 'O Bombeiro · Série Arquétipos',
-    eyebrow: 'Volume 11 · Série Arquétipos',
-    titulo: 'Você vive apagando incêndio?',
-    desc: 'Diagnóstico pra síndicos que vivem correndo atrás de problema. Matriz de prioridades, método 30-30-30 e plano de 30 dias.',
-    landingPath: '/bombeiro/',
-    ctaLabel: 'Baixar o guia em PDF',
-  },
-  {
-    origem: 'politico',
-    nome: 'O Político · Série Arquétipos',
-    eyebrow: 'Volume 12 · Série Arquétipos',
-    titulo: 'Quer agradar todo mundo? Tem preço.',
-    desc: 'Pra síndicos bem-intencionados que estão perdendo autoridade na busca por consenso. Equilibrar ser aprovado e ser respeitado.',
-    landingPath: '/politico/',
-    ctaLabel: 'Baixar o guia em PDF',
-  },
-  {
-    origem: 'solitario',
-    nome: 'O Solitário · Série Arquétipos',
-    eyebrow: 'Volume 13 · Série Arquétipos',
-    titulo: 'Você carrega o condomínio sozinho?',
-    desc: 'Pra síndicos dedicados que viraram o gargalo da gestão. Delegação, processo e fim do modo herói.',
-    landingPath: '/solitario/',
-    ctaLabel: 'Baixar o guia em PDF',
-  },
-  {
-    origem: 'burocrata',
-    nome: 'O Burocrata · Série Arquétipos',
-    eyebrow: 'Volume 14 · Série Arquétipos',
-    titulo: 'Você informa, mas não conecta?',
-    desc: 'Pra síndicos organizados que escrevem comunicado impecável e ninguém lê. Transforme informação em conexão.',
-    landingPath: '/burocrata/',
-    ctaLabel: 'Baixar o guia em PDF',
-  },
-  {
-    origem: 'estrategista',
-    nome: 'O Estrategista · Série Arquétipos',
-    eyebrow: 'Volume 15 · Série Arquétipos',
-    titulo: 'Os bastidores das gestões que viram referência.',
-    desc: 'Pra quem já opera em modo estratégico e quer sustentar esse jeito de trabalhar. Visão dos 5 horizontes e plano de 12 meses.',
-    landingPath: '/estrategista/',
-    ctaLabel: 'Baixar o guia em PDF',
-  },
-  {
-    origem: 'sargento',
-    nome: 'O Sargento · Série Arquétipos',
-    eyebrow: 'Volume 16 · Série Arquétipos',
-    titulo: 'Obedecido ou seguido?',
-    desc: 'Pra síndicos firmes que confundem autoridade com medo. 10 sinais de alerta e os 5 pilares da autoridade verdadeira.',
-    landingPath: '/sargento/',
-    ctaLabel: 'Baixar o guia em PDF',
-  },
 ];
 
 // Rodape padrao usado por TODOS os rascunhos de disparo. Qualquer
@@ -4433,14 +4376,12 @@ const MEMBROS_INVITE_HTML = `<table cellpadding="0" cellspacing="0" border="0" w
             <p style="margin:0 0 6px;font-size:14px;line-height:1.6;color:#1A1C29">• <strong>Novidades</strong> · Copa do Mundo no Condomínio (Vol. 22), Reputação do Síndico (Vol. 21), Reforma Tributária (Vol. 20), LGPD (Vol. 19)</p>
             <p style="margin:0 0 6px;font-size:14px;line-height:1.6;color:#1A1C29">• <strong>Guias editoriais</strong> · Carregadores elétricos, Terceirizados, Saúde Mental, Conflitos, Gestão sob Ataque, NR-1, 50 Frases</p>
             <p style="margin:0 0 6px;font-size:14px;line-height:1.6;color:#1A1C29">• <strong>E-books</strong> · Síndico Profissional, IA em Condomínios</p>
-            <p style="margin:0 0 6px;font-size:14px;line-height:1.6;color:#1A1C29">• <strong>Manuais e checklists</strong> · WhatsApp do condomínio, Organização de assembleia</p>
-            <p style="margin:0 0 6px;font-size:14px;line-height:1.6;color:#1A1C29">• <strong>Quiz de arquétipos</strong> · Descubra em 2 minutos que tipo de síndico você é</p>
-            <p style="margin:0 0 0;font-size:14px;line-height:1.6;color:#1A1C29">• <strong>Série Arquétipos</strong> · Bombeiro, Político, Solitário, Burocrata, Estrategista, Sargento (libera depois do quiz)</p>
+            <p style="margin:0 0 0;font-size:14px;line-height:1.6;color:#1A1C29">• <strong>Manuais e checklists</strong> · WhatsApp do condomínio, Organização de assembleia</p>
           </td></tr>
         </table>
 
         <p style="font-size:16px;line-height:1.6;color:#1A1C29;margin:0 0 24px">
-          São <strong>22 materiais</strong> reunidos num só painel, com filtros por categoria e download direto em PDF.
+          São <strong>15 materiais</strong> reunidos num só painel, com filtros por categoria e download direto em PDF.
         </p>
 
         <p style="text-align:center;margin:0 0 12px">

@@ -39,12 +39,6 @@ const MATERIALS = {
   'reforma-tributaria': { nome: 'Guia · Reforma Tributária nos Condomínios', flow: 'material', pdf: '/vault/reforma-tributaria.pdf' },
   'reputacao-sindico': { nome: 'Guia · Reputação do Síndico', flow: 'material', pdf: '/vault/reputacao-sindico.pdf' },
   'copa-condominio': { nome: 'Guia · Copa do Mundo no Condomínio', flow: 'material', pdf: '/vault/copa-condominio.pdf' },
-  'bombeiro': { nome: 'Arquétipo · O Bombeiro', flow: 'material', pdf: '/vault/bombeiro.pdf' },
-  'politico': { nome: 'Arquétipo · O Político', flow: 'material', pdf: '/vault/politico.pdf' },
-  'solitario': { nome: 'Arquétipo · O Solitário', flow: 'material', pdf: '/vault/solitario.pdf' },
-  'burocrata': { nome: 'Arquétipo · O Burocrata', flow: 'material', pdf: '/vault/burocrata.pdf' },
-  'estrategista': { nome: 'Arquétipo · O Estrategista', flow: 'material', pdf: '/vault/estrategista.pdf' },
-  'sargento': { nome: 'Arquétipo · O Sargento', flow: 'material', pdf: '/vault/sargento.pdf' },
   'sorteio-mba': { nome: 'Sorteio MBA IBMEC', flow: 'sorteio', pdf: null },
 };
 

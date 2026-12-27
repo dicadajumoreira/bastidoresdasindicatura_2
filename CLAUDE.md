@@ -137,13 +137,12 @@ Se um material for publicado sem essas 3 atualizações: a Área de Membros vai 
 | `/reputacao-sindico/` | `reputacao-sindico` | submit.mjs |
 | `/copa-condominio/` | `copa-condominio` | submit.mjs |
 | `/mba/` | `sorteio-mba` | submit.mjs |
-| `/quiz/` | (por arquétipo) | submit.mjs |
 | `/comprar-experience/` | `mentoria-paga` | stripe-webhook.mjs |
 | `/comprar-executive/` | `mentoria-paga` | stripe-webhook.mjs |
 | `/premium/` | `biblioteca-premium` | stripe-webhook.mjs (produto: premium-biblioteca) |
 | Home (mentoria) | `mentoria` | submit.mjs (via bs-form.jsx) |
 
-Páginas de download direto (sem captura): `/bombeiro/` `/politico/` `/solitario/` `/burocrata/` `/estrategista/` `/sargento/`.
+A Série Arquétipos (bombeiro / político / solitário / burocrata / estrategista / sargento) e o quiz foram **descontinuados em dez/2026**. As landings e o quiz foram removidos; cada URL antiga redireciona 301 pra `/premium/`. As origens continuam no `ORIGEM_ORDER` do admin pro histórico de leads antigos continuar legível, mas o `submit.mjs` não aceita mais essas origens em novos cadastros.
 
 Lista completa de origens válidas em `netlify/functions/submit.mjs` — `VALID_ORIGENS`.
 
@@ -203,7 +202,6 @@ A partir de dez/2026, os 14 PDFs **sellable** (os que a Biblioteca Premium vende
 - Área de Membros (`site/membros/index.html` MATERIAIS) aponta pra `/vault/<slug>.pdf`.
 
 **Exceções (NÃO redirecionadas, ficam em `/{slug}/material.pdf` normal):**
-- Arquétipos: `/bombeiro/`, `/politico/`, `/solitario/`, `/burocrata/`, `/estrategista/`, `/sargento/` — entregam PDF direto sem captura (download público)
 - `/copa-condominio/material.pdf` — entrega pós-captura pela landing
 - `/mba/material.pdf` — apresentação da Mentoria MBA
 
