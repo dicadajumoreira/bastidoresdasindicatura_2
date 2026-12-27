@@ -534,7 +534,7 @@
       basico: {
         name: 'Básico',
         title: 'Biblioteca completa',
-        card: 97, cardParc: 97 / 12,
+        card: 97,
         pix: 87.30,
         features: [
           {t: '1 ano de acesso aos 14 guias Bastidores'},
@@ -549,7 +549,7 @@
       plus: {
         name: 'Plus',
         title: <>Biblioteca + encontros <span style={{whiteSpace: 'nowrap'}}>on-line</span></>,
-        card: 197, cardParc: 197 / 12,
+        card: 197,
         pix: 177.30,
         features: [
           {t: 'Tudo que vem no Básico'},
@@ -586,7 +586,7 @@
       {q: 'Quanto tempo dura o acesso?', a: (ANTES_DO_INICIO ? 'Cada compra dá 1 ano de acesso. Você entra na hora, e o ano só começa a contar em 4 de março de 2027. ' : 'Cada compra dá 1 ano de acesso, contado do dia do pagamento. ') + 'É pagamento único, sem cobrança automática: 30 dias antes de vencer eu aviso por e-mail e você decide se renova. Renovando antes, o novo ano começa quando o atual termina. Se não renovar, sua conta continua, com os guias que você pediu pelos formulários do site, e os PDFs que você já baixou são seus.'},
       {q: 'Como funcionam os encontros do Plus?', a: 'São 12 encontros, um por mês, 100% on-line e ao vivo pelo Microsoft Teams. São coletivos, comigo e convidados, toda primeira quinta-feira do mês, às 8h da manhã (horário de Brasília). O primeiro é em 4 de março de 2027. Cada um dura 60 minutos e tem um tema específico. A gravação e o material de apoio ficam na Área de Membros em até 72 horas depois do encontro. Se você faltar, vê depois.'},
       {q: 'Posso pedir reembolso?', a: 'Garantia de 7 dias. Se não gostar, manda um e-mail pra contato@dicadajumoreira.com.br e eu devolvo tudo.'},
-      {q: 'Como funciona o pagamento?', a: 'Via Stripe, o processador do Shopify e vários outros. O cartão libera assim que o pagamento é aprovado, em até 12x sem juros.', comPix: 'Via Stripe, o processador do Shopify e vários outros. Pix libera na hora com 10% off. Cartão libera assim que o pagamento é aprovado, em até 12x sem juros.'},
+      {q: 'Como funciona o pagamento?', a: 'Via Stripe, o processador do Shopify e vários outros. O cartão libera assim que o pagamento é aprovado.', comPix: 'Via Stripe, o processador do Shopify e vários outros. Pix libera na hora com 10% off. Cartão libera assim que o pagamento é aprovado.'},
     ];
 
     const fmtBRL = (v) => 'R$ ' + v.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
@@ -720,7 +720,7 @@
 
                     <div className="pr-tier-price">
                       {fmtBRL(t.card)}
-                      <span className="pr-tier-price-sub">ou 12x de {fmtBRL(t.cardParc)} sem juros</span>
+                      <span className="pr-tier-price-sub">pagamento único</span>
                     </div>
                     {pix && <div className="pr-tier-pix">Pix · {fmtBRL(t.pix)} à vista (10% off)</div>}
                     <div className="pr-tier-term">1 ano de acesso{ANTES_DO_INICIO && ', contado a partir de 4 de março de 2027'}</div>
@@ -778,7 +778,7 @@
                     )}
                     <button type="button" className={'pr-method ' + (metodo === 'card' ? 'is-on' : '')} onClick={() => setMetodo('card')}>
                       <span className="pr-method-name">Cartão</span>
-                      <span className="pr-method-desc">{fmtBRL(tier.card)} · até 12x</span>
+                      <span className="pr-method-desc">{fmtBRL(tier.card)} · pagamento único</span>
                     </button>
                   </div>
 

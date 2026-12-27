@@ -151,8 +151,10 @@ Lista completa de origens válidas em `netlify/functions/submit.mjs` — `VALID_
 Produto de ticket médio entre o grátis (PDFs individuais) e a Mentoria (R$ 4.997+). **Página de venda:** `/premium/` · **Entrega:** 1 ano de acesso aos 14 guias principais na Área de Membros + todo guia novo lançado nesse período.
 
 **Dois tiers (desde dez/2026):**
-- **Básico** — R$ 97 cartão (12x sem juros) ou R$ 87,30 Pix (10% off) — biblioteca + atualizações + certificado futuro.
-- **Plus** — R$ 197 cartão (12x sem juros) ou R$ 177,30 Pix (10% off) — tudo do Básico + 12 encontros mensais coletivos on-line, ao vivo, com a Ju Moreira e convidados, toda primeira quinta-feira do mês, às 8h de Brasília, com tema específico (60 min, Microsoft Teams) + grupo WhatsApp VIP + encontros gravados no acervo.
+- **Básico** — R$ 97 cartão ou R$ 87,30 Pix (10% off) — biblioteca + atualizações + certificado futuro.
+- **Plus** — R$ 197 cartão ou R$ 177,30 Pix (10% off) — tudo do Básico + 12 encontros mensais coletivos on-line, ao vivo, com a Ju Moreira e convidados, toda primeira quinta-feira do mês, às 8h de Brasília, com tema específico (60 min, Microsoft Teams) + grupo WhatsApp VIP + encontros gravados no acervo.
+
+**Não prometer parcelamento** ("12x", "sem juros") em página, e-mail ou material enquanto a Stripe não confirmar que parcela pra conta brasileira. Hoje os textos dizem "pagamento único".
 
 Upgrade de Básico → Plus é permitido (webhook detecta tier maior e nunca faz downgrade).
 
@@ -190,9 +192,9 @@ Upgrade de Básico → Plus é permitido (webhook detecta tier maior e nunca faz
 - O `stripeCustomerId` é guardado no lead a partir do `checkout.session.completed` e usado pelo portal. Pra compras antigas sem esse campo, o endpoint faz fallback buscando o customer por e-mail na API da Stripe e salva pra próximas chamadas.
 
 **Env vars obrigatórias no Netlify (criar 4 price IDs no Stripe Dashboard primeiro):**
-- `STRIPE_PRICE_PREMIUM_BASICO_CARD` · price ID Básico cartão (R$ 97 em 12x)
+- `STRIPE_PRICE_PREMIUM_BASICO_CARD` · price ID Básico cartão (R$ 97)
 - `STRIPE_PRICE_PREMIUM_BASICO_PIX` · price ID Básico Pix (R$ 87,30 à vista)
-- `STRIPE_PRICE_PREMIUM_PLUS_CARD` · price ID Plus cartão (R$ 197 em 12x)
+- `STRIPE_PRICE_PREMIUM_PLUS_CARD` · price ID Plus cartão (R$ 197)
 - `STRIPE_PRICE_PREMIUM_PLUS_PIX` · price ID Plus Pix (R$ 177,30 à vista)
 
 Reaproveita a `STRIPE_SECRET_KEY` já configurada.
@@ -237,8 +239,8 @@ A partir de dez/2026, os 14 PDFs **sellable** (os que a Biblioteca Premium vende
 ## Stripe (pagamento da Mentoria)
 
 Pagamento integrado via Stripe Checkout. Páginas:
-- `/comprar-experience/` · 12 aulas grupo · R$ 4.997 cartão (12x) ou R$ 4.497,30 Pix (10% off)
-- `/comprar-executive/` · 12 grupo + 2 particulares · R$ 8.997 cartão (12x) ou R$ 8.097,30 Pix (10% off)
+- `/comprar-experience/` · 12 aulas grupo · R$ 4.997 cartão ou R$ 4.497,30 Pix (10% off)
+- `/comprar-executive/` · 12 grupo + 2 particulares · R$ 8.997 cartão ou R$ 8.097,30 Pix (10% off)
 
 Após pagamento confirmado, `stripe-webhook.mjs`:
 1. Cria/atualiza lead com `origem: 'mentoria-paga'`, `mentoria: true`, `mentoriaModalidade`
