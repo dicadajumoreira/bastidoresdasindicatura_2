@@ -2058,7 +2058,7 @@ const MergeModal = ({leads, onCancel, onConfirm, busy}) => {
 /* ============================================================
    OVERVIEW — Dashboard com estatísticas, tela inicial do admin
    ============================================================ */
-const Overview = ({onLogout, onOpenLeads, onOpenBroadcast, onOpenColdLeads, onOpenSorteio, onOpenMentoria, onOpenWhatsApp}) => {
+const Overview = ({onLogout, onOpenLeads, onOpenBroadcast, onOpenColdLeads, onOpenSorteio, onOpenMentoria, onOpenEncontros, onOpenWhatsApp}) => {
   const [leads, setLeads] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState('');
@@ -2181,6 +2181,9 @@ const Overview = ({onLogout, onOpenLeads, onOpenBroadcast, onOpenColdLeads, onOp
           )}
           {onOpenMentoria && (
             <button className="ad-btn ad-btn-ghost" onClick={onOpenMentoria} style={{borderColor: '#819470', color: '#819470'}}>Mentoria</button>
+          )}
+          {onOpenEncontros && (
+            <button className="ad-btn ad-btn-ghost" onClick={onOpenEncontros} style={{borderColor: '#B89579', color: '#B89579'}}>Encontros</button>
           )}
           {onOpenWhatsApp && (
             <button className="ad-btn ad-btn-ghost" onClick={onOpenWhatsApp} style={{borderColor: '#25d366', color: '#25d366'}}>WhatsApp</button>
@@ -3623,6 +3626,156 @@ const AulaEditor = ({aula, idx, busy, onChange, onSave}) => {
           </div>
         </div>
       )}
+    </div>
+  );
+};
+
+// Primeira quinta-feira de um mês (0 a 11), em 'YYYY-MM-DD'.
+const primeiraQuinta = (ano, mes) => {
+  const semana = new Date(Date.UTC(ano, mes, 1)).getUTCDay();
+  return new Date(Date.UTC(ano, mes, 1 + ((4 - semana + 7) % 7))).toISOString().slice(0, 10);
+};
+
+// Próxima primeira quinta-feira que ainda não está na lista.
+const proximaDataEncontro = (encontros) => {
+  const hoje = new Date().toLocaleDateString('en-CA', {timeZone: 'America/Sao_Paulo'});
+  const usadas = new Set(encontros.map((e) => e.data));
+  const ano = Number(hoje.slice(0, 4));
+  for (let mes = Number(hoje.slice(5, 7)) - 1; ; mes++) {
+    const data = primeiraQuinta(ano, mes);
+    if (data >= hoje && !usadas.has(data)) return data;
+  }
+};
+
+const erroNosEncontros = (cfg) => {
+  const linkRuim = (v) => v && v.trim() && !/^https?:\/\//i.test(v.trim());
+  if (linkRuim(cfg.teamsLink)) return 'O link do Teams precisa começar com https://';
+  for (const e of cfg.encontros) {
+    if (!e.data) return 'Tem um encontro sem data.';
+    const dia = e.data.split('-').reverse().join('/');
+    if (linkRuim(e.recordingLink)) return `O link da gravação do dia ${dia} precisa começar com https://`;
+    for (const m of e.materiais || []) {
+      if (!(m.titulo || '').trim() || !(m.url || '').trim()) return `Preencha o título e o link de cada material do dia ${dia}, ou remova a linha.`;
+      if (linkRuim(m.url)) return `O link do material "${m.titulo}" precisa começar com https://`;
+    }
+  }
+  return '';
+};
+
+// Encontros mensais on-line do plano Plus. Tudo é salvo de uma vez.
+const EncontrosPanel = ({onLogout, onBackToOverview}) => {
+  const [cfg, setCfg] = React.useState(null);
+  const [dirty, setDirty] = React.useState(false);
+  const [busy, setBusy] = React.useState(false);
+  const [msg, setMsg] = React.useState('');
+  const [err, setErr] = React.useState('');
+
+  React.useEffect(() => {
+    api('/api/encontros-config').then((res) => setCfg(res.config)).catch((e) => setErr(e.message));
+  }, []);
+
+  const change = (patch) => { setCfg((c) => ({...c, ...patch})); setDirty(true); setMsg(''); };
+  const changeEncontro = (i, patch) => change({encontros: cfg.encontros.map((e, k) => (k === i ? {...e, ...patch} : e))});
+  const changeMaterial = (i, j, patch) => changeEncontro(i, {materiais: cfg.encontros[i].materiais.map((m, k) => (k === j ? {...m, ...patch} : m))});
+
+  const add = () => change({encontros: [...cfg.encontros, {data: proximaDataEncontro(cfg.encontros), tema: '', convidados: '', recordingLink: '', materiais: []}]});
+  const remove = (i) => {
+    if (!confirm('Remover este encontro da agenda dos membros? Só vale depois de salvar.')) return;
+    change({encontros: cfg.encontros.filter((_, k) => k !== i)});
+  };
+
+  const save = async (ev) => {
+    ev.preventDefault();
+    setMsg('');
+    const problema = erroNosEncontros(cfg);
+    setErr(problema);
+    if (problema) return;
+    setBusy(true);
+    try {
+      const res = await api('/api/encontros-config', {method: 'POST', body: JSON.stringify(cfg)});
+      setCfg(res.config);
+      setDirty(false);
+      setMsg('Salvo. Os membros Plus já veem na aba Encontros.');
+    } catch (e) { setErr(e.message); }
+    finally { setBusy(false); }
+  };
+
+  const back = () => {
+    if (dirty && !confirm('Você tem alterações que não foram salvas. Sair mesmo assim?')) return;
+    onBackToOverview();
+  };
+
+  return (
+    <div className="ad-broadcast">
+      <header className="ad-broadcast-head">
+        <button className="ad-btn ad-btn-ghost ad-btn-sm" onClick={back}>← Voltar à visão geral</button>
+        <h1 className="ad-broadcast-title">Encontros · Plano Plus</h1>
+        <button className="ad-btn ad-btn-ghost ad-btn-sm" onClick={onLogout}>Sair</button>
+      </header>
+
+      <section className="ad-widget">
+        <p className="ad-bc-drafts-lead">
+          On-line pelo Microsoft Teams, toda primeira quinta-feira do mês, às 8h de Brasília. A gravação e o material de apoio precisam entrar aqui em até 72 horas depois de cada encontro. Só quem é Plus vê.
+        </p>
+
+        {!cfg ? <p className="ad-bc-empty">{err || 'Carregando…'}</p> : (
+          <form onSubmit={save}>
+            <label className="ad-bc-field">
+              <span className="ad-bc-label">Link do Teams</span>
+              <input type="text" value={cfg.teamsLink} onChange={(e) => change({teamsLink: e.target.value})} placeholder="https://teams.microsoft.com/..." />
+              <span className="ad-bc-hint">Vale para todos os encontros. É o botão "Entrar no Teams" que o membro vê.</span>
+            </label>
+
+            {cfg.encontros.length === 0 && <p className="ad-bc-empty">Nenhum encontro na agenda ainda.</p>}
+
+            {cfg.encontros.map((e, i) => (
+              <fieldset key={i} style={{border: '1px solid rgba(247,245,242,0.14)', padding: '18px 20px', margin: '0 0 16px', minWidth: 0}}>
+                <legend style={{padding: '0 8px', color: 'var(--sand)', fontSize: 13}}>{e.data ? e.data.split('-').reverse().join('/') : 'Sem data'}</legend>
+                <label className="ad-bc-field">
+                  <span className="ad-bc-label">Data</span>
+                  <input type="date" value={e.data} onChange={(ev) => changeEncontro(i, {data: ev.target.value})} />
+                </label>
+                <label className="ad-bc-field">
+                  <span className="ad-bc-label">Tema</span>
+                  <input type="text" value={e.tema} maxLength={200} onChange={(ev) => changeEncontro(i, {tema: ev.target.value})} />
+                </label>
+                <label className="ad-bc-field">
+                  <span className="ad-bc-label">Convidados (opcional)</span>
+                  <input type="text" value={e.convidados} maxLength={300} onChange={(ev) => changeEncontro(i, {convidados: ev.target.value})} />
+                </label>
+                <label className="ad-bc-field">
+                  <span className="ad-bc-label">Link da gravação</span>
+                  <input type="text" value={e.recordingLink} onChange={(ev) => changeEncontro(i, {recordingLink: ev.target.value})} placeholder="Cole aqui depois do encontro" />
+                </label>
+
+                <span className="ad-bc-label">Material de apoio</span>
+                {e.materiais.map((m, j) => (
+                  <div key={j} className="ad-bc-field" style={{display: 'flex', gap: 8, flexWrap: 'wrap', margin: '8px 0'}}>
+                    <select value={m.tipo} onChange={(ev) => changeMaterial(i, j, {tipo: ev.target.value})} style={{flex: '0 0 100px'}} aria-label="Tipo do material">
+                      {MATERIAL_TIPOS.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
+                    </select>
+                    <input type="text" value={m.titulo} placeholder="Título" aria-label="Título do material" onChange={(ev) => changeMaterial(i, j, {titulo: ev.target.value})} style={{flex: '1 1 180px', width: 'auto'}} />
+                    <input type="text" value={m.url} placeholder="https://..." aria-label="Link do material" onChange={(ev) => changeMaterial(i, j, {url: ev.target.value})} style={{flex: '2 1 220px', width: 'auto'}} />
+                    <button type="button" className="ad-btn ad-btn-ghost ad-btn-sm" onClick={() => changeEncontro(i, {materiais: e.materiais.filter((_, k) => k !== j)})}>Remover</button>
+                  </div>
+                ))}
+                <div style={{display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10}}>
+                  <button type="button" className="ad-btn ad-btn-ghost ad-btn-sm" onClick={() => changeEncontro(i, {materiais: [...e.materiais, {tipo: 'pdf', titulo: '', url: ''}]})}>+ Material</button>
+                  <button type="button" className="ad-btn ad-btn-ghost ad-btn-sm" onClick={() => remove(i)} style={{color: '#d97757'}}>Remover encontro</button>
+                </div>
+              </fieldset>
+            ))}
+
+            <div style={{display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center'}}>
+              <button type="button" className="ad-btn ad-btn-ghost" onClick={add}>+ Adicionar encontro</button>
+              <button type="submit" className="ad-btn ad-btn-primary" disabled={busy || !dirty}>{busy ? 'Salvando…' : 'Salvar alterações'}</button>
+              {dirty && !busy && <span className="ad-bc-hint">Alterações ainda não salvas.</span>}
+            </div>
+            {msg && <p role="status" style={{margin: '14px 0 0', color: '#819470', fontSize: 13}}>{msg}</p>}
+            {err && <p role="alert" style={{margin: '14px 0 0', color: '#d97757', fontSize: 13}}>{err}</p>}
+          </form>
+        )}
+      </section>
     </div>
   );
 };
@@ -6957,6 +7110,7 @@ const App = () => {
       onOpenColdLeads={() => setView('cold')}
       onOpenSorteio={() => setView('sorteio')}
       onOpenMentoria={() => setView('mentoria')}
+      onOpenEncontros={() => setView('encontros')}
       onOpenWhatsApp={() => setView('whatsapp')}
     />;
   }
@@ -6989,6 +7143,12 @@ const App = () => {
       leadsAll={leadsAll}
       leadsLoading={leadsLoading}
       onReloadLeads={reloadLeads}
+    />;
+  }
+  if (view === 'encontros') {
+    return <EncontrosPanel
+      onLogout={() => setAuthed(false)}
+      onBackToOverview={() => setView('overview')}
     />;
   }
   if (view === 'whatsapp') {
