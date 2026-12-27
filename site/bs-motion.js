@@ -33,7 +33,7 @@
     '.bs-manifesto-quote', '.bs-manifest-col:first-child', '.bs-sobre-lead', '.bs-sobre-body p', '.bs-sobre-signature', '.bs-num-item',
     '.bs-estrutura-lead', '.bs-programa-grid li', '.bs-publico-perfil li', '.bs-virada', '.bs-vagas-lead', '.bs-conta', '.bs-tier', '.bs-vagas-note',
     '.bs-guias-texto', '.bs-depo', '.bs-cta-lead', '.bs-cta-info > div', '.bs-form-wrap', '.bs-footer-col',
-    '.ck-footer-block > *', '.ck-mba-grade > *',
+    '.bs-bib-lead', '.bs-bib-acoes', '.bs-bib-nota', '.ck-footer-block > *', '.ck-mba-grade > *',
     '.pr-catalog-item', '.pr-tier', '.pr-compare-scroll', '.pr-faq-item',
     '.in-card', '.in-steps li', '.cv-empty', '.cv-cta',
   ].join(',');

@@ -186,7 +186,7 @@
         <p style="margin:0 0 20px;font-size:14px;line-height:1.55;color:rgba(26,28,41,0.72);">
           A Biblioteca Premium reúne toda a coleção dos Bastidores por R$ 97 (pagamento único). É 1 ano de acesso, com todo guia novo que eu lançar nesse período. Sem cobrança automática.
         </p>
-        <a href="/premium/" style="display:inline-block;background:#1A1C29;color:#F7F5F2;padding:14px 26px;text-decoration:none;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;font-weight:800;">Conhecer o Premium</a>
+        <a href="/premium/?plano=basico" style="display:inline-block;background:#1A1C29;color:#F7F5F2;padding:14px 26px;text-decoration:none;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;font-weight:800;">Comprar a Biblioteca</a>
         <button type="button" id="bs-exit-popup-later" style="background:transparent;border:0;color:rgba(26,28,41,0.5);font-size:12px;margin-left:12px;cursor:pointer;text-decoration:underline;">Fica pra depois</button>
       </div>
     `;

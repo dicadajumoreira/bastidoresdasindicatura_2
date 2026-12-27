@@ -502,6 +502,7 @@
 <body>
   <div id="root"></div>
 
+  <script type="text/babel" src="/bs-biblioteca.jsx"></script>
   <script type="text/babel">
     const ChecklistLanding = () => {
       const [data, setData] = React.useState(() => {
@@ -574,6 +575,7 @@
       return (
         <div className="ck-stage">
           <div className="ck-root bs-root">
+            <BsBibliotecaLink />
             {/* Hero */}
             <section className="ck-hero">
               <div className="ck-hero-text">
@@ -689,6 +691,8 @@
                 </form>
               </div>
             </section>
+
+            <BsBiblioteca atual="checklist" />
 
             {/* Footer block */}
             <div className="ck-footer-block">

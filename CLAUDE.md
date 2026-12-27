@@ -99,17 +99,21 @@ e logo antes de `</body>`:
 
 ### 9. Novo material = atualizar Área de Membros E rascunhos de e-mail
 
-**Regra invioável:** toda vez que um novo material for publicado no site (nova landing `/algo/` + `material.pdf`), OBRIGATORIAMENTE atualizar QUATRO lugares além dos habituais (submit.mjs, email-resend.mjs, netlify.toml, admin.jsx ORIGEM_LABELS/ORDER, sitemap.xml, CLAUDE.md):
+**Guia novo sai só na Biblioteca** (decisão da Juliana, dez/2026). Não criar mais página gratuita com formulário. As que já existem continuam no ar.
+
+**Toda página de guia oferece a compra da Biblioteca inteira:** `<BsBibliotecaLink />` como primeira coisa dentro de `.ck-root` (faixa abaixo do menu) e `<BsBiblioteca atual="<slug>" />` depois do formulário. Os dois vêm de `site/bs-biblioteca.jsx` (preços na tela em `BIBLIOTECA_PRECO`). O botão leva a `/premium/?plano=basico` ou `?plano=plus`, que já chega com a compra aberta. Quem está com a conta aberta vai pra aba Planos.
+
+**Regra invioável:** toda vez que um guia novo for publicado, OBRIGATORIAMENTE atualizar estes QUATRO lugares:
 
 1. **Array `MATERIAIS`** em `site/membros/index.html` — adicionar entry no topo (mais recentes primeiro) com `{volume, eyebrow, titulo, desc, pdf, landing, tags}`. É a fonte da verdade do painel da Área de Membros.
 
-2. **`MATERIAL_BROADCASTS`** em `site/admin/admin.jsx` — adicionar rascunho de e-mail marketing pra base (padrão: eyebrow "Guia/E-book gratuito · [tema]", título direto "Um guia gratuito para…", desc em 3 frases). Todo material publicado precisa ter rascunho pronto pra disparo.
+2. **`MATERIAL_BROADCASTS`** em `site/admin/admin.jsx` — adicionar rascunho de e-mail marketing pra base (título direto, desc em 3 frases, botão pra `/premium/`). Todo material publicado precisa ter rascunho pronto pra disparo.
 
 3. **`MEMBROS_INVITE_HTML`** em `site/admin/admin.jsx` — atualizar a lista de materiais dentro do e-mail de convite pra Área de Membros (bloco "O que tem dentro"). Mover o novo material pro bloco "Novidades" no topo se for lançamento recente.
 
-4. **Vitrines do site** — `GUIAS` em `site/bs-guias.jsx` (prateleira da página inicial, no topo da lista), `CATALOGO` em `site/premium/index.html` (se for sellable), capa em `site/vault/thumbs/<slug>.jpg` (400x566) e a URL em `PRONTAS` de `scripts/montar-site.mjs`. A landing usa a mesma capa em `<img className="ck-capa">` dentro de `.ck-form-wrap`.
+4. **Vitrines do site** — `CATALOGO` em `site/premium/index.html` e capa em `site/vault/thumbs/<slug>.jpg` (400x566). A prateleira da página inicial (`GUIAS` em `site/bs-guias.jsx`) é só dos guias que têm página própria.
 
-**Guia só da Biblioteca (sem página gratuita):** é o caso da série **IA na Vida Real**: ChatGPT, Volume 01 (`IA01`, `/vault/ia-na-vida-real-chatgpt.pdf`) e Claude, Volume 02 (`IA02`, `/vault/ia-na-vida-real-claude.pdf`). A série tem numeração própria (`IA01`, `IA02`...), separada dos volumes dos Bastidores, e o texto da etiqueta na capa vai em `selo`. Nesse caso o item em `MATERIAIS` fica **sem `landing`** (só abre pra quem tem o Premium), não entra em `submit.mjs`, `email-resend.mjs`, `sitemap.xml`, `PRONTAS` nem em `GUIAS`, e o rascunho de e-mail aponta pra `/premium/`. Continua obrigatório: `MATERIAIS`, `CATALOGO`, capa, rascunho e convite.
+**Como cadastrar:** o modelo é a série **IA na Vida Real**: ChatGPT, Volume 01 (`IA01`, `/vault/ia-na-vida-real-chatgpt.pdf`) e Claude, Volume 02 (`IA02`, `/vault/ia-na-vida-real-claude.pdf`). A série tem numeração própria (`IA01`, `IA02`...), separada dos volumes dos Bastidores, e o texto da etiqueta na capa vai em `selo`. O item em `MATERIAIS` fica **sem `landing`** (só abre pra quem tem o Premium), não entra em `submit.mjs`, `email-resend.mjs`, `sitemap.xml`, `PRONTAS` nem em `GUIAS`, e o rascunho de e-mail aponta pra `/premium/`. Continua obrigatório: `MATERIAIS`, `CATALOGO`, capa, rascunho e convite.
 
 **Nunca escrever quantos guias existem** (pedido da Juliana): em página, e-mail, painel do membro ou checkout é "os guias", "todos os guias", sem número. Assim nada fica desatualizado a cada lançamento. Conferir com `grep -rnE "[0-9]+ (guias|materiais|PDFs)|Todos os [0-9]+" site netlify` e olhar também a descrição dos produtos na Stripe, que aparece na tela de pagamento.
 
