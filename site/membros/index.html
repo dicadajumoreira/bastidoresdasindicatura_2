@@ -456,6 +456,77 @@
       height: 4px;
       background: var(--sand-deep, #B89579);
     }
+    .mb-poster-fav {
+      position: absolute;
+      top: 8px; right: 8px;
+      font-size: 16px;
+      color: #F6D47A;
+      text-shadow: 0 1px 4px rgba(10,11,16,0.9);
+      pointer-events: none;
+    }
+    .mb-tools {
+      display: flex; gap: 20px; flex-wrap: wrap; align-items: center;
+      margin: 0 0 24px;
+      padding: 0 20px;
+    }
+    .mb-search {
+      position: relative; flex: 1 1 320px; max-width: 460px;
+    }
+    .mb-search-icon {
+      position: absolute; left: 14px; top: 50%;
+      transform: translateY(-50%);
+      color: rgba(247,245,242,0.45);
+      pointer-events: none;
+    }
+    .mb-search-input {
+      width: 100%; box-sizing: border-box;
+      background: rgba(247,245,242,0.04);
+      border: 1px solid rgba(218,189,169,0.18);
+      color: var(--offwhite, #F7F5F2);
+      padding: 11px 40px;
+      font-size: 14px; font-family: inherit;
+      border-radius: 2px;
+      outline: none;
+      transition: border-color 160ms, background 160ms;
+    }
+    .mb-search-input:focus {
+      border-color: var(--sand, #DABDA9);
+      background: rgba(247,245,242,0.07);
+    }
+    .mb-search-input::placeholder { color: rgba(247,245,242,0.38); }
+    .mb-search-clear {
+      position: absolute; right: 10px; top: 50%;
+      transform: translateY(-50%);
+      background: transparent; border: 0;
+      color: rgba(247,245,242,0.6);
+      cursor: pointer; font-size: 20px; line-height: 1;
+      padding: 4px 8px;
+    }
+    .mb-search-clear:hover { color: var(--sand); }
+    .mb-progress { flex: 1 1 260px; min-width: 240px; }
+    .mb-progress-labels {
+      display: flex; gap: 8px; align-items: center;
+      font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+      color: rgba(247,245,242,0.55); margin-bottom: 8px;
+    }
+    .mb-progress-bar {
+      position: relative; height: 4px;
+      background: rgba(247,245,242,0.08);
+      border-radius: 2px; overflow: hidden;
+    }
+    .mb-progress-fill {
+      position: absolute; top: 0; left: 0; bottom: 0;
+      background: var(--sand-deep, #B89579);
+      transition: width 320ms ease;
+    }
+    .mb-progress-fill-read {
+      background: var(--sand, #DABDA9);
+      opacity: 0.85;
+    }
+    @media (max-width: 760px) {
+      .mb-tools { flex-direction: column; align-items: stretch; gap: 14px; }
+      .mb-search, .mb-progress { max-width: none; flex: 1 1 auto; }
+    }
     .mb-poster-caption {
       padding: 10px 2px 2px;
     }
@@ -1278,9 +1349,11 @@
       const [pwdDone, setPwdDone] = React.useState(false);
 
       const [filtro, setFiltro] = React.useState('todos');
+      const [busca, setBusca] = React.useState('');
 
       // Biblioteca Netflix-style: preview modal + progresso visto/nao visto
       const SEEN_KEY = 'bs-materiais-lidos-v1';
+      const FAV_KEY = 'bs-materiais-favoritos-v1';
       const [preview, setPreview] = React.useState(null);
       const [seen, setSeen] = React.useState(() => {
         try {
@@ -1288,8 +1361,17 @@
           return raw ? new Set(JSON.parse(raw)) : new Set();
         } catch { return new Set(); }
       });
+      const [favs, setFavs] = React.useState(() => {
+        try {
+          const raw = localStorage.getItem(FAV_KEY);
+          return raw ? new Set(JSON.parse(raw)) : new Set();
+        } catch { return new Set(); }
+      });
       const persistSeen = (next) => {
         try { localStorage.setItem(SEEN_KEY, JSON.stringify(Array.from(next))); } catch {}
+      };
+      const persistFavs = (next) => {
+        try { localStorage.setItem(FAV_KEY, JSON.stringify(Array.from(next))); } catch {}
       };
       const markSeen = (volume) => {
         if (!volume) return;
@@ -1305,6 +1387,15 @@
           if (!prev.has(volume)) return prev;
           const next = new Set(prev); next.delete(volume);
           persistSeen(next);
+          return next;
+        });
+      };
+      const toggleFav = (volume) => {
+        if (!volume) return;
+        setFavs((prev) => {
+          const next = new Set(prev);
+          if (next.has(volume)) next.delete(volume); else next.add(volume);
+          persistFavs(next);
           return next;
         });
       };
@@ -2034,19 +2125,80 @@
 
           {loggedView === 'library' && (() => {
             // Featured: priorizar materiais que o membro JA TEM.
-            // Se ele nao tem nenhum, mostra o mais recente (como teaser de upgrade).
             const unlockedFirst = visibleMateriais.filter((m) => isUnlocked(m));
             const featured = unlockedFirst[0] || visibleMateriais[0];
             const featuredUnlocked = featured && isUnlocked(featured);
-            // Row "Seus materiais" (so pra quem NAO e Premium e tem pelo menos 1 desbloqueado)
             const seusMateriais = (!member.premium && unlockedFirst.length > 0) ? unlockedFirst : null;
-            // Dentro de cada row categorizada, ordenar desbloqueados primeiro
+            // Linha "Favoritos" (so se tiver pelo menos 1)
+            const favoritos = visibleMateriais.filter((m) => favs.has(m.volume));
+            // Busca livre por titulo/descricao/eyebrow (dentro do que ta na biblioteca)
+            const buscaNorm = String(busca || '').trim().toLowerCase();
+            const searching = buscaNorm.length > 0;
+            const searchResults = searching
+              ? visibleMateriais.filter((m) => (
+                  (m.titulo && m.titulo.toLowerCase().includes(buscaNorm)) ||
+                  (m.desc && m.desc.toLowerCase().includes(buscaNorm)) ||
+                  (m.eyebrow && m.eyebrow.toLowerCase().includes(buscaNorm))
+                ))
+              : [];
+            // Ordena desbloqueados primeiro dentro de cada row
             const sortByUnlock = (items) => {
               const a = items.filter((m) => isUnlocked(m));
               const b = items.filter((m) => !isUnlocked(m));
               return [...a, ...b];
             };
             const rows = buildRows(visibleMateriais, userPerfil).map((r) => ({...r, items: sortByUnlock(r.items)}));
+
+            // Progresso: total de materiais × quantos o membro desbloqueou
+            const totalMat = visibleMateriais.length;
+            const desbloqueados = unlockedFirst.length;
+            const lidos = visibleMateriais.filter((m) => seen.has(m.volume)).length;
+
+            // Helper que renderiza um poster (reaproveitado em todas as rows)
+            const renderPoster = (m, keyPrefix = '') => {
+              const isNew = NEW_VOLUMES.has(m.volume);
+              const isDone = seen.has(m.volume);
+              const unlocked = isUnlocked(m);
+              const isFav = favs.has(m.volume);
+              return (
+                <button
+                  key={keyPrefix + m.volume}
+                  className={'mb-poster' + (unlocked ? '' : ' mb-poster-locked')}
+                  onClick={() => setPreview(m)}
+                  title={unlocked ? m.titulo : 'Material bloqueado, clique pra desbloquear'}
+                >
+                  <div className="mb-poster-thumb">
+                    {m.thumb && <img src={m.thumb} alt={m.titulo} loading="lazy" />}
+                    <span className="mb-poster-vol-corner">{m.volume}</span>
+                    {isNew && unlocked && <span className="mb-poster-badge">Novo</span>}
+                    {isDone && unlocked && <span className="mb-poster-done" title="Você já leu" />}
+                    {isFav && unlocked && <span className="mb-poster-fav" title="Favorito">★</span>}
+                    {!unlocked && (
+                      <>
+                        <span className="mb-poster-lock" aria-hidden="true">
+                          <svg width="18" height="20" viewBox="0 0 18 20" fill="none">
+                            <path d="M4 9V6a5 5 0 0 1 10 0v3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/>
+                            <rect x="2" y="9" width="14" height="10" rx="1.5" stroke="currentColor" strokeWidth="1.6"/>
+                            <circle cx="9" cy="14" r="1.2" fill="currentColor"/>
+                          </svg>
+                        </span>
+                        <span className="mb-poster-lock-label">Bloqueado</span>
+                      </>
+                    )}
+                    {unlocked && (
+                      <div className="mb-poster-overlay">
+                        <span className="mb-poster-overlay-vol">{m.volume}</span>
+                        <h3 className="mb-poster-overlay-title">{m.titulo}</h3>
+                      </div>
+                    )}
+                  </div>
+                  <div className="mb-poster-caption">
+                    <span className="mb-poster-caption-eyebrow">{m.eyebrow}</span>
+                    <div className="mb-poster-caption-title">{m.titulo}</div>
+                  </div>
+                </button>
+              );
+            };
             return (
               <>
                 {featured && (
@@ -2084,35 +2236,73 @@
                   </section>
                 )}
 
-                {seusMateriais && (
+                {/* Barra de busca + indicador de progresso */}
+                <section className="mb-tools">
+                  <div className="mb-search">
+                    <svg className="mb-search-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <circle cx="7" cy="7" r="5" stroke="currentColor" strokeWidth="1.5"/>
+                      <path d="M11 11l3.5 3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+                    </svg>
+                    <input
+                      type="search"
+                      className="mb-search-input"
+                      placeholder="Buscar por título ou tema"
+                      value={busca}
+                      onChange={(e) => setBusca(e.target.value)}
+                    />
+                    {busca && (
+                      <button type="button" className="mb-search-clear" onClick={() => setBusca('')} aria-label="Limpar busca">×</button>
+                    )}
+                  </div>
+                  <div className="mb-progress">
+                    <div className="mb-progress-labels">
+                      <span>{desbloqueados} de {totalMat} desbloqueados</span>
+                      <span>·</span>
+                      <span>{lidos} {lidos === 1 ? 'lido' : 'lidos'}</span>
+                    </div>
+                    <div className="mb-progress-bar">
+                      <div className="mb-progress-fill" style={{width: `${Math.round((desbloqueados / Math.max(1, totalMat)) * 100)}%`}} />
+                      <div className="mb-progress-fill mb-progress-fill-read" style={{width: `${Math.round((lidos / Math.max(1, totalMat)) * 100)}%`}} />
+                    </div>
+                  </div>
+                </section>
+
+                {searching && (
+                  <section className="mb-row">
+                    <div className="mb-row-head">
+                      <h2 className="mb-row-title">Resultados de <em>"{busca}"</em></h2>
+                      <span className="mb-row-count">{searchResults.length} encontrado{searchResults.length === 1 ? '' : 's'}</span>
+                    </div>
+                    <div className="mb-row-scroll">
+                      {searchResults.length === 0 ? (
+                        <p className="mb-empty" style={{paddingLeft: 0}}>Nada encontrado. Tenta outra palavra.</p>
+                      ) : (
+                        searchResults.map((m) => renderPoster(m, 'srch-'))
+                      )}
+                    </div>
+                  </section>
+                )}
+
+                {!searching && favoritos.length > 0 && (
+                  <section className="mb-row">
+                    <div className="mb-row-head">
+                      <h2 className="mb-row-title">Seus <em>favoritos</em></h2>
+                      <span className="mb-row-count">{favoritos.length}</span>
+                    </div>
+                    <div className="mb-row-scroll">
+                      {favoritos.map((m) => renderPoster(m, 'fav-'))}
+                    </div>
+                  </section>
+                )}
+
+                {!searching && seusMateriais && (
                   <section className="mb-row">
                     <div className="mb-row-head">
                       <h2 className="mb-row-title">Seus <em>materiais</em></h2>
                       <span className="mb-row-count">{seusMateriais.length} liberado{seusMateriais.length === 1 ? '' : 's'}</span>
                     </div>
                     <div className="mb-row-scroll">
-                      {seusMateriais.map((m) => {
-                        const isNew = NEW_VOLUMES.has(m.volume);
-                        const isDone = seen.has(m.volume);
-                        return (
-                          <button key={'seus-' + m.volume} className="mb-poster" onClick={() => setPreview(m)}>
-                            <div className="mb-poster-thumb">
-                              {m.thumb && <img src={m.thumb} alt={m.titulo} loading="lazy" />}
-                              <span className="mb-poster-vol-corner">{m.volume}</span>
-                              {isNew && <span className="mb-poster-badge">Novo</span>}
-                              {isDone && <span className="mb-poster-done" title="Você já leu" />}
-                              <div className="mb-poster-overlay">
-                                <span className="mb-poster-overlay-vol">{m.volume}</span>
-                                <h3 className="mb-poster-overlay-title">{m.titulo}</h3>
-                              </div>
-                            </div>
-                            <div className="mb-poster-caption">
-                              <span className="mb-poster-caption-eyebrow">{m.eyebrow}</span>
-                              <div className="mb-poster-caption-title">{m.titulo}</div>
-                            </div>
-                          </button>
-                        );
-                      })}
+                      {seusMateriais.map((m) => renderPoster(m, 'seus-'))}
                     </div>
                   </section>
                 )}
@@ -2135,55 +2325,14 @@
                   </section>
                 )}
 
-                {rows.map((row) => row.items.length > 0 && (
+                {!searching && rows.map((row) => row.items.length > 0 && (
                   <section key={row.id} className="mb-row">
                     <div className="mb-row-head">
                       <h2 className="mb-row-title" dangerouslySetInnerHTML={{__html: row.title}} />
                       <span className="mb-row-count">{row.items.length} material{row.items.length === 1 ? '' : 'is'}</span>
                     </div>
                     <div className="mb-row-scroll">
-                      {row.items.map((m) => {
-                        const isNew = NEW_VOLUMES.has(m.volume);
-                        const isDone = seen.has(m.volume);
-                        const unlocked = isUnlocked(m);
-                        return (
-                          <button
-                            key={m.volume}
-                            className={'mb-poster' + (unlocked ? '' : ' mb-poster-locked')}
-                            onClick={() => setPreview(m)}
-                            title={unlocked ? m.titulo : 'Material bloqueado, clique pra desbloquear'}
-                          >
-                            <div className="mb-poster-thumb">
-                              {m.thumb && <img src={m.thumb} alt={m.titulo} loading="lazy" />}
-                              <span className="mb-poster-vol-corner">{m.volume}</span>
-                              {isNew && unlocked && <span className="mb-poster-badge">Novo</span>}
-                              {isDone && unlocked && <span className="mb-poster-done" title="Você já leu" />}
-                              {!unlocked && (
-                                <>
-                                  <span className="mb-poster-lock" aria-hidden="true">
-                                    <svg width="18" height="20" viewBox="0 0 18 20" fill="none">
-                                      <path d="M4 9V6a5 5 0 0 1 10 0v3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/>
-                                      <rect x="2" y="9" width="14" height="10" rx="1.5" stroke="currentColor" strokeWidth="1.6"/>
-                                      <circle cx="9" cy="14" r="1.2" fill="currentColor"/>
-                                    </svg>
-                                  </span>
-                                  <span className="mb-poster-lock-label">Bloqueado</span>
-                                </>
-                              )}
-                              {unlocked && (
-                                <div className="mb-poster-overlay">
-                                  <span className="mb-poster-overlay-vol">{m.volume}</span>
-                                  <h3 className="mb-poster-overlay-title">{m.titulo}</h3>
-                                </div>
-                              )}
-                            </div>
-                            <div className="mb-poster-caption">
-                              <span className="mb-poster-caption-eyebrow">{m.eyebrow}</span>
-                              <div className="mb-poster-caption-title">{m.titulo}</div>
-                            </div>
-                          </button>
-                        );
-                      })}
+                      {row.items.map((m) => renderPoster(m, row.id + '-'))}
                     </div>
                   </section>
                 ))}
@@ -2244,6 +2393,9 @@
                                     Marcar como lido
                                   </button>
                                 )}
+                                <button className="mb-featured-cta is-ghost" onClick={() => toggleFav(preview.volume)}>
+                                  {favs.has(preview.volume) ? '★ Favorito' : '☆ Favoritar'}
+                                </button>
                               </>
                             )}
                           </div>
