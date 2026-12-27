@@ -99,7 +99,7 @@ const BsFooter = () => (
           <span className="bs-brand-line1">Bastidores</span>
           <span className="bs-brand-line2">da Sindicatura</span>
         </div>
-        <span className="bs-footer-byline">por Juliana Moreira · 2026</span>
+        <span className="bs-footer-byline">por Juliana Moreira · 2027</span>
       </div>
 
       <div className="bs-footer-cols">
@@ -126,10 +126,16 @@ const BsFooter = () => (
 
     <div className="bs-footer-base">
       <span>
-        © 2026 · Bastidores da Sindicatura · Todos os direitos reservados ·{' '}
+        © 2027 · Bastidores da Sindicatura · Todos os direitos reservados ·{' '}
         <a href="/politica-de-privacidade/" style={{color: 'inherit', textDecoration: 'underline'}}>Política de Privacidade</a>
       </span>
       <span className="bs-footer-quote">A vida real ensina sobrevivência.</span>
+    </div>
+
+    <div className="bs-footer-powered">
+      <span>Powered by{' '}
+        <a href="https://hubstation.com.br/" target="_blank" rel="noreferrer" style={{color: 'var(--sand)', textDecoration: 'underline'}}>@Hubstation</a>
+      </span>
     </div>
   </footer>
 );

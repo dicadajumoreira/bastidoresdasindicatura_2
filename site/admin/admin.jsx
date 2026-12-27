@@ -493,7 +493,7 @@ const Login = ({onSuccess}) => {
           </button>
         </form>
 
-        <p className="ad-login-foot">Por Juliana Moreira · 2026</p>
+        <p className="ad-login-foot">Por Juliana Moreira · 2027</p>
       </div>
     </div>
   );
