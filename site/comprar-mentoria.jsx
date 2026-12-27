@@ -88,7 +88,7 @@
                 </>
               ) : (
                 <>
-                  <strong>12 encontros ao vivo no Microsoft Teams</strong> com uma comunidade pequena que se conhece. O método estruturado pra profissionalizar a gestão de vez.
+                  <strong>12 encontros on-line, ao vivo no Microsoft Teams</strong> com uma comunidade pequena que se conhece. O método estruturado pra profissionalizar a gestão de vez.
                 </>
               )}
             </p>

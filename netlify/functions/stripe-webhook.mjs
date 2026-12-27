@@ -332,7 +332,7 @@ async function sendPremiumWelcomeEmail({email, nome, sessionAmount, isNewLead, t
   if (!process.env.RESEND_API_KEY) return;
 
   const secret = process.env.AUTH_SECRET || 'bastidores-da-sindicatura-fallback';
-  const token = sign({email, type: 'set-password', exp: Date.now() + 7 * 24 * 60 * 60 * 1000}, secret);
+  const token = sign({email, type: 'membros-set-password', exp: Date.now() + 7 * 24 * 60 * 60 * 1000}, secret);
   const firstName = String(nome || '').trim().split(/\s+/)[0] || 'aí';
   const valorFmt = sessionAmount ? `R$ ${(sessionAmount / 100).toLocaleString('pt-BR', {minimumFractionDigits: 2})}` : '';
 
@@ -344,19 +344,19 @@ async function sendPremiumWelcomeEmail({email, nome, sessionAmount, isNewLead, t
   const isPlus = tier === 'plus';
   const tierLabel = isPlus ? 'Premium Plus' : 'Premium Básico';
   const tierSubtitle = isPlus
-    ? 'Biblioteca + encontros ao vivo + grupo VIP'
+    ? 'Biblioteca + encontros on-line + grupo VIP'
     : 'Biblioteca completa · Acesso vitalício';
 
   const bulletList = isPlus ? `
           <li>Os 14 guias premium (LGPD, NR-1, Reforma Tributária, Saúde Mental, Terceirizados, Carregadores e mais)</li>
           <li>Todo material novo que eu lançar — pra sempre, sem pagar de novo</li>
-          <li><strong>Encontro mensal ao vivo</strong> comigo e convidados (60 minutos), toda primeira quinta-feira do mês, às 8h (horário de Brasília), no Microsoft Teams, com um tema específico a cada mês</li>
+          <li><strong>Encontro mensal on-line</strong>, ao vivo pelo Microsoft Teams, comigo e convidados (60 minutos). Toda primeira quinta-feira do mês, às 8h (horário de Brasília), com um tema específico. Gravação e material de apoio na Área de Membros em até 72 horas</li>
           <li><strong>Grupo WhatsApp VIP</strong> — comunidade fechada só pra quem é Plus</li>
           <li>Certificado de participação (em breve)</li>` : `
           <li>Os 14 guias premium (LGPD, NR-1, Reforma Tributária, Saúde Mental, Terceirizados, Carregadores e mais)</li>
           <li>Todo material novo que eu lançar — pra sempre, sem pagar de novo</li>
           <li>Certificado de participação (em breve)</li>
-          <li style="opacity:0.6">Encontros ao vivo + grupo VIP ficam no plano Plus (upgrade disponível na Área de Membros)</li>`;
+          <li style="opacity:0.6">Encontros on-line + grupo VIP ficam no plano Plus (upgrade disponível na Área de Membros)</li>`;
 
   const html = `<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"/></head>
@@ -420,7 +420,7 @@ async function sendWelcomeEmail({email, nome, modalidade, sessionAmount}) {
 
   // Gera link de criar senha (token magico 7 dias)
   const secret = process.env.AUTH_SECRET || 'bastidores-da-sindicatura-fallback';
-  const token = sign({email, type: 'set-password', exp: Date.now() + 7 * 24 * 60 * 60 * 1000}, secret);
+  const token = sign({email, type: 'membros-set-password', exp: Date.now() + 7 * 24 * 60 * 60 * 1000}, secret);
   const setPwdUrl = `${SITE}/membros/?action=set-password&t=${encodeURIComponent(token)}`;
 
   const planoLabel = modalidade === 'executive' ? 'Executive' : 'Experience';

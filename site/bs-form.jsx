@@ -372,7 +372,7 @@ const BsForm = () => {
                   <span className="bs-modal-price">R$ 4.997</span>
                 </div>
                 <p className="bs-modal-descr">
-                  Mentoria coletiva com 12 encontros ao vivo, grupo fechado,
+                  Mentoria coletiva com 12 encontros on-line e ao vivo, grupo fechado,
                   estudos de caso, Hot Seats e materiais complementares.
                 </p>
               </label>
@@ -396,7 +396,7 @@ const BsForm = () => {
           <fieldset className="bs-field bs-commit">
             <legend className="bs-label">Comprometimento</legend>
             <p className="bs-commit-text">
-              A mentoria acontece ao vivo durante doze semanas, com encontros
+              A mentoria é on-line e ao vivo, durante doze semanas, com encontros
               às terças, das sete e meia às nove, via Microsoft Teams.
             </p>
             <label className={'bs-commit-item ' + (data.compromisso ? 'is-selected' : '')}>

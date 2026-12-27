@@ -34,7 +34,7 @@ const BsVagas = () => (
           </div>
 
           <ul className="bs-tier-list">
-            <li>Encontros ao vivo</li>
+            <li>Encontros on-line e ao vivo</li>
             <li>Grupo fechado</li>
             <li>Estudos de caso reais</li>
             <li>Hot Seats</li>

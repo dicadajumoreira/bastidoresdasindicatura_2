@@ -1,7 +1,7 @@
 {
   "name": "Bastidores da Sindicatura",
   "short_name": "Bastidores",
-  "description": "Biblioteca completa da Juliana Moreira pra quem gere condominio: guias, encontros ao vivo e comunidade.",
+  "description": "Biblioteca completa da Juliana Moreira pra quem gere condominio: guias, encontros on-line e comunidade.",
   "start_url": "/membros/",
   "scope": "/",
   "display": "standalone",

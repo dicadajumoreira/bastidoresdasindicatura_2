@@ -64,7 +64,7 @@ const BsEstrutura = () => {
           <span className="bs-eyebrow" style={{color: 'var(--lavender-deep)'}}>O que está no programa</span>
           <ul className="bs-programa-grid">
             <li><span>Doze semanas</span><em>de mentoria</em></li>
-            <li><span>Encontros</span><em>ao vivo</em></li>
+            <li><span>Encontros</span><em>on-line e ao vivo</em></li>
             <li><span>Terças</span><em>07h30 às 09h00</em></li>
             <li><span>Microsoft</span><em>Teams</em></li>
             <li><span>Grupo</span><em>fechado</em></li>
