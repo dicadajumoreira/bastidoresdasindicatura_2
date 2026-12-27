@@ -152,7 +152,6 @@ Se um material for publicado sem essas 4 atualizações: a Área de Membros vai 
 | `/lgpd/` | `lgpd` | submit.mjs |
 | `/reforma-tributaria/` | `reforma-tributaria` | submit.mjs |
 | `/reputacao-sindico/` | `reputacao-sindico` | submit.mjs |
-| `/copa-condominio/` | `copa-condominio` | submit.mjs |
 | `/comprar-experience/` | `mentoria-paga` | stripe-webhook.mjs |
 | `/comprar-executive/` | `mentoria-paga` | stripe-webhook.mjs |
 | `/premium/` | `biblioteca-premium` | stripe-webhook.mjs (produto: premium-biblioteca) |
@@ -161,6 +160,8 @@ Se um material for publicado sem essas 4 atualizações: a Área de Membros vai 
 A Série Arquétipos (bombeiro / político / solitário / burocrata / estrategista / sargento) e o quiz foram **descontinuados em dez/2026**. As landings e o quiz foram removidos; cada URL antiga redireciona 301 pra `/premium/`. As origens continuam no `ORIGEM_ORDER` do admin pro histórico de leads antigos continuar legível, mas o `submit.mjs` não aceita mais essas origens em novos cadastros.
 
 O sorteio do MBA (`/mba/`, origem `sorteio-mba`) foi **encerrado em dez/2026**. A página e os rascunhos de e-mail saíram; `/mba/` e `/sorteio-mba/` redirecionam 301 pra página inicial, que é a da Mentoria. Os inscritos, a origem no painel e a Roleta continuam. O `/regulamento-mba/` fica no ar pra consulta.
+
+O guia da Copa (`/copa-condominio/`, Volume 22) foi **encerrado em dez/2026**. Página, PDF, card na Área de Membros e rascunho saíram; o endereço da página e o do PDF redirecionam 301 pra `/premium/`. A origem `copa-condominio` continua no painel pro histórico, mas o `submit.mjs` não aceita mais.
 
 Lista completa de origens válidas em `netlify/functions/submit.mjs` — `VALID_ORIGENS`.
 
@@ -202,7 +203,7 @@ Upgrade de Básico → Plus é permitido (webhook detecta tier maior e nunca faz
 - **A Mentoria inclui o Plus por 1 ano**, a contar da inscrição (`mentoriaAt`). Conta feita em `premium-access.mjs`.
 - **Sessão:** fica no `localStorage` por 7 dias (`bs-membros-token`) e confere o acesso com o servidor ao abrir e ao voltar pra aba. Não existe botão de atualizar.
 - **Progresso** (abertos, lidos, minha lista): `membros-progresso.mjs`, store `member-progress`, igual em todos os aparelhos.
-- Guia de época (ex.: Copa) leva `sazonal: true` no `MATERIAIS` e não vira destaque.
+- Guia de época leva `sazonal: true` no `MATERIAIS` e não vira destaque.
 - Backend (`membros-login`, `membros-validate`, `membros-get-profile`) devolve `premium` + `premiumAt`
 - Aba **Meu cadastro** permite editar nome, endereço (CEP, rua, número, complemento, bairro, cidade, UF, país), documento (CPF/CNPJ), WhatsApp, Instagram/LinkedIn/Facebook/site, bio, atuação, condomínio onde atua, data de nascimento. Endpoints: `membros-get-profile` + `membros-update-profile`.
 - Botão **"Abrir portal de pagamento"** (só aparece pra quem tem `premium` ou `mentoria`) chama `/api/membros-stripe-portal`, que cria uma sessão do Stripe Customer Portal e redireciona. Lá o membro troca cartão, vê faturas e baixa recibos.
@@ -247,7 +248,6 @@ A partir de dez/2026, os 14 PDFs **sellable** (os que a Biblioteca Premium vende
 - Área de Membros (`site/membros/index.html` MATERIAIS) aponta pra `/vault/<slug>.pdf`.
 
 **Exceções (NÃO redirecionadas, ficam em `/{slug}/material.pdf` normal):**
-- `/copa-condominio/material.pdf` — entrega pós-captura pela landing
 - `/mba/material.pdf` — apresentação do MBA (link de e-mails já enviados; a página `/mba/` foi encerrada)
 
 **Modelo de segurança:** security by obscurity. Quem souber o path `/vault/<slug>.pdf` pode baixar. Suficiente pra evitar compartilhamento casual e tirar os links do Google/OG previews. Se um dia precisar hardening forte, trocar por function que serve PDF com auth JWT.

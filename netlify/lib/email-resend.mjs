@@ -38,7 +38,6 @@ const MATERIALS = {
   'lgpd': { nome: 'Guia · LGPD em Condomínios', flow: 'material', pdf: '/vault/lgpd.pdf' },
   'reforma-tributaria': { nome: 'Guia · Reforma Tributária nos Condomínios', flow: 'material', pdf: '/vault/reforma-tributaria.pdf' },
   'reputacao-sindico': { nome: 'Guia · Reputação do Síndico', flow: 'material', pdf: '/vault/reputacao-sindico.pdf' },
-  'copa-condominio': { nome: 'Guia · Copa do Mundo no Condomínio', flow: 'material', pdf: '/vault/copa-condominio.pdf' },
   'sorteio-mba': { nome: 'Sorteio MBA IBMEC', flow: 'sorteio', pdf: null },
 };
 
