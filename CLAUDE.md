@@ -192,6 +192,16 @@ Reaproveita `STRIPE_SECRET_KEY` e `STRIPE_WEBHOOK_SECRET` já configurados.
 
 **Nota sobre entrega dos PDFs:** o acesso aos 14 PDFs via Área de Membros não é exclusivo do Premium — todo lead quente já vê os materiais na biblioteca. O Premium agrega: (1) perpetuidade garantida independente de mudanças futuras, (2) novos lançamentos automaticamente incluídos, (3) bônus futuros. Isso está explícito no FAQ da página.
 
+### Encontros mensais on-line (plano Plus)
+
+Coletivos, on-line pelo Microsoft Teams, toda primeira quinta-feira do mês, às 8h de Brasília (60 min), com a Ju Moreira e convidados. Gravação e material de apoio entram na Área de Membros em até 72 horas.
+
+- **Painel:** `/admin` → Encontros (`EncontrosPanel` em `admin.jsx`). Link do Teams único + lista de encontros (data, tema, convidados, gravação, materiais). O botão "Adicionar encontro" já sugere a próxima primeira quinta-feira.
+- **Membro:** aba "Encontros" em `/membros/` (`EncontrosView`), só pra `premiumTier === 'plus'`.
+- **Backend:** `encontros-config.mjs` (admin), `membros-encontros.mjs` (membro Plus), `netlify/lib/encontros-config.mjs`. Store: `encontros-config`, chave `config`.
+- **O repositório é público:** nunca colocar link do Teams ou de gravação no código. Só pelo painel.
+- **Endpoint de admin novo:** usar `verifyAdminRequest(req, secret)` de `auth-token.mjs`.
+
 ### Vault (PDFs na pasta /vault/) + redirect dos links antigos (dez/2026)
 
 A partir de dez/2026, os 14 PDFs **sellable** (os que a Biblioteca Premium vende) vivem em `site/vault/<slug>.pdf`. Os links antigos `/{slug}/material.pdf` dos 14 foram redirecionados pra `/premium/` (302) em `netlify.toml`. Isso fecha a torneira do link público: quem não é lead/membro cai na venda.

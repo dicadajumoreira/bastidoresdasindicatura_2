@@ -9,12 +9,12 @@
 // As aulas particulares (tipo: 'particular') aparecem SÓ pra inscritos
 // na modalidade Executive. Inscritos em Experience veem só as de grupo.
 //
-// GET: retorna a config atual (cronograma das 14 aulas)
+// GET: retorna a config atual (exige token Bearer do admin)
 // POST: salva nova config (exige token Bearer do admin)
 // POST com action=update-aula: atualiza só uma aula específica
 
 import { getStore } from '@netlify/blobs';
-import { verify } from '../lib/auth-token.mjs';
+import { verifyAdminRequest } from '../lib/auth-token.mjs';
 import { defaultAulas, defaultConfig, loadMentoriaConfig } from '../lib/mentoria-config.mjs';
 
 export const config = {
@@ -22,6 +22,10 @@ export const config = {
 };
 
 export default async (req) => {
+  // GET também exige admin: a resposta traz o link do Teams e as gravações.
+  const secret = process.env.AUTH_SECRET || 'bastidores-da-sindicatura-fallback';
+  if (!verifyAdminRequest(req, secret)) return json({error: 'Não autorizado'}, 401);
+
   const store = getStore({name: 'mentoria-config', consistency: 'strong'});
 
   if (req.method === 'GET') {
@@ -34,11 +38,6 @@ export default async (req) => {
   }
 
   if (req.method !== 'POST') return json({error: 'Method not allowed'}, 405);
-
-  const secret = process.env.AUTH_SECRET || 'bastidores-da-sindicatura-fallback';
-  const auth = req.headers.get('authorization') || '';
-  const token = auth.startsWith('Bearer ') ? auth.slice(7) : '';
-  if (!verify(token, secret)) return json({error: 'Não autorizado'}, 401);
 
   let body;
   try { body = await req.json(); } catch { return json({error: 'JSON inválido'}, 400); }

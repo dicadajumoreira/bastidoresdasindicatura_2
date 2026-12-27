@@ -25,3 +25,10 @@ export function verify(token, secret) {
     return null;
   }
 }
+
+// Lê o Bearer da requisição e confere se é uma sessão do admin.
+export function verifyAdminRequest(req, secret) {
+  const auth = req.headers.get('authorization') || '';
+  const payload = verify(auth.startsWith('Bearer ') ? auth.slice(7) : '', secret);
+  return payload && !payload.type ? payload : null;
+}

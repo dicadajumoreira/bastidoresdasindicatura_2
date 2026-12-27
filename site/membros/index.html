@@ -675,6 +675,8 @@
       .mb-poster-caption-title { font-size: 12px; }
       .mb-login-card { padding: 36px 26px; }
       .mb-login-title { font-size: 32px; }
+      .mb-user { width: 100%; flex-wrap: wrap; gap: 12px 16px; }
+      .mb-nav { width: 100%; flex-wrap: wrap; }
       .mb-user-name { display: none; }
       .mb-mentoria-banner { padding: 28px 22px; margin: 24px 20px 0; }
       .mb-mentoria-title { font-size: 26px; }
@@ -1324,6 +1326,130 @@
       return {ok: res.ok, data};
     };
 
+    // Encontros mensais on-line do plano Plus. Busca os dados toda vez que
+    // a aba abre, pra gravação nova aparecer sem precisar sair e entrar.
+    const EncontrosView = ({token}) => {
+      const [state, setState] = React.useState({status: 'loading'});
+
+      const load = React.useCallback(async () => {
+        setState({status: 'loading'});
+        try {
+          const {ok, data} = await post('/.netlify/functions/membros-encontros', {token});
+          setState(ok ? {status: 'ok', teamsLink: data.teamsLink, encontros: data.encontros || []} : {status: 'error', error: data.error});
+        } catch {
+          setState({status: 'error', error: 'Sem conexão. Confira sua internet e tente de novo.'});
+        }
+      }, [token]);
+      React.useEffect(() => { load(); }, [load]);
+
+      // Data e hora de Brasília, seja qual for o fuso do computador do membro.
+      const agora = new Date().toLocaleString('sv-SE', {timeZone: 'America/Sao_Paulo'});
+      const hoje = agora.slice(0, 10);
+      const hora = Number(agora.slice(11, 13));
+      const encerrado = (e) => e.data < hoje || (e.data === hoje && hora >= 10);
+
+      const encontros = state.encontros || [];
+      const proximos = encontros.filter((e) => !encerrado(e));
+      const passados = encontros.filter(encerrado).reverse();
+      const proximo = proximos[0];
+
+      return (
+        <div className="mb-mentoria-area">
+          <span className="mb-mentoria-area-eyebrow">Plano Plus · On-line pelo Microsoft Teams</span>
+          <h2 className="mb-mentoria-area-title">Encontros <em>ao vivo.</em></h2>
+
+          {state.status === 'loading' && <p className="mb-mentoria-card-desc">Carregando os encontros...</p>}
+
+          {state.status === 'error' && (
+            <div className="mb-mentoria-card">
+              <p className="mb-mentoria-card-desc">{state.error || 'Não consegui carregar os encontros.'}</p>
+              <button type="button" className="mb-aula-cta" onClick={load}>Tentar de novo</button>
+            </div>
+          )}
+
+          {state.status === 'ok' && (
+            <>
+              <div className="mb-mentoria-card is-active">
+                <div className="mb-mentoria-card-info">
+                  <div className="mb-mentoria-card-text">
+                    <span className="mb-mentoria-card-eyebrow">Próximo encontro</span>
+                    <p className="mb-mentoria-card-name">
+                      {proximo ? (proximo.tema || 'Tema em breve') : 'Data em breve'}
+                    </p>
+                    <p className="mb-mentoria-card-desc">
+                      {proximo && <><strong style={{color: 'var(--sand)'}}>{formatDateLabel(proximo.data)} · 8h</strong>{proximo.convidados && <> · Com {proximo.convidados}</>}<br /></>}
+                      Toda primeira quinta-feira do mês, às 8h (horário de Brasília). 60 minutos, on-line e ao vivo. A gravação e o material de apoio entram aqui em até 72 horas.
+                    </p>
+                  </div>
+                </div>
+                {proximo && state.teamsLink ? (
+                  <a className="mb-mentoria-card-cta" href={state.teamsLink} target="_blank" rel="noreferrer">Entrar no Teams</a>
+                ) : (
+                  <span className="mb-mentoria-card-cta" style={{opacity: 0.7, cursor: 'default'}}>Link em breve</span>
+                )}
+              </div>
+
+              {encontros.length > 0 && (
+                <div className="mb-aulas-grid">
+                  <div className="mb-aulas-head">
+                    <span className="mb-aulas-eyebrow">Agenda e gravações</span>
+                    <h3 className="mb-aulas-title">Todos os <em>encontros.</em></h3>
+                  </div>
+                  <div className="mb-aulas-list">
+                    {[...proximos, ...passados].map((e, i) => {
+                      const passou = encerrado(e);
+                      const aoVivo = !passou && e.data === hoje;
+                      const materiais = e.materiais || [];
+                      return (
+                        <div key={e.data + i} className={'mb-aula' + (aoVivo ? ' is-today' : '') + (e.recordingLink ? ' has-recording' : '')}>
+                          <div className="mb-aula-date">
+                            <span className="mb-aula-num">{passou ? 'Realizado' : aoVivo ? 'Hoje' : 'Próximo'}</span>
+                            <span className="mb-aula-day">{formatDateLabel(e.data)}</span>
+                            <span className="mb-aula-horario">8h às 9h</span>
+                          </div>
+                          <div className="mb-aula-content">
+                            <p className="mb-aula-title">{e.tema || 'Tema em breve'}</p>
+                            {e.convidados && <p className="mb-aula-desc">Com {e.convidados}</p>}
+                            {materiais.length > 0 && (
+                              <div className="mb-aula-materiais">
+                                <span className="mb-aula-materiais-label">Material de apoio</span>
+                                <div className="mb-aula-materiais-list">
+                                  {materiais.map((m, k) => {
+                                    const meta = MATERIAL_ICON[m.tipo] || MATERIAL_ICON.link;
+                                    return (
+                                      <a key={k} href={m.url} target="_blank" rel="noreferrer" className="mb-aula-material" style={{borderColor: meta.color, color: meta.color}}>
+                                        <span className="mb-aula-material-info">
+                                          <span className="mb-aula-material-tipo">{meta.label}</span>
+                                          <span className="mb-aula-material-titulo">{m.titulo}</span>
+                                        </span>
+                                      </a>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                          <div className="mb-aula-action">
+                            {e.recordingLink ? (
+                              <a href={e.recordingLink} target="_blank" rel="noreferrer" className="mb-aula-cta is-recording">Assistir gravação</a>
+                            ) : aoVivo && state.teamsLink ? (
+                              <a href={state.teamsLink} target="_blank" rel="noreferrer" className="mb-aula-cta is-live">Entrar agora</a>
+                            ) : (
+                              <span className={'mb-aula-status ' + (passou ? 'is-pending' : 'is-future')}>{passou ? 'Gravação em até 72 horas' : 'Em breve'}</span>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      );
+    };
+
     const App = () => {
       // 'mode' controla qual tela mostrar antes do login:
       //  'login'   - e-mail + senha
@@ -1427,6 +1553,9 @@
       // Mentoria, volta pra biblioteca (a aba some do nav tambem).
       React.useEffect(() => {
         if (loggedView === 'mentoria' && member && !member.mentoria) {
+          setLoggedView('library');
+        }
+        if (loggedView === 'encontros' && member && !(member.premium && member.premiumTier === 'plus')) {
           setLoggedView('library');
         }
       }, [loggedView, member]);
@@ -1906,6 +2035,9 @@
                 {member.mentoria && (
                   <button className={'mb-nav-link' + (loggedView === 'mentoria' ? ' is-on' : '')} onClick={() => setLoggedView('mentoria')}>Mentoria</button>
                 )}
+                {member.premium && member.premiumTier === 'plus' && (
+                  <button className={'mb-nav-link' + (loggedView === 'encontros' ? ' is-on' : '')} onClick={() => setLoggedView('encontros')}>Encontros</button>
+                )}
                 <button className={'mb-nav-link' + (loggedView === 'profile' ? ' is-on' : '')} onClick={openProfile}>Meu cadastro</button>
                 <a className="mb-nav-link" href="/indique/" title="Convide uma síndica">Indicar</a>
               </nav>
@@ -2137,6 +2269,8 @@
             })()}
           </div>
           )}
+
+          {loggedView === 'encontros' && <EncontrosView token={member.token} />}
 
           {loggedView === 'library' && (() => {
             // Featured: priorizar materiais que o membro JA TEM.
