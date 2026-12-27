@@ -7,6 +7,7 @@
 // escanear ~6500 leads (que estoura o timeout de 10s).
 
 import { getStore } from '@netlify/blobs';
+import { authSecret, verifyAdminRequest } from '../lib/auth-token.mjs';
 import { juntarAcesso } from '../lib/premium-access.mjs';
 
 export const config = {
@@ -24,6 +25,8 @@ function unionArrays(a, b) {
 }
 
 export default async (req) => {
+  if (!verifyAdminRequest(req, authSecret())) return new Response('Não autorizado', {status: 401});
+
   const leads = getStore({name: 'leads', consistency: 'strong'});
   const indexStore = getStore({name: 'members-email-index', consistency: 'strong'});
 

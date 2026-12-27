@@ -6,7 +6,7 @@
 // Resposta: { ok, action, email }
 
 import { getStore } from '@netlify/blobs';
-import { verify, sign } from '../lib/auth-token.mjs';
+import { verifyDescadastro, sign, authSecret, signAdmin } from '../lib/auth-token.mjs';
 
 export const config = {
   path: ['/api/unsubscribe', '/.netlify/functions/unsubscribe'],
@@ -18,9 +18,8 @@ export default async (req) => {
     const url = new URL(req.url);
     const token = url.searchParams.get('t');
     if (!token) return json({error: 'Token ausente'}, 400);
-    const secret = process.env.AUTH_SECRET || 'bastidores-da-sindicatura-fallback';
-    const payload = verify(token, secret);
-    if (!payload || !payload.email) return json({error: 'Link inválido ou expirado'}, 400);
+    const payload = verifyDescadastro(token);
+    if (!payload) return json({error: 'Link inválido ou expirado'}, 400);
     return json({ok: true, email: payload.email, type: payload.type || 'unknown'});
   }
 
@@ -33,9 +32,8 @@ export default async (req) => {
   if (!token) return json({error: 'Token ausente'}, 400);
   if (!['unsubscribe', 'reduce'].includes(action)) return json({error: 'Ação inválida'}, 400);
 
-  const secret = process.env.AUTH_SECRET || 'bastidores-da-sindicatura-fallback';
-  const payload = verify(token, secret);
-  if (!payload || !payload.email) return json({error: 'Link inválido ou expirado'}, 400);
+  const payload = verifyDescadastro(token);
+  if (!payload) return json({error: 'Link inválido ou expirado'}, 400);
 
   const email = String(payload.email).toLowerCase();
   const updates = [];
@@ -137,7 +135,7 @@ export default async (req) => {
         await hotStore.setJSON(lead.id, updated);
         touched++;
       } catch (err) {
-        console.error('[unsubscribe] hot lead update failed:', lead?.id, err.message);
+        console.error('[unsubscribe] hot lead update failed:', e.lead?.id, err.message);
       }
     }
     if (touched) updates.push(`hot:${touched}`);
@@ -148,7 +146,7 @@ export default async (req) => {
       const origin = new URL(req.url).origin;
       fetch(`${origin}/.netlify/functions/unsubscribe-propagate-background`, {
         method: 'POST',
-        headers: {'Content-Type': 'application/json'},
+        headers: {'Content-Type': 'application/json', 'Authorization': `Bearer ${signAdmin(authSecret(), {validade: 5 * 60 * 1000, origem: 'descadastro'})}`},
         body: JSON.stringify({email, action}),
       }).catch(() => {});
       updates.push('hot-fallback-bg');

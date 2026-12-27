@@ -5,7 +5,7 @@
 // Resposta: { ok, email } ou { error }
 
 import { getStore } from '@netlify/blobs';
-import { verify } from '../lib/auth-token.mjs';
+import { verify, authSecret } from '../lib/auth-token.mjs';
 import { hashPassword } from '../lib/password.mjs';
 
 export const config = {
@@ -23,7 +23,7 @@ export default async (req) => {
   if (!token) return json({error: 'Token ausente'}, 400);
   if (password.length < 6) return json({error: 'A senha precisa ter pelo menos 6 caracteres.'}, 400);
 
-  const secret = process.env.AUTH_SECRET || 'bastidores-da-sindicatura-fallback';
+  const secret = authSecret();
   const payload = verify(token, secret);
   if (!payload || !payload.email || payload.type !== 'membros-set-password') {
     return json({error: 'Link inválido ou expirado.'}, 401);

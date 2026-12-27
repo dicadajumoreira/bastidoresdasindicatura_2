@@ -1,7 +1,7 @@
 // Netlify Function v2 · POST /api/auth
 // Valida a senha e devolve um token HMAC que o admin guarda em sessionStorage.
 
-import { sign, TOKEN_VALIDITY_HOURS } from '../lib/auth-token.mjs';
+import { signAdmin, TOKEN_VALIDITY_HOURS, authSecret } from '../lib/auth-token.mjs';
 
 export const config = {
   path: ['/api/auth', '/.netlify/functions/auth'],
@@ -11,7 +11,7 @@ export default async (req) => {
   if (req.method !== 'POST') return json({error: 'Method not allowed'}, 405);
 
   const adminPassword = process.env.ADMIN_PASSWORD;
-  const secret = process.env.AUTH_SECRET || 'bastidores-da-sindicatura-fallback';
+  const secret = authSecret();
 
   if (!adminPassword) {
     return json({error: 'Servidor não configurado (ADMIN_PASSWORD)'}, 500);
@@ -31,7 +31,7 @@ export default async (req) => {
   }
 
   const exp = Date.now() + TOKEN_VALIDITY_HOURS * 60 * 60 * 1000;
-  const token = sign({iat: Date.now(), exp}, secret);
+  const token = signAdmin(secret);
 
   return json({ok: true, token, exp});
 };

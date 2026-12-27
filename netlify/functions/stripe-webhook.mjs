@@ -15,7 +15,7 @@
 
 import Stripe from 'stripe';
 import { getStore } from '@netlify/blobs';
-import { sign } from '../lib/auth-token.mjs';
+import { sign, authSecret } from '../lib/auth-token.mjs';
 import { registrarCompra, juntarAcesso, acessoAtual, dataBR, PRIMEIRO_ENCONTRO } from '../lib/premium-access.mjs';
 
 export const config = {
@@ -361,7 +361,7 @@ async function linkDeAcesso(email) {
     semSenha = !(await getStore({name: 'member-passwords', consistency: 'strong'}).get(email, {type: 'json'}));
   } catch {}
   if (!semSenha) return {semSenha, url: `${SITE}/membros/`};
-  const secret = process.env.AUTH_SECRET || 'bastidores-da-sindicatura-fallback';
+  const secret = authSecret();
   const token = sign({email, type: 'membros-set-password', exp: Date.now() + 7 * 24 * 60 * 60 * 1000}, secret);
   return {semSenha, url: `${SITE}/membros/?action=set-password&t=${encodeURIComponent(token)}`};
 }

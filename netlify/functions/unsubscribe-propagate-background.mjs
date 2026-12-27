@@ -9,6 +9,7 @@
 // Body: { email, action: 'unsubscribe' | 'reduce' }
 
 import { getStore } from '@netlify/blobs';
+import { authSecret, verifyAdminRequest } from '../lib/auth-token.mjs';
 
 export const config = {
   path: [
@@ -18,6 +19,8 @@ export const config = {
 };
 
 export default async (req) => {
+  if (!verifyAdminRequest(req, authSecret())) return new Response('Não autorizado', {status: 401});
+
   let body;
   try { body = await req.json(); } catch { return json({error: 'JSON inválido'}, 400); }
 

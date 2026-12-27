@@ -8,7 +8,7 @@
 //
 // Resposta: { ok, via, result, bodySent, tried } | { error, status, tried, bodySent }
 
-import { verify } from '../lib/auth-token.mjs';
+import { authSecret, verifyAdminRequest } from '../lib/auth-token.mjs';
 import { sendTemplate } from '../lib/wa-poli.mjs';
 import { getStore } from '@netlify/blobs';
 
@@ -19,10 +19,8 @@ export const config = {
 export default async (req) => {
   if (req.method !== 'POST') return json({error: 'Method not allowed'}, 405);
 
-  const secret = process.env.AUTH_SECRET || 'bastidores-da-sindicatura-fallback';
-  const auth = req.headers.get('authorization') || '';
-  const token = auth.startsWith('Bearer ') ? auth.slice(7) : '';
-  const payload = verify(token, secret);
+  const secret = authSecret();
+  const payload = verifyAdminRequest(req, secret);
   if (!payload) return json({error: 'Não autorizado'}, 401);
 
   let body;

@@ -8,7 +8,7 @@
 // inválida" / lista zerada com centenas/milhares de leads.
 
 import { getStore } from '@netlify/blobs';
-import { verify } from '../lib/auth-token.mjs';
+import { authSecret, verifyAdminRequest } from '../lib/auth-token.mjs';
 import { buildLeads } from '../lib/leads-index.mjs';
 
 export const config = {
@@ -16,11 +16,9 @@ export const config = {
 };
 
 export default async (req) => {
-  const secret = process.env.AUTH_SECRET || 'bastidores-da-sindicatura-fallback';
-  const auth = req.headers.get('authorization') || '';
-  const token = auth.startsWith('Bearer ') ? auth.slice(7) : '';
+  const secret = authSecret();
 
-  if (!verify(token, secret)) {
+  if (!verifyAdminRequest(req, secret)) {
     return json({error: 'Não autorizado'}, 401);
   }
 

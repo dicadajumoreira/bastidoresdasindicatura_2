@@ -6,7 +6,7 @@
 // Resposta: { ok, lead: {nome, email, cidade, estado, whatsapp, instagram, atuacao, data_nascimento, modalidade} }
 
 import { getStore } from '@netlify/blobs';
-import { verify } from '../lib/auth-token.mjs';
+import { verify, authSecret } from '../lib/auth-token.mjs';
 import { findLeadByEmail } from '../lib/members-email-index.mjs';
 
 export const config = {
@@ -22,7 +22,7 @@ export default async (req) => {
   const token = String(body.token || '');
   if (!token) return json({error: 'Sessão expirada.'}, 401);
 
-  const secret = process.env.AUTH_SECRET || 'bastidores-da-sindicatura-fallback';
+  const secret = authSecret();
   const payload = verify(token, secret);
   if (!payload || !payload.email || (payload.type !== 'membros' && payload.type !== 'membros-session')) {
     return json({error: 'Sessão expirada.'}, 401);

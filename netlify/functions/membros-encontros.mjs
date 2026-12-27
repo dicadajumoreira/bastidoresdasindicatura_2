@@ -7,7 +7,7 @@
 //   convidados, que são públicos. Link do Teams e gravação nunca saem daqui
 //   pra quem não é Plus.
 
-import { verify } from '../lib/auth-token.mjs';
+import { verify, authSecret } from '../lib/auth-token.mjs';
 import { findLeadByEmail } from '../lib/members-email-index.mjs';
 import { loadEncontros } from '../lib/encontros-config.mjs';
 
@@ -21,7 +21,7 @@ export default async (req) => {
   let body;
   try { body = await req.json(); } catch { return json({error: 'JSON inválido'}, 400); }
 
-  const secret = process.env.AUTH_SECRET || 'bastidores-da-sindicatura-fallback';
+  const secret = authSecret();
   const payload = verify(String((body && body.token) || ''), secret);
   if (!payload || !payload.email || payload.type !== 'membros-session') {
     return json({error: 'Sua sessão expirou. Entre de novo na Área de Membros.'}, 401);

@@ -8,7 +8,7 @@
 // é IDÊNTICA pra não permitir enumerar a base.
 
 import { getStore } from '@netlify/blobs';
-import { sign } from '../lib/auth-token.mjs';
+import { sign, authSecret, signAdmin } from '../lib/auth-token.mjs';
 import { verifyPassword } from '../lib/password.mjs';
 import { findLeadByEmail } from '../lib/members-email-index.mjs';
 import { loadMentoriaConfig } from '../lib/mentoria-config.mjs';
@@ -47,7 +47,7 @@ export default async (req) => {
   }
 
   // 4) Emite token de sessão de 7 dias
-  const secret = process.env.AUTH_SECRET || 'bastidores-da-sindicatura-fallback';
+  const secret = authSecret();
   const exp = Date.now() + 7 * 24 * 60 * 60 * 1000;
   const token = sign({email, type: 'membros-session', exp}, secret);
 
@@ -82,7 +82,7 @@ async function triggerIndexBuild(req) {
     const origin = new URL(req.url).origin;
     fetch(`${origin}/.netlify/functions/members-email-index-build-background`, {
       method: 'POST',
-      headers: {'Content-Type': 'application/json'},
+      headers: {'Content-Type': 'application/json', 'Authorization': `Bearer ${signAdmin(authSecret(), {validade: 5 * 60 * 1000, origem: 'login'})}`},
       body: JSON.stringify({}),
     }).catch(() => {});
   } catch {}

@@ -7,7 +7,7 @@
 // passam por aqui — ficam SO em env var do Netlify. Esse endpoint mexe
 // no que e configuravel pela UI: keywords, limites, janela de envio.
 
-import { verify } from '../lib/auth-token.mjs';
+import { authSecret, verifyAdminRequest } from '../lib/auth-token.mjs';
 import { getConfig, setConfig, auditLog } from '../lib/wa-store.mjs';
 import { configStatus } from '../lib/wa-meta.mjs';
 
@@ -16,10 +16,8 @@ export const config = {
 };
 
 export default async (req) => {
-  const secret = process.env.AUTH_SECRET || 'bastidores-da-sindicatura-fallback';
-  const auth = req.headers.get('authorization') || '';
-  const token = auth.startsWith('Bearer ') ? auth.slice(7) : '';
-  if (!verify(token, secret)) return json({error: 'Não autorizado'}, 401);
+  const secret = authSecret();
+  if (!verifyAdminRequest(req, secret)) return json({error: 'Não autorizado'}, 401);
 
   if (req.method === 'GET') {
     const cfg = await getConfig();

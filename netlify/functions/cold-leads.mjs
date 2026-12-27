@@ -14,7 +14,7 @@
 // Pra migrar dados antigos, basta limpar por origem e re-importar.
 
 import { getStore } from '@netlify/blobs';
-import { verify } from '../lib/auth-token.mjs';
+import { authSecret, verifyAdminRequest } from '../lib/auth-token.mjs';
 
 export const config = {
   path: ['/api/cold-leads', '/.netlify/functions/cold-leads'],
@@ -61,10 +61,8 @@ function makeLeadId(primaryEmail, primaryPhone) {
 }
 
 export default async (req) => {
-  const secret = process.env.AUTH_SECRET || 'bastidores-da-sindicatura-fallback';
-  const auth = req.headers.get('authorization') || '';
-  const token = auth.startsWith('Bearer ') ? auth.slice(7) : '';
-  if (!verify(token, secret)) return json({error: 'Não autorizado'}, 401);
+  const secret = authSecret();
+  if (!verifyAdminRequest(req, secret)) return json({error: 'Não autorizado'}, 401);
 
   const store = getStore({name: 'cold-leads', consistency: 'strong'});
 
