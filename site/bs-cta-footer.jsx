@@ -67,7 +67,7 @@ const BsCta = () => {
           <div className="bs-cta-info">
             <div>
               <span className="bs-cta-k">Início</span>
-              <span className="bs-cta-v">Fevereiro · 2027</span>
+              <span className="bs-cta-v">2 de março de 2027</span>
             </div>
             <div>
               <span className="bs-cta-k">Encontros</span>
