@@ -227,7 +227,7 @@
   color: var(--sand);
 }
 .bs-stamp-sub {
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.3em;
   text-transform: uppercase;
   color: rgba(247, 245, 242, 0.7);
@@ -252,7 +252,7 @@
 }
 .bs-strip-item:last-child { border-right: none; }
 .bs-strip-k {
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.3em;
   text-transform: uppercase;
   color: rgba(247, 245, 242, 0.55);
@@ -487,7 +487,7 @@
   white-space: nowrap;
 }
 .bs-sobre-tag span:last-child {
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.3em;
   text-transform: uppercase;
   color: rgba(247, 245, 242, 0.6);
@@ -1095,7 +1095,7 @@
 
 .bs-tier-price-k {
   display: block;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.3em;
   text-transform: uppercase;
   margin-bottom: 6px;
@@ -1120,7 +1120,7 @@
   display: inline-block;
   padding: 4px 10px;
   margin-bottom: 8px;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   font-weight: 700;
@@ -1198,7 +1198,7 @@
   position: relative;
 }
 .bs-depos::before {
-  content: 'VI';
+  content: 'VII';
   position: absolute;
   top: 80px;
   right: var(--pad-x);
@@ -1285,7 +1285,7 @@
   position: relative;
 }
 .bs-cta::before {
-  content: 'VII';
+  content: 'VIII';
   position: absolute;
   top: 80px;
   right: var(--pad-x);
@@ -1337,7 +1337,7 @@
 }
 .bs-cta-info > div { display: flex; flex-direction: column; gap: 6px; }
 .bs-cta-k {
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.3em;
   text-transform: uppercase;
   color: rgba(247, 245, 242, 0.55);

@@ -125,26 +125,13 @@
   <link rel="stylesheet" href="tokens.css" />
   <link rel="stylesheet" href="bastidores.css" />
   <link rel="stylesheet" href="responsive.css" />
+  <link rel="stylesheet" href="bs-visual.css" />
+  <link rel="stylesheet" href="bs-home.css" />
 
   <style>
     html, body { margin: 0; padding: 0; background: var(--onix); min-height: 100vh; }
     body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
     #root { min-height: 100vh; }
-
-    /* Centraliza o artboard 1440 no viewport */
-    .bs-stage {
-      display: flex;
-      justify-content: center;
-      background: var(--onix);
-      min-height: 100vh;
-    }
-    .bs-stage .bs-root { box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4); }
-
-    /* Em telas menores que 1440, o stage não centraliza com letterbox — o root flui */
-    @media (max-width: 1440px) {
-      .bs-stage { padding: 0; }
-      .bs-stage .bs-root { box-shadow: none; }
-    }
   </style>
 
   <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
@@ -194,6 +181,7 @@
   <script type="text/babel" src="bs-estrutura.jsx"></script>
   <script type="text/babel" src="bs-publico.jsx"></script>
   <script type="text/babel" src="bs-vagas.jsx"></script>
+  <script type="text/babel" src="bs-guias.jsx"></script>
   <script type="text/babel" src="bs-form.jsx"></script>
   <script type="text/babel" src="bs-cta-footer.jsx?v=20261227"></script>
 
@@ -201,13 +189,13 @@
     const App = () => (
       <div className="bs-stage">
         <div className="bs-root">
-          <window.BsTopbar />
           <window.BsHero />
           <window.BsManifesto />
           <window.BsSobre />
           <window.BsEstrutura />
           <window.BsPublico />
           <window.BsVagas />
+          <window.BsGuias />
           <window.BsDepoimentos />
           <window.BsCta />
           <window.BsFooter />
@@ -218,5 +206,6 @@
     ReactDOM.createRoot(document.getElementById('root')).render(<App />);
   </script>
   <script src="/bs-members-link.js" defer></script>
+  <script src="/bs-motion.js" defer></script>
 </body>
 </html>

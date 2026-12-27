@@ -1,6 +1,10 @@
 /* Bastidores da Sindicatura — Sistema visual */
-/* Provicali (briefing) não está disponível em Google Fonts. Bodoni Moda é a aproximação editorial mais próxima. */
-@import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;0,6..96,700;1,6..96,400;1,6..96,500&family=Epilogue:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;1,300;1,400&display=swap');
+/* Fontes da marca servidas pelo próprio site (licença aberta OFL, em
+   assets/fonts). Nada é buscado em servidor de terceiros. */
+@font-face { font-family: 'Bodoni Moda'; font-style: normal; font-weight: 400 900; font-display: swap; src: url('/assets/fonts/bodoni-moda.woff2') format('woff2'); }
+@font-face { font-family: 'Bodoni Moda'; font-style: italic; font-weight: 400 900; font-display: swap; src: url('/assets/fonts/bodoni-moda-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Epilogue'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/assets/fonts/epilogue.woff2') format('woff2'); }
+@font-face { font-family: 'Epilogue'; font-style: italic; font-weight: 100 900; font-display: swap; src: url('/assets/fonts/epilogue-italic.woff2') format('woff2'); }
 
 :root {
   /* Paleta oficial Bastidores da Sindicatura */

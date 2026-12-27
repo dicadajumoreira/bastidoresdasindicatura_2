@@ -171,7 +171,7 @@
     }
     .ck-meta-item { display: flex; flex-direction: column; gap: 6px; }
     .ck-meta-k {
-      font-size: 10px;
+      font-size: 11px;
       letter-spacing: 0.3em;
       text-transform: uppercase;
       color: rgba(247, 245, 242, 0.55);
@@ -397,7 +397,7 @@
       color: var(--offwhite);
     }
     .ck-topbar-brand-l2 {
-      font-size: 10px;
+      font-size: 11px;
       letter-spacing: 0.32em;
       text-transform: uppercase;
       color: var(--sand);
@@ -428,7 +428,7 @@
       }
       .ck-topbar-brand-l1 { font-size: 18px; }
       .ck-topbar-brand-l2 {
-        font-size: 9px;
+        font-size: 11px;
         letter-spacing: 0.26em;
         padding-left: 10px;
       }
@@ -460,7 +460,7 @@
         padding-top: 20px;
       }
       .ck-meta-v { font-size: 22px; }
-      .ck-meta-k { font-size: 9px; letter-spacing: 0.22em; }
+      .ck-meta-k { font-size: 11px; letter-spacing: 0.22em; }
 
       .ck-form-wrap { padding: 32px 24px 28px; }
       .ck-form-title { font-size: 30px; }
@@ -485,7 +485,7 @@
       .ck-footer-text { font-size: 16px; }
       .ck-footer-brand { text-align: left; }
       .ck-footer-brand-l1 { font-size: 18px; }
-      .ck-footer-brand-l2 { font-size: 10px; letter-spacing: 0.24em; }
+      .ck-footer-brand-l2 { font-size: 11px; letter-spacing: 0.24em; }
     }
   </style>
 
@@ -502,6 +502,7 @@
   </script>
   <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1634612501148704&ev=PageView&noscript=1"/></noscript>
   <!-- End Meta Pixel Code -->
+  <link rel="stylesheet" href="/bs-visual.css" />
 </head>
 <body>
   <div id="root"></div>
@@ -577,20 +578,6 @@
       return (
         <div className="ck-stage">
           <div className="ck-root bs-root">
-            {/* Topbar */}
-            <header className="ck-topbar">
-              <a href="/" className="ck-back">
-                <svg width="14" height="10" viewBox="0 0 18 12" fill="none">
-                  <path d="M17 6H2M7 1L2 6l5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
-                <span>Voltar à mentoria</span>
-              </a>
-              <div className="ck-topbar-brand">
-                <span className="ck-topbar-brand-l1">Bastidores da Sindicatura</span>
-                <span className="ck-topbar-brand-l2">Saúde mental · Vol. 08</span>
-              </div>
-            </header>
-
             {/* Hero */}
             <section className="ck-hero">
               <div className="ck-hero-text">
@@ -628,6 +615,7 @@
               </div>
 
               <div className="ck-form-wrap">
+                <img className="ck-capa" src="/vault/thumbs/saude-mental.jpg" width="400" height="566" alt="" />
                 <div className="ck-form-head">
                   <span className="ck-form-tag">Receba o guia</span>
                   <h2 className="ck-form-title">Acesso imediato.</h2>
@@ -684,7 +672,7 @@
                     <input type="date" required value={data.data_nascimento} onChange={(e) => setField('data_nascimento', e.target.value)} />
                   </label>
 
-                  <button type="submit" className="ck-cta" disabled={!canSend}>
+                  <button type="submit" className="ck-cta" disabled={submitting}>
                     <span>{submitting ? 'Abrindo o guia…' : 'Quero o Guia'}</span>
                     {!submitting && (
                       <svg width="18" height="12" viewBox="0 0 18 12" fill="none">
@@ -743,5 +731,6 @@
     <input type="text" name="origem" />
   </form>
   <script src="/bs-members-link.js" defer></script>
+  <script src="/bs-motion.js" defer></script>
 </body>
 </html>

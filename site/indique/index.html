@@ -9,24 +9,22 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <meta name="theme-color" content="#0A0B10" />
   <link rel="manifest" href="/manifest.json" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/tokens.css" />
   <style>
     :root {
-      --graphite: #0A0B10;
+      --graphite: #1A1C29;
       --offwhite: #F7F5F2;
       --sand: #DABDA9;
-      --sand-deep: #B89579;
+      --sand-deep: #C9A78C;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0; min-height: 100vh;
       background: var(--graphite); color: var(--offwhite);
-      font-family: -apple-system, 'Segoe UI', sans-serif;
+      font-family: 'Epilogue', -apple-system, 'Segoe UI', sans-serif;
       line-height: 1.5;
     }
-    .in-wrap { max-width: 720px; margin: 0 auto; padding: 100px 32px 80px; }
+    .in-wrap { max-width: 720px; margin: 0 auto; padding: 72px 32px 80px; }
     .in-eyebrow {
       font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase;
       font-weight: 800; color: var(--sand-deep); margin: 0 0 14px;
@@ -55,7 +53,7 @@
     }
     .in-link {
       flex: 1 1 320px;
-      background: #000; color: var(--sand);
+      background: #121420; color: var(--sand);
       border: 1px solid rgba(218,189,169,0.18);
       padding: 14px 16px; font-size: 13px;
       font-family: ui-monospace, Menlo, Monaco, monospace;
@@ -106,6 +104,7 @@
       .in-title { font-size: 34px; }
     }
   </style>
+  <link rel="stylesheet" href="/bs-visual.css" />
 </head>
 <body>
   <div class="in-wrap">
@@ -131,7 +130,7 @@
       <h3>Primeiro, me identifica</h3>
       <p>Digite seu e-mail de cadastro pra gerar seu link único de indicação. Se ainda não é membro, <a href="/premium/" style="color:var(--sand)">conhece o Premium</a>.</p>
       <form class="in-form" id="in-form" style="margin-top: 20px;">
-        <input type="email" id="in-email" placeholder="seu@email.com" required />
+        <input type="email" id="in-email" aria-label="Seu e-mail de cadastro" placeholder="seu@email.com" required />
         <button type="submit" class="in-btn" style="margin-top: 20px;">Gerar meu link</button>
         <p class="in-login-hint" style="margin-top: 12px;">Ao se inscrever você aceita a <a href="/politica-de-privacidade/">política de privacidade</a>.</p>
       </form>
@@ -198,5 +197,6 @@
     })();
   </script>
   <script src="/bs-members-link.js" defer></script>
+  <script src="/bs-motion.js" defer></script>
 </body>
 </html>

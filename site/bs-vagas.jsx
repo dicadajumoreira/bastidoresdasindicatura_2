@@ -1,22 +1,44 @@
 // Bastidores · VAGAS (Experience + Executive)
 // Duas categorias lado a lado. Cards premium. Experience à esquerda, Executive destacado à direita.
 
+// Dias até a primeira aula. Some sozinha quando a turma começa. O número entra
+// depois que a página abre, mas o lugar dele já fica guardado.
+const BsContagem = () => {
+  const [dias, setDias] = React.useState(null);
+  React.useEffect(() => {
+    const hoje = new Date(new Date().toLocaleDateString('en-CA', {timeZone: 'America/Sao_Paulo'}) + 'T00:00:00-03:00');
+    setDias(Math.round((Date.parse('2027-03-02T00:00:00-03:00') - hoje) / 864e5));
+  }, []);
+  if (dias !== null && dias <= 0) return null;
+  return (
+    <p className="bs-conta">
+      <strong>{dias === null ? '\u00a0' : dias}</strong>
+      <span>{dias === 1 ? 'dia' : 'dias'} até a primeira aula,<br/>terça, 2 de março de 2027</span>
+    </p>
+  );
+};
+
 const BsVagas = () => (
   <section className="bs-vagas" id="vagas" data-screen-label="06 Vagas">
     <div className="bs-vagas-inner">
       <div className="bs-vagas-head">
-        <span className="bs-eyebrow" style={{color: 'var(--sand)'}}>Capítulo V · Vagas</span>
-        <h2 className="bs-vagas-title">
-          Dois modos<br/>
-          de entrar nos<br/>
-          <em>bastidores.</em>
-        </h2>
-        <p className="bs-vagas-lead">
-          São trinta lugares ao todo. Vinte e cinco no formato em
-          grupo, cinco com conselhos individuais comigo. A escolha
-          depende do quanto de proximidade você precisa nesse
-          momento da sua carreira.
-        </p>
+        <div>
+          <span className="bs-eyebrow" style={{color: 'var(--sand)'}}>Capítulo V · Vagas</span>
+          <h2 className="bs-vagas-title">
+            Dois modos<br/>
+            de entrar nos<br/>
+            <em>bastidores.</em>
+          </h2>
+        </div>
+        <div>
+          <BsContagem />
+          <p className="bs-vagas-lead">
+            São trinta lugares ao todo. Vinte e cinco no formato em
+            grupo, cinco com conselhos individuais comigo. A escolha
+            depende do quanto de proximidade você precisa nesse
+            momento da sua carreira.
+          </p>
+        </div>
       </div>
 
       <div className="bs-vagas-grid">
@@ -84,7 +106,7 @@ const BsVagas = () => (
           </ul>
 
           <div className="bs-tier-detail">
-            <span className="bs-eyebrow" style={{color: 'var(--lavender)'}}>O que é o Conselho Executivo</span>
+            <span className="bs-eyebrow" style={{color: 'var(--lavender-deep)'}}>O que é o Conselho Executivo</span>
             <p>
               Dois encontros privados comigo de 1:30hr. Falaremos
               sobre posicionamento, crescimento, conflito, expansão,

@@ -43,7 +43,7 @@ body { font-family: var(--font-sans, Georgia, serif); -webkit-font-smoothing: an
   color: var(--offwhite);
 }
 .cmp-brand-l2 {
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.3em;
   text-transform: uppercase;
   color: var(--sand);
@@ -116,7 +116,7 @@ body { font-family: var(--font-sans, Georgia, serif); -webkit-font-smoothing: an
   gap: 4px;
 }
 .cmp-price-label {
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: rgba(247, 245, 242, 0.55);
@@ -168,7 +168,7 @@ body { font-family: var(--font-sans, Georgia, serif); -webkit-font-smoothing: an
 .cmp-field { display: block; margin-bottom: 14px; }
 .cmp-label {
   display: block;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--graphite, #4d4f5c);

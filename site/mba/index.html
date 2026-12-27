@@ -149,7 +149,7 @@
       letter-spacing: 0.04em;
     }
     .ck-countdown-lbl {
-      font-size: 9px;
+      font-size: 11px;
       letter-spacing: 0.22em;
       text-transform: uppercase;
       font-family: var(--font-sans, sans-serif);
@@ -172,7 +172,7 @@
     .ck-countdown.is-expired .ck-countdown-msg { font-size: 14px; letter-spacing: 0.1em; }
     @media (max-width: 720px) {
       .ck-countdown { padding: 10px 12px; }
-      .ck-countdown-msg { font-size: 10px; margin-bottom: 4px; }
+      .ck-countdown-msg { font-size: 11px; margin-bottom: 4px; }
       .ck-countdown-num { font-size: 22px; }
       .ck-countdown-clock-part { min-width: 36px; }
       .ck-countdown-sep { font-size: 22px; }
@@ -256,7 +256,7 @@
     }
     .ck-meta-item { display: flex; flex-direction: column; gap: 6px; }
     .ck-meta-k {
-      font-size: 10px;
+      font-size: 11px;
       letter-spacing: 0.3em;
       text-transform: uppercase;
       color: rgba(247, 245, 242, 0.55);
@@ -607,7 +607,7 @@
       color: var(--offwhite);
     }
     .ck-mba-card-hours {
-      font-size: 10px;
+      font-size: 11px;
       letter-spacing: 0.3em;
       text-transform: uppercase;
       color: rgba(247, 245, 242, 0.5);
@@ -700,7 +700,7 @@
       object-fit: contain;
     }
     .ck-mba-parceria-tag {
-      font-size: 10px;
+      font-size: 11px;
       letter-spacing: 0.3em;
       text-transform: uppercase;
       color: var(--sand);
@@ -796,7 +796,7 @@
       color: var(--offwhite);
     }
     .ck-topbar-brand-l2 {
-      font-size: 10px;
+      font-size: 11px;
       letter-spacing: 0.32em;
       text-transform: uppercase;
       color: var(--sand);
@@ -830,7 +830,7 @@
       }
       .ck-topbar-brand-l1 { font-size: 18px; }
       .ck-topbar-brand-l2 {
-        font-size: 9px;
+        font-size: 11px;
         letter-spacing: 0.26em;
         padding-left: 10px;
       }
@@ -862,7 +862,7 @@
         padding-top: 20px;
       }
       .ck-meta-v { font-size: 22px; }
-      .ck-meta-k { font-size: 9px; letter-spacing: 0.22em; }
+      .ck-meta-k { font-size: 11px; letter-spacing: 0.22em; }
 
       .ck-form-wrap { padding: 32px 24px 28px; }
       .ck-form-title { font-size: 30px; }
@@ -887,7 +887,7 @@
       .ck-footer-text { font-size: 16px; }
       .ck-footer-brand { text-align: left; }
       .ck-footer-brand-l1 { font-size: 18px; }
-      .ck-footer-brand-l2 { font-size: 10px; letter-spacing: 0.24em; }
+      .ck-footer-brand-l2 { font-size: 11px; letter-spacing: 0.24em; }
       .ck-mba-patrocinio { padding: 12px 14px; gap: 14px; flex-wrap: wrap; }
       .ck-mba-patrocinio-logo { height: 32px; }
       .ck-mba-patrocinio-text { font-size: 13px; }
@@ -920,6 +920,7 @@
   </script>
   <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1634612501148704&ev=PageView&noscript=1"/></noscript>
   <!-- End Meta Pixel Code -->
+  <link rel="stylesheet" href="/bs-visual.css" />
 </head>
 <body>
   <div id="root"></div>
@@ -1045,20 +1046,6 @@
         <div className="ck-stage">
           <div className="ck-root bs-root">
             <Countdown />
-            {/* Topbar */}
-            <header className="ck-topbar">
-              <a href="/" className="ck-back">
-                <svg width="14" height="10" viewBox="0 0 18 12" fill="none">
-                  <path d="M17 6H2M7 1L2 6l5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
-                <span>Voltar à mentoria</span>
-              </a>
-              <div className="ck-topbar-brand">
-                <span className="ck-topbar-brand-l1">Bastidores da Sindicatura</span>
-                <span className="ck-topbar-brand-l2">Sorteio MBA Executivo · IBMEC</span>
-              </div>
-            </header>
-
             {/* Hero */}
             <section className="ck-hero">
               <div className="ck-hero-text">
@@ -1112,7 +1099,7 @@
               <div className="ck-form-wrap">
                 {Date.now() >= COUNTDOWN_TARGET_MS ? (
                   <div className="ck-mba-success" style={{borderColor: '#d97757'}}>
-                    <span className="ck-form-tag" style={{background: '#d97757'}}>Inscrições encerradas</span>
+                    <span className="ck-form-tag" style={{background: '#d97757', color: '#1A1C29', padding: '8px 12px'}}>Inscrições encerradas</span>
                     <h2 className="ck-form-title">Acabou o tempo.</h2>
                     <p className="ck-form-sub">
                       As inscrições do sorteio da <strong>bolsa integral do MBA Executivo IBMEC</strong>{' '}
@@ -1126,7 +1113,7 @@
                     </div>
                     <p className="ck-form-sub" style={{marginTop: 18}}>
                       O sorteio acontece <strong>hoje, 13/06/2026 às 12h</strong>, ao vivo no Instagram{' '}
-                      <a href="https://instagram.com/dicadajumoreira" target="_blank" rel="noreferrer" style={{color: 'var(--sand)', fontWeight: 600}}>@dicadajumoreira</a>.
+                      <a href="https://instagram.com/dicadajumoreira" target="_blank" rel="noreferrer" style={{color: '#8A6445', fontWeight: 600}}>@dicadajumoreira</a>.
                     </p>
                     <p className="ck-micro" style={{marginTop: 18}}>
                       <em>Patrocínio Condo Academy · Certificação IBMEC</em>
@@ -1224,7 +1211,7 @@
                         </span>
                       </label>
 
-                      <button type="submit" className="ck-cta" disabled={!canSend}>
+                      <button type="submit" className="ck-cta" disabled={submitting}>
                         <span>{submitting ? 'Enviando…' : 'Quero concorrer à bolsa'}</span>
                         {!submitting && (
                           <svg width="18" height="12" viewBox="0 0 18 12" fill="none">
@@ -1401,5 +1388,6 @@
     <input type="checkbox" name="ensino_superior_completo" />
   </form>
   <script src="/bs-members-link.js" defer></script>
+  <script src="/bs-motion.js" defer></script>
 </body>
 </html>

@@ -1,24 +1,9 @@
-// Bastidores · TOPBAR + HERO
+// Bastidores · HERO
 // Hero documental sobre fundo Onix. Frase-marca "Nem tudo vai para a ata."
-// Composição: texto à esquerda, retrato Onix à direita, faixa de dados abaixo.
+// Composição: texto à esquerda, retrato Onix à direita, faixa de dados abaixo
+// e o letreiro que emenda com o manifesto. O menu vem do bs-members-link.js.
 
-const BsTopbar = () => (
-  <header className="bs-topbar">
-    <div className="bs-topbar-inner">
-      <div className="bs-brand">
-        <span className="bs-brand-line1">Bastidores</span>
-        <span className="bs-brand-line2">da Sindicatura</span>
-      </div>
-      <span className="bs-brand-byline">
-        <span className="bs-rule"></span>
-        por Juliana Moreira
-      </span>
-      {/* Nav unificado agora vive em /bs-members-link.js como widget
-          flutuante em TODAS as páginas. Mantido espaço pra preservar
-          o flex layout do topbar. */}
-    </div>
-  </header>
-);
+const BASTIDORES = ['a pressão', 'o desgaste', 'os conflitos', 'as crises', 'as mensagens fora de hora', 'as decisões difíceis'];
 
 const BsHero = () => (
   <section className="bs-hero" data-screen-label="01 Hero">
@@ -33,7 +18,12 @@ const BsHero = () => (
         <span className="bs-hero-l1">O mercado</span>
         <span className="bs-hero-l2">ensina teoria.</span>
         <span className="bs-hero-l3">A vida real ensina</span>
-        <span className="bs-hero-l4"><em>sobrevivência.</em></span>
+        <span className="bs-hero-l4">
+          <em>sobrevivência.</em>
+          <svg className="bs-hero-risco" viewBox="0 0 600 26" preserveAspectRatio="none" aria-hidden="true">
+            <path pathLength="1" d="M4 17 C 120 4, 230 6, 330 13 S 520 20, 596 7" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" vectorEffect="non-scaling-stroke"/>
+          </svg>
+        </span>
       </h1>
 
       <p className="bs-hero-lead">
@@ -56,7 +46,15 @@ const BsHero = () => (
 
     {/* Coluna retrato */}
     <div className="bs-hero-portrait">
-      <img src="assets/ju-hero.jpg" alt="Juliana Moreira" />
+      <div className="bs-hero-foto">
+        <img
+          src="/assets/ju-hero-1117.webp"
+          srcSet="/assets/ju-hero-700.webp 700w, /assets/ju-hero-1117.webp 1117w"
+          sizes="(max-width: 720px) 92vw, 540px"
+          width="1117" height="2000" fetchpriority="high" alt="Juliana Moreira"
+          data-paralaxe="70"
+        />
+      </div>
       <div className="bs-portrait-frame"></div>
       <div className="bs-portrait-stamp">
         <span className="bs-stamp-line">JM</span>
@@ -87,8 +85,17 @@ const BsHero = () => (
         <span className="bs-strip-v"><em>30 lugares</em></span>
       </div>
     </div>
+
+    <div className="bs-letreiro" aria-hidden="true">
+      <div className="bs-letreiro-fita">
+        {[0, 1].map((n) => (
+          <div key={n} className="bs-letreiro-volta">
+            {BASTIDORES.map((t) => <span key={t}>{t}</span>)}
+          </div>
+        ))}
+      </div>
+    </div>
   </section>
 );
 
-window.BsTopbar = BsTopbar;
 window.BsHero = BsHero;
