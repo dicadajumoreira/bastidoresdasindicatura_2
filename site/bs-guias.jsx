@@ -1,6 +1,6 @@
 // Bastidores · PRATELEIRA DE GUIAS
-// Todo guia publicado entra aqui (mais novo primeiro). Guia de época fica
-// de fora. A capa leva pra página do guia, onde ele é gratuito.
+// Todo guia gratuito entra aqui (mais novo primeiro). Guia de época e guia
+// que é só da Biblioteca ficam de fora. A capa leva pra página do guia, onde ele é gratuito.
 
 const GUIAS = [
   ['reputacao-sindico', 'V21', 'Tudo o que pode destruir a reputação de um síndico'],
