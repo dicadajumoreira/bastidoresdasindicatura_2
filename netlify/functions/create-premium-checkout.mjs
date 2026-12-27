@@ -2,8 +2,8 @@
 //
 // Cria sessao de Stripe Checkout pra Biblioteca Premium.
 // Dois tiers:
-//   - basico (R$ 97 cartao em 12x / R$ 87,30 Pix): 14 PDFs + atualizacoes
-//   - plus   (R$ 197 cartao em 12x / R$ 177,30 Pix): tudo do basico +
+//   - basico (R$ 97 cartao / R$ 87,30 Pix): 14 PDFs + atualizacoes
+//   - plus   (R$ 197 cartao / R$ 177,30 Pix): tudo do basico +
 //            12 encontros mensais ao vivo (60min) + grupo WhatsApp VIP
 //
 // Body: { nome, email, whatsapp, tier: 'basico'|'plus', metodo: 'card'|'pix' }
@@ -11,9 +11,9 @@
 //
 // Variaveis de ambiente esperadas no Netlify:
 //   STRIPE_SECRET_KEY                 — sk_live_... ou sk_test_...
-//   STRIPE_PRICE_PREMIUM_BASICO_CARD  — price_... (R$ 97, 12x)
+//   STRIPE_PRICE_PREMIUM_BASICO_CARD  — price_... (R$ 97)
 //   STRIPE_PRICE_PREMIUM_BASICO_PIX   — price_... (R$ 87,30 a vista)
-//   STRIPE_PRICE_PREMIUM_PLUS_CARD    — price_... (R$ 197, 12x)
+//   STRIPE_PRICE_PREMIUM_PLUS_CARD    — price_... (R$ 197)
 //   STRIPE_PRICE_PREMIUM_PLUS_PIX     — price_... (R$ 177,30 a vista)
 
 import Stripe from 'stripe';

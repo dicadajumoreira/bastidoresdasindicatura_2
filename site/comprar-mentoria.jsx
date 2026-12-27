@@ -4,15 +4,16 @@
 // Session no backend e redireciona pra pagina segura do Stripe.
 
 (() => {
-  const scriptEl = document.currentScript;
-  const MODALIDADE = scriptEl.dataset.modalidade || 'experience';
-  const MODALIDADE_LABEL = scriptEl.dataset.modalidadeLabel || 'Experience';
-  const PRECO_CARD = parseFloat(scriptEl.dataset.precoCard || '4997');
-  const PRECO_PIX = parseFloat(scriptEl.dataset.precoPix || '4497.30');
+  // O Babel roda este código numa tag <script> nova, sem os data-*. Por isso
+  // procura a tag original em vez de usar document.currentScript.
+  const scriptEl = document.querySelector('script[data-modalidade]');
+  const MODALIDADE = scriptEl.dataset.modalidade;
+  const MODALIDADE_LABEL = scriptEl.dataset.modalidadeLabel;
+  const PRECO_CARD = parseFloat(scriptEl.dataset.precoCard);
+  const PRECO_PIX = parseFloat(scriptEl.dataset.precoPix);
   const AULAS_INFO = scriptEl.dataset.aulas || '';
 
   const fmtBRL = (v) => 'R$ ' + v.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-  const cardParcela = PRECO_CARD / 12;
 
   const UFS = ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'];
 
@@ -122,7 +123,7 @@
               <div className={'cmp-price-block ' + (metodo === 'card' ? 'is-card' : '')}>
                 <span className="cmp-price-label">Cartão</span>
                 <span className="cmp-price-value">{fmtBRL(PRECO_CARD)}</span>
-                <span className="cmp-price-sub">ou 12x de {fmtBRL(cardParcela)} sem juros</span>
+                <span className="cmp-price-sub">pagamento único</span>
               </div>
             </div>
           </div>
@@ -189,7 +190,7 @@
                 )}
                 <button type="button" className={'cmp-method ' + (metodo === 'card' ? 'is-on' : '')} onClick={() => setMetodo('card')}>
                   <span className="cmp-method-name">Cartão</span>
-                  <span className="cmp-method-desc">{fmtBRL(PRECO_CARD)} · até 12x sem juros</span>
+                  <span className="cmp-method-desc">{fmtBRL(PRECO_CARD)} · pagamento único</span>
                 </button>
               </div>
 
