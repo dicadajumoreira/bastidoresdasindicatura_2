@@ -2,7 +2,7 @@
 //
 // Cria sessao de Stripe Checkout pra Biblioteca Premium.
 // Dois tiers:
-//   - basico (R$ 97 cartao / R$ 87,30 Pix): 14 PDFs + atualizacoes
+//   - basico (R$ 97 cartao / R$ 87,30 Pix): 15 PDFs + atualizacoes
 //   - plus   (R$ 197 cartao / R$ 177,30 Pix): tudo do basico +
 //            12 encontros mensais ao vivo (60min) + grupo WhatsApp VIP
 //

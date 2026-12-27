@@ -4136,6 +4136,16 @@ const MentoriaPanel = ({onLogout, onBackToOverview, leadsAll, leadsLoading, onRe
 // Quando você publicar um novo material, basta adicionar uma entrada aqui
 // e ele já aparece na lista de rascunhos disponíveis.
 const MATERIAL_BROADCASTS = [
+  // Este guia é só da Biblioteca: não tem página gratuita, o botão leva pra venda.
+  {
+    origem: 'ia-na-vida-real-chatgpt',
+    nome: 'ChatGPT · IA na Vida Real, Volume 01',
+    eyebrow: 'Guia novo na Biblioteca · ChatGPT',
+    titulo: 'ChatGPT para recuperar o controle do seu tempo.',
+    desc: 'Escrevi este guia para quem já perdeu tempo demais com tarefa que não deveria ocupar o dia inteiro. São 22 capítulos, um deles só para síndicos, 216 pedidos prontos para copiar e um desafio de 30 dias. Ele faz parte da Biblioteca Premium: se você já tem a sua, é só entrar na Área de Membros que ele está lá.',
+    landingPath: '/premium/',
+    ctaLabel: 'Conhecer a Biblioteca',
+  },
   {
     origem: 'reforma-tributaria',
     nome: 'Reforma Tributária nos Condomínios',
@@ -4327,7 +4337,7 @@ function buildMaterialHtml(m) {
 // Convite pra Área de Membros — pra disparar pros leads quentes que já
 // têm acesso. Apresenta a área, lista os tipos de material e instrui
 // como criar a senha.
-const MEMBROS_INVITE_SUBJECT = 'Sua biblioteca cresceu · 3 guias novos na Área de Membros (Reforma Tributária, LGPD e Reputação)';
+const MEMBROS_INVITE_SUBJECT = 'Sua biblioteca cresceu · guias novos na Área de Membros (ChatGPT, Reputação e Reforma Tributária)';
 const MEMBROS_INVITE_HTML = `<table cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#F2EFE9;font-family:Georgia,'Bodoni Moda',serif">
   <tr><td align="center" style="padding:32px 16px">
     <table cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:560px;background:#F7F5F2">
@@ -4340,21 +4350,21 @@ const MEMBROS_INVITE_HTML = `<table cellpadding="0" cellspacing="0" border="0" w
         <h1 style="font-family:'Bodoni Moda',Georgia,serif;font-weight:400;font-size:34px;line-height:1.05;margin:0 0 18px;color:#1A1C29">{{nome}}, sua <em>biblioteca</em> tá pronta.</h1>
 
         <p style="font-size:16px;line-height:1.6;color:#1A1C29;margin:0 0 16px">
-          A <strong>Área de Membros</strong> do Bastidores acabou de crescer. Chegaram <strong>3 guias novos</strong>: Reputação do Síndico (Vol. 21), Reforma Tributária (Vol. 20) e LGPD (Vol. 19), reunidos com toda a biblioteca que já publicamos.
+          A <strong>Área de Membros</strong> do Bastidores acabou de crescer. Chegaram <strong>3 guias novos</strong>: ChatGPT (série IA na Vida Real, Vol. 01), Reputação do Síndico (Vol. 21) e Reforma Tributária (Vol. 20), reunidos com toda a biblioteca que já publicamos.
         </p>
 
         <table cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:22px 0;background:#FBF8F2;border-left:3px solid #B89579">
           <tr><td style="padding:18px 22px">
             <p style="margin:0 0 10px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#B89579;font-weight:700">O que tem dentro</p>
-            <p style="margin:0 0 6px;font-size:14px;line-height:1.6;color:#1A1C29">• <strong>Novidades</strong> · Reputação do Síndico (Vol. 21), Reforma Tributária (Vol. 20), LGPD (Vol. 19)</p>
-            <p style="margin:0 0 6px;font-size:14px;line-height:1.6;color:#1A1C29">• <strong>Guias editoriais</strong> · Carregadores elétricos, Terceirizados, Saúde Mental, Conflitos, Gestão sob Ataque, NR-1, 50 Frases</p>
+            <p style="margin:0 0 6px;font-size:14px;line-height:1.6;color:#1A1C29">• <strong>Novidades</strong> · ChatGPT (IA na Vida Real, Vol. 01, só da Biblioteca Premium), Reputação do Síndico (Vol. 21), Reforma Tributária (Vol. 20)</p>
+            <p style="margin:0 0 6px;font-size:14px;line-height:1.6;color:#1A1C29">• <strong>Guias editoriais</strong> · LGPD, Carregadores elétricos, Terceirizados, Saúde Mental, Conflitos, Gestão sob Ataque, NR-1, 50 Frases</p>
             <p style="margin:0 0 6px;font-size:14px;line-height:1.6;color:#1A1C29">• <strong>E-books</strong> · Síndico Profissional, IA em Condomínios</p>
             <p style="margin:0 0 0;font-size:14px;line-height:1.6;color:#1A1C29">• <strong>Manuais e checklists</strong> · WhatsApp do condomínio, Organização de assembleia</p>
           </td></tr>
         </table>
 
         <p style="font-size:16px;line-height:1.6;color:#1A1C29;margin:0 0 24px">
-          São <strong>14 materiais</strong> reunidos num só painel, com filtros por categoria e download direto em PDF.
+          São <strong>15 materiais</strong> reunidos num só painel. Os que você já pediu abrem na hora, em PDF. Os outros aparecem com cadeado e abrem com a Biblioteca Premium.
         </p>
 
         <p style="text-align:center;margin:0 0 12px">
@@ -4371,7 +4381,7 @@ const MEMBROS_INVITE_HTML = `<table cellpadding="0" cellspacing="0" border="0" w
           <li>Clica em "Criar / esqueci minha senha"</li>
           <li>Informa este e-mail e recebe um link de criação na hora</li>
           <li>Escolhe uma senha (mínimo de 6 caracteres)</li>
-          <li>Pronto: já está dentro, com tudo no painel</li>
+          <li>Pronto: seus guias já estão no painel</li>
         </ol>
 
         <p style="font-family:'Bodoni Moda',Georgia,serif;font-style:italic;font-size:18px;color:#B89579;margin:24px 0 0;text-align:center">

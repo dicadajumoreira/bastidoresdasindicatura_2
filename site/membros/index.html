@@ -1415,7 +1415,10 @@
       link:  {icon: '🔗', label: 'Link',  color: 'var(--sand)'},
     };
 
+    // Guia sem 'landing' é só da Biblioteca: não tem página gratuita.
+    // 'selo' é o texto da etiqueta na capa, quando o código não serve.
     const MATERIAIS = [
+      {volume:'IA01', selo:'IA 01', eyebrow:'IA na Vida Real · Volume 01', titulo:'ChatGPT para recuperar o controle do seu tempo', desc:'Da primeira conversa a um plano de 30 dias. São 22 capítulos, um deles só para síndicos, e 216 pedidos prontos para copiar e adaptar. Tem ainda checklists, teste com gabarito e um glossário sem complicação.', pdf:'/vault/ia-na-vida-real-chatgpt.pdf', thumb:'/vault/thumbs/ia-na-vida-real-chatgpt.jpg', tags:['guia']},
       {volume:'V21', eyebrow:'Volume 21 · Carreira em sindicatura', titulo:'Tudo o que pode destruir a reputação de um síndico', desc:'Guia da carreira em sindicatura. 18 capítulos sobre o que corrói a reputação profissional (comunicação, registro, WhatsApp, prestação de contas, conselho, favorecimento, crises), com 5 testes diagnósticos, diagnóstico completo de risco reputacional e plano de ação de 30 dias.', pdf:'/vault/reputacao-sindico.pdf', thumb:'/vault/thumbs/reputacao-sindico.jpg', landing:'/reputacao-sindico/', tags:['guia']},
       {volume:'V20', eyebrow:'Volume 20 · Guia técnico', titulo:'Reforma Tributária nos Condomínios', desc:'O que já está definido e o que ainda depende de regulamentação. Guia técnico baseado na LC 214/2025 e no Decreto 12.955/2026. Regra dos 80%, regime regular opcional, energia com geração compartilhada e checklist prático. Data de corte: agosto/2026.', pdf:'/vault/reforma-tributaria.pdf', thumb:'/vault/thumbs/reforma-tributaria.jpg', landing:'/reforma-tributaria/', tags:['guia']},
       {volume:'V19', eyebrow:'Volume 19 · Guia definitivo', titulo:'LGPD em Condomínios', desc:'O manual de quem vive a Sindicatura. 16 capítulos + 25 falhas mapeadas em cinco áreas críticas (cadastro, portaria, câmeras, comunicação e fornecedor). Sem juridiquês, com o que o síndico precisa olhar, cobrar e documentar antes que o vazamento bata na porta da assembleia.', pdf:'/vault/lgpd.pdf', thumb:'/vault/thumbs/lgpd.jpg', landing:'/lgpd/', tags:['guia']},
@@ -1433,7 +1436,7 @@
     ];
 
     // 3 lançamentos mais recentes recebem badge "Novo" na capa (Netflix-style)
-    const NEW_VOLUMES = new Set(['V21', 'V20', 'V19']);
+    const NEW_VOLUMES = new Set(['IA01', 'V21', 'V20']);
 
     // Rows (categorias) da biblioteca Netflix-style.
     // Cada row vira uma faixa horizontal de pôsteres.
@@ -1445,7 +1448,7 @@
       {id: 'juridico', title: 'Jurídico & <em>regulatório</em>', match: (m) => ['V06','V17','V18','V19','V20'].includes(m.volume)},
       {id: 'carreira', title: 'Carreira & <em>comunicação</em>', match: (m) => ['V03','V04','V05','V07','V21'].includes(m.volume)},
       {id: 'crise', title: 'Crise & <em>resiliência</em>', match: (m) => ['V07','V08','V09'].includes(m.volume)},
-      {id: 'tecnologia', title: '<em>Tecnologia</em> e inovação', match: (m) => ['V02'].includes(m.volume)},
+      {id: 'tecnologia', title: '<em>Tecnologia</em> e inovação', match: (m) => ['IA01','V02'].includes(m.volume)},
     ];
 
     // Monta as rows a partir dos materiais visiveis. Preserva a ordem original dos MATERIAIS dentro de cada row.
@@ -2372,7 +2375,7 @@
         if (!m) return false;
         if (member && member.premium) return true;
         const origem = originFromLanding(m.landing);
-        return memberOrigensSet.has(origem);
+        return !!origem && memberOrigensSet.has(origem);
       };
 
       const voltaEmTela = !!volta && volta.status !== 'cancelada' && !volta.oculta;
@@ -2775,14 +2778,14 @@
                 >
                   <div className="mb-poster-thumb">
                     {m.thumb && <img src={m.thumb} alt="" loading="lazy" />}
-                    <span className="mb-poster-vol-corner">{m.volume}</span>
+                    <span className="mb-poster-vol-corner">{m.selo || m.volume}</span>
                     {unlocked && NEW_VOLUMES.has(m.volume) && !seen.has(m.volume) && <span className="mb-poster-badge">Novo</span>}
                     {unlocked && seen.has(m.volume) && <span className="mb-poster-done" title="Você já leu" />}
                     {unlocked && favs.has(m.volume) && <span className="mb-poster-fav" title="Na sua lista">★</span>}
                     {!unlocked && <span className="mb-poster-lock"><Cadeado size={18} /></span>}
                     {unlocked && (
                       <div className="mb-poster-overlay">
-                        <span className="mb-poster-overlay-vol">{m.volume}</span>
+                        <span className="mb-poster-overlay-vol">{m.selo || m.volume}</span>
                         <h3 className="mb-poster-overlay-title">{m.titulo}</h3>
                       </div>
                     )}

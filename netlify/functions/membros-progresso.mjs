@@ -12,8 +12,8 @@ export const config = {
   path: ['/api/membros-progresso', '/.netlify/functions/membros-progresso'],
 };
 
-// Só os códigos dos volumes (V01, V02...), sem repetir.
-const volumes = (v) => [...new Set((Array.isArray(v) ? v : []).filter((x) => /^V\d{2,3}$/.test(x)))].slice(0, 200);
+// Só os códigos dos volumes (V01, V02... e IA01, da série IA na Vida Real), sem repetir.
+const volumes = (v) => [...new Set((Array.isArray(v) ? v : []).filter((x) => /^(V\d{2,3}|IA\d{2})$/.test(x)))].slice(0, 200);
 
 export default async (req) => {
   if (req.method !== 'POST') return json({error: 'Method not allowed'}, 405);

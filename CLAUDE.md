@@ -109,6 +109,10 @@ e logo antes de `</body>`:
 
 4. **Vitrines do site** — `GUIAS` em `site/bs-guias.jsx` (prateleira da página inicial, no topo da lista), `CATALOGO` em `site/premium/index.html` (se for sellable), capa em `site/vault/thumbs/<slug>.jpg` (400x566) e a URL em `PRONTAS` de `scripts/montar-site.mjs`. A landing usa a mesma capa em `<img className="ck-capa">` dentro de `.ck-form-wrap`.
 
+**Guia só da Biblioteca (sem página gratuita):** o primeiro é o do ChatGPT, Volume 01 da série **IA na Vida Real** (`IA01`, `/vault/ia-na-vida-real-chatgpt.pdf`). A série tem numeração própria (`IA01`, `IA02`...), separada dos volumes dos Bastidores, e o texto da etiqueta na capa vai em `selo`. Nesse caso o item em `MATERIAIS` fica **sem `landing`** (só abre pra quem tem o Premium), não entra em `submit.mjs`, `email-resend.mjs`, `sitemap.xml`, `PRONTAS` nem em `GUIAS`, e o rascunho de e-mail aponta pra `/premium/`. Continua obrigatório: `MATERIAIS`, `CATALOGO`, capa, rascunho, convite e a contagem de guias nos textos (`grep -rn "15 guias" site netlify`).
+
+**Antes de publicar um PDF novo:** comparar com o texto original. No do ChatGPT a montagem tinha engolido os itens dos checklists, as alternativas do teste e as referências.
+
 Se um material for publicado sem essas 4 atualizações: a Área de Membros vai mostrar biblioteca desatualizada, o painel de broadcast vai estar incompleto e o e-mail que convida pra biblioteca vai mentir sobre o que tem lá dentro. Tudo isso **quebra a promessa da marca** — nunca esquecer.
 
 ## Convenções
@@ -167,7 +171,7 @@ Lista completa de origens válidas em `netlify/functions/submit.mjs` — `VALID_
 
 ## Biblioteca Premium (produto intermediário)
 
-Produto de ticket médio entre o grátis (PDFs individuais) e a Mentoria (R$ 4.997+). **Página de venda:** `/premium/` · **Entrega:** 1 ano de acesso aos 14 guias principais na Área de Membros + todo guia novo lançado nesse período.
+Produto de ticket médio entre o grátis (PDFs individuais) e a Mentoria (R$ 4.997+). **Página de venda:** `/premium/` · **Entrega:** 1 ano de acesso aos 15 guias na Área de Membros (14 que também têm página gratuita + o do ChatGPT, que é só da Biblioteca) + todo guia novo lançado nesse período.
 
 **Dois tiers (desde dez/2026):**
 - **Básico** — R$ 97 cartão ou R$ 87,30 Pix (10% off) — biblioteca + atualizações + certificado futuro.
