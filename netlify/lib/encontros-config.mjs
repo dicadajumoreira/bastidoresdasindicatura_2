@@ -10,7 +10,21 @@
 import { getStore } from '@netlify/blobs';
 
 const TIPOS = new Set(['pdf', 'video', 'word', 'quiz', 'link']);
-const EMPTY = {teamsLink: '', encontros: [], updatedAt: null};
+
+// Os 12 primeiros encontros. O primeiro é depois do Carnaval. Vale até a
+// Juliana salvar pelo painel. O link do Teams nunca fica aqui, porque o
+// repositório é público.
+const AGENDA_INICIAL = [
+  '2027-03-04', '2027-04-01', '2027-05-06', '2027-06-03', '2027-07-01',
+  '2027-08-05', '2027-09-02', '2027-10-07', '2027-11-04', '2027-12-02',
+  '2028-01-06', '2028-02-03',
+];
+
+const defaults = () => ({
+  teamsLink: '',
+  encontros: AGENDA_INICIAL.map((data) => ({data, tema: '', convidados: '', recordingLink: '', materiais: []})),
+  updatedAt: null,
+});
 
 const openStore = () => getStore({name: 'encontros-config', consistency: 'strong'});
 
@@ -18,7 +32,7 @@ const openStore = () => getStore({name: 'encontros-config', consistency: 'strong
 // uma lista vazia, o painel salvaria essa lista vazia por cima da boa.
 export async function loadEncontros() {
   const cfg = await openStore().get('config', {type: 'json'});
-  return {...EMPTY, ...(cfg || {})};
+  return cfg || defaults();
 }
 
 export async function saveEncontros(input) {

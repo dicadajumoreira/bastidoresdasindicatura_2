@@ -15,7 +15,7 @@
 
 import { getStore } from '@netlify/blobs';
 import { verifyAdminRequest } from '../lib/auth-token.mjs';
-import { defaultAulas, defaultConfig, loadMentoriaConfig } from '../lib/mentoria-config.mjs';
+import { loadMentoriaConfig } from '../lib/mentoria-config.mjs';
 
 export const config = {
   path: ['/api/mentoria-config', '/.netlify/functions/mentoria-config'],
@@ -42,10 +42,7 @@ export default async (req) => {
   let body;
   try { body = await req.json(); } catch { return json({error: 'JSON inválido'}, 400); }
 
-  let current = null;
-  try { current = await store.get('config', {type: 'json'}); } catch {}
-  if (!current) current = defaultConfig();
-  if (!Array.isArray(current.aulas) || current.aulas.length === 0) current.aulas = defaultAulas();
+  const current = await loadMentoriaConfig({sanitize: false});
 
   if (body.action === 'update-aula' && typeof body.aulaIndex === 'number') {
     const i = body.aulaIndex;

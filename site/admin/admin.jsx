@@ -3428,7 +3428,7 @@ const tipoMeta = (id) => MATERIAL_TIPOS.find((t) => t.id === id) || MATERIAL_TIP
 
 const AulaEditor = ({aula, idx, busy, onChange, onSave}) => {
   const hoje = new Date().toISOString().slice(0, 10);
-  const isPast = aula.data < hoje;
+  const isPast = !!aula.data && aula.data < hoje;
   const hasRecording = !!(aula.recordingLink && String(aula.recordingLink).trim());
   const materiais = Array.isArray(aula.materiais) ? aula.materiais : [];
   const [expanded, setExpanded] = React.useState(false);
@@ -3636,9 +3636,11 @@ const primeiraQuinta = (ano, mes) => {
   return new Date(Date.UTC(ano, mes, 1 + ((4 - semana + 7) % 7))).toISOString().slice(0, 10);
 };
 
-// Próxima primeira quinta-feira que ainda não está na lista.
+// Próxima primeira quinta-feira que ainda não está na lista. O primeiro
+// encontro de todos é em março de 2027, depois do Carnaval.
 const proximaDataEncontro = (encontros) => {
-  const hoje = new Date().toLocaleDateString('en-CA', {timeZone: 'America/Sao_Paulo'});
+  const agora = new Date().toLocaleDateString('en-CA', {timeZone: 'America/Sao_Paulo'});
+  const hoje = agora > '2027-03-04' ? agora : '2027-03-04';
   const usadas = new Set(encontros.map((e) => e.data));
   const ano = Number(hoje.slice(0, 4));
   for (let mes = Number(hoje.slice(5, 7)) - 1; ; mes++) {
@@ -3715,7 +3717,7 @@ const EncontrosPanel = ({onLogout, onBackToOverview}) => {
 
       <section className="ad-widget">
         <p className="ad-bc-drafts-lead">
-          On-line pelo Microsoft Teams, toda primeira quinta-feira do mês, às 8h de Brasília. A gravação e o material de apoio precisam entrar aqui em até 72 horas depois de cada encontro. Só quem é Plus vê.
+          On-line pelo Microsoft Teams, toda primeira quinta-feira do mês, às 8h de Brasília. Cada compra do Plus dá direito a 12 encontros ao vivo. A gravação e o material de apoio precisam entrar aqui em até 72 horas depois de cada encontro. Só quem é Plus vê.
         </p>
 
         {!cfg ? <p className="ad-bc-empty">{err || 'Carregando…'}</p> : (
@@ -3928,7 +3930,7 @@ const MentoriaPanel = ({onLogout, onBackToOverview, leadsAll, leadsLoading, onRe
                 type="text"
                 value={config.calendario}
                 onChange={(e) => setField('calendario', e.target.value)}
-                placeholder="Ex.: Setembro de 2026 a Setembro de 2027"
+                placeholder="Ex.: Março a Maio de 2027"
               />
             </label>
 

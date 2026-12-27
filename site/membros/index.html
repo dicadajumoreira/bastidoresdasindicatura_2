@@ -1378,7 +1378,7 @@
                     </p>
                     <p className="mb-mentoria-card-desc">
                       {proximo && <><strong style={{color: 'var(--sand)'}}>{formatDateLabel(proximo.data)} · 8h</strong>{proximo.convidados && <> · Com {proximo.convidados}</>}<br /></>}
-                      Toda primeira quinta-feira do mês, às 8h (horário de Brasília). 60 minutos, on-line e ao vivo. A gravação e o material de apoio entram aqui em até 72 horas.
+                      Seu plano dá direito a 12 encontros on-line e ao vivo, um por mês: toda primeira quinta-feira, às 8h (horário de Brasília), com 60 minutos. A gravação e o material de apoio entram aqui em até 72 horas.
                     </p>
                   </div>
                 </div>
@@ -2175,11 +2175,11 @@
                   </div>
                   <div className="mb-aulas-list">
                     {visibleAulas.map((aula, i) => {
-                      const isPast = aula.data < today;
+                      const isPast = !!aula.data && aula.data < today;
                       const isToday = aula.data === today;
                       const isUpcoming = aula.data > today;
                       const hasRecording = !!(aula.recordingLink && String(aula.recordingLink).trim());
-                      const dateLabel = formatDateLabel(aula.data);
+                      const dateLabel = aula.data ? formatDateLabel(aula.data) : 'A COMBINAR';
                       const isParticular = aula.tipo === 'particular';
                       const horarioLabel = isParticular
                         ? (member.mentoriaConfig.horarioParticular || 'Individual')
@@ -2462,7 +2462,7 @@
                       <span className="mb-upgrade-banner-eyebrow">Biblioteca Premium · Acesso vitalício</span>
                       <h2 className="mb-upgrade-banner-title">Quer garantir <em>tudo que vier</em> no futuro?</h2>
                       <p className="mb-upgrade-banner-desc">
-                        Com o Premium você recebe todo guia novo que eu for lançando, sem precisar preencher formulário de novo. Tem também certificado e, no Plus, encontros on-line ao vivo e grupo VIP. A partir de R$ 97, você paga uma vez só.
+                        Com o Premium você recebe todo guia novo que eu for lançando, sem precisar preencher formulário de novo. Tem também certificado e, no Plus, 12 encontros on-line ao vivo e grupo VIP. A partir de R$ 97, você paga uma vez só.
                       </p>
                     </div>
                     <a className="mb-upgrade-banner-cta" href="/premium/">
