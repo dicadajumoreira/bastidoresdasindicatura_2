@@ -103,7 +103,9 @@ e logo antes de `</body>`:
 
 **Quem já tinha pedido um guia continua com ele aberto** na Área de Membros. Quem diz isso é a `origem` do cadastro antigo combinada com o `landing` do item em `MATERIAIS`: não apagar nenhum dos dois, nem o PDF em `/vault/`.
 
-**Toda página de guia oferece a compra da Biblioteca inteira:** `<BsBibliotecaLink />` como primeira coisa dentro de `.ck-root` (faixa abaixo do menu), `<BsCompraGuia atual="<slug>" />` ao lado do título (cartão com a capa) e `<BsBiblioteca atual="<slug>" />` depois. Os três vêm de `site/bs-biblioteca.jsx` (preços na tela em `BIBLIOTECA_PRECO`). O botão leva a `/premium/?plano=basico` ou `?plano=plus`, que já chega com a compra aberta. Quem está com a conta aberta vai pra aba Planos.
+**Toda página de guia oferece a compra da Biblioteca inteira:** `<BsBibliotecaLink />` como primeira coisa dentro de `.ck-root` (faixa abaixo do menu), `<BsCompraGuia atual="<slug>" />` ao lado do título (cartão com a capa), `<BsDentro ... />` logo depois da abertura (o que tem dentro) e `<BsBiblioteca atual="<slug>" />` fechando. Os quatro vêm de `site/bs-biblioteca.jsx` (preços na tela em `BIBLIOTECA_PRECO`). O botão leva a `/premium/?plano=basico` ou `?plano=plus`, que já chega com a compra aberta. Quem está com a conta aberta vai pra aba Planos.
+
+**O que aparece em "O que tem dentro" sai do sumário do PDF**, com o mesmo nome e a mesma ordem, e fica escrito na página do próprio guia (`titulo`, `texto`, `pronto`, `quem`, `itens`). Trocou o PDF, conferir a lista. Não listar ali nada que o PDF não tenha.
 
 **Regra invioável:** toda vez que um guia novo for publicado, OBRIGATORIAMENTE atualizar estes QUATRO lugares:
 

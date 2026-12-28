@@ -1,6 +1,7 @@
 // Bastidores · COMPRA DA BIBLIOTECA NAS PÁGINAS DOS GUIAS
-// Toda página de guia usa os três: BsBibliotecaLink (faixa abaixo do menu),
-// BsCompraGuia (cartão da abertura, com a capa) e BsBiblioteca (bloco escuro).
+// Toda página de guia usa os quatro: BsBibliotecaLink (faixa abaixo do menu),
+// BsCompraGuia (cartão da abertura, com a capa), BsDentro (o que tem no guia,
+// com os capítulos do sumário do PDF) e BsBiblioteca (bloco escuro).
 // O guia não sai mais de graça: /premium/?plano=basico|plus já abre a compra.
 // Mudou o preço na Stripe, muda aqui também.
 
@@ -79,6 +80,52 @@ const BsCompraGuia = ({atual}) => {
   );
 };
 
+// itens: [número, título, nota]. Linha sem número é introdução, bônus ou
+// conclusão. Tudo vem do sumário do PDF: mudou o PDF, muda na página.
+const BsDentro = ({titulo, texto, pronto, quem, itens}) => {
+  // No celular a lista comprida abre pela metade. Só depois de montar: sem
+  // JavaScript ela aparece inteira.
+  const [curta, setCurta] = React.useState(false);
+  const lista = React.useRef(null);
+  React.useEffect(() => {
+    if (itens.length > 10 && window.matchMedia('(max-width: 720px)').matches) setCurta(true);
+  }, []);
+  const abrir = () => {
+    setCurta(false);
+    // Leva o foco pra primeira linha que apareceu.
+    requestAnimationFrame(() => {
+      const li = lista.current && lista.current.children[8];
+      if (li) li.focus({preventScroll: true});
+    });
+  };
+  return (
+    <section className="bs-dentro" id="conteudo">
+      <div className="bs-dentro-topo">
+        <span className="bs-eyebrow">O que tem dentro</span>
+        <h2 className="bs-dentro-titulo">{titulo[0]} <em>{titulo[1]}</em></h2>
+        <p className="bs-dentro-texto">{texto}</p>
+      </div>
+      <div className="bs-dentro-indice">
+        <ol ref={lista} className={'bs-dentro-lista' + (itens.length > 14 ? ' is-dupla' : '') + (curta ? ' is-curta' : '')}>
+          {itens.map(([n, t, nota]) => (
+            <li key={n + t} tabIndex={-1}>
+              <span className="bs-dentro-n">{n}</span>
+              <span className="bs-dentro-t">{t}{nota && <small>{nota}</small>}</span>
+            </li>
+          ))}
+        </ol>
+        {curta && <button type="button" className="bs-dentro-mais" onClick={abrir}>Ver a lista inteira</button>}
+      </div>
+      <div className="bs-dentro-lado">
+        <h3>Já vem pronto pra usar</h3>
+        <ul>{pronto.map((p) => <li key={p}>{p}</li>)}</ul>
+        <h3>Pra quem é</h3>
+        <p>{quem}</p>
+      </div>
+    </section>
+  );
+};
+
 const BsBiblioteca = ({atual}) => {
   const membro = useMembro();
   const capas = BIBLIOTECA_CAPAS.filter((c) => c !== atual).slice(-5);
@@ -118,4 +165,5 @@ const BsBiblioteca = ({atual}) => {
 
 window.BsBibliotecaLink = BsBibliotecaLink;
 window.BsCompraGuia = BsCompraGuia;
+window.BsDentro = BsDentro;
 window.BsBiblioteca = BsBiblioteca;
