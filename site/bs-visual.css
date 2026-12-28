@@ -27,7 +27,7 @@ html { scroll-padding-top: calc(var(--nav) + 12px); }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.5s; }
 
 /* Dentro de fundo claro, areia e lavanda escurecem sozinhas. */
-.bs-manifesto, .bs-estrutura, .bs-tier-executive, .bs-form-wrap, .bs-compra, .cmp-form-card {
+.bs-manifesto, .bs-estrutura, .bs-tier-executive, .bs-form-wrap, .bs-compra, .bs-dentro, .cmp-form-card {
   --sand-deep: var(--areia-tinta);
   --lavender-deep: var(--lavanda-tinta);
 }
@@ -222,6 +222,52 @@ body > .card { margin-block: auto; box-sizing: border-box; }
   .bs-compra-topo { padding-right: 116px; min-height: 124px; }
   .bs-compra-titulo { font-size: 30px; }
   .ck-capa { width: 112px; top: -34px; right: 18px; }
+}
+
+/* ================= O QUE TEM DENTRO (páginas dos guias) ================= */
+.bs-dentro {
+  display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); grid-template-rows: auto 1fr;
+  column-gap: 96px; padding: 104px 96px 112px; background: var(--offwhite); color: var(--onix);
+}
+.bs-dentro .bs-eyebrow { color: var(--areia-tinta); }
+.bs-dentro-titulo { font: 400 clamp(42px, 4.4vw, 62px)/0.98 var(--font-display); letter-spacing: -0.02em; margin: 20px 0 24px; }
+.bs-dentro-titulo em { display: block; color: var(--areia-tinta); }
+.bs-dentro-texto { font-size: 18px; line-height: 1.6; margin: 0; color: var(--graphite); text-wrap: pretty; }
+.bs-dentro-indice { grid-column: 2; grid-row: 1 / span 2; }
+.bs-dentro-lista { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--onix); }
+.bs-dentro-lista li { display: flex; align-items: baseline; gap: 18px; padding: 15px 0; border-bottom: 1px solid rgba(26, 28, 41, 0.15); outline: none; }
+.bs-dentro-n { flex: none; width: 62px; font: italic 400 21px/1.2 var(--font-display); color: var(--areia-tinta); font-variant-numeric: lining-nums; white-space: nowrap; }
+.bs-dentro-t { font-size: 18px; line-height: 1.4; text-wrap: pretty; }
+.bs-dentro-t small { display: block; font-size: 15px; line-height: 1.45; margin-top: 3px; color: var(--graphite); }
+.bs-dentro-lista.is-dupla { columns: 2; column-gap: 44px; border-top: 0; }
+.bs-dentro-lista.is-dupla li { break-inside: avoid; gap: 12px; padding: 13px 0; }
+.bs-dentro-lista.is-dupla .bs-dentro-n { width: 58px; font-size: 19px; }
+.bs-dentro-lista.is-dupla .bs-dentro-t { font-size: 16px; }
+.bs-dentro-lado { margin-top: 48px; }
+.bs-dentro-lado h3 { font: 600 16px/1.4 var(--font-sans); letter-spacing: 0; margin: 0 0 12px; }
+.bs-dentro-lado ul { list-style: none; margin: 0 0 36px; padding: 0; }
+.bs-dentro-lado li { position: relative; padding: 5px 0 5px 26px; font-size: 16px; line-height: 1.5; color: var(--graphite); }
+.bs-dentro-lado li::before { content: ''; position: absolute; left: 2px; top: 11px; width: 11px; height: 6px; border: solid var(--areia-tinta); border-width: 0 0 2px 2px; transform: rotate(-45deg); }
+.bs-dentro-lado p { font-size: 16px; line-height: 1.6; margin: 0; color: var(--graphite); text-wrap: pretty; }
+.bs-dentro-mais {
+  width: 100%; min-height: 52px; margin-top: 20px; font: 600 16px/1.3 var(--font-sans); color: var(--onix);
+  background: none; border: 1px solid rgba(26, 28, 41, 0.35); border-radius: 0; cursor: pointer; transition: border-color 0.3s;
+}
+.bs-dentro-mais:hover { border-color: var(--onix); }
+.bs-dentro :focus-visible { outline-color: var(--onix); }
+@media (max-width: 1100px) {
+  .bs-dentro { column-gap: 56px; padding: 80px 56px 88px; }
+  .bs-dentro-lista.is-dupla { columns: 1; border-top: 1px solid var(--onix); }
+}
+@media (max-width: 720px) {
+  .bs-dentro { display: block; padding: 60px 22px 64px; }
+  .bs-dentro-texto { font-size: 17px; }
+  .bs-dentro-indice { margin-top: 34px; }
+  .bs-dentro-lista li, .bs-dentro-lista.is-dupla li { gap: 12px; padding: 13px 0; }
+  .bs-dentro-lista .bs-dentro-n, .bs-dentro-lista.is-dupla .bs-dentro-n { width: 58px; font-size: 19px; }
+  .bs-dentro-lista .bs-dentro-t, .bs-dentro-lista.is-dupla .bs-dentro-t { font-size: 16px; }
+  .bs-dentro-lista.is-curta li:nth-child(n+9) { display: none; }
+  .bs-dentro-lado { margin-top: 40px; }
 }
 
 /* ================= COMPRA DA BIBLIOTECA (páginas dos guias) ================= */
