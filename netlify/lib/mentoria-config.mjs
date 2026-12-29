@@ -30,7 +30,8 @@ export function defaultAulas() {
 
 export function defaultConfig() {
   return {
-    teamsLink: '',
+    // Sala da Turma 01. Fica na Netlify porque o repositório é público.
+    teamsLink: process.env.TEAMS_LINK_MENTORIA || '',
     horario: 'Terças · 07h30 às 09h00 (horário de Brasília)',
     horarioParticular: 'Horário individual a combinar',
     calendario: 'Março a Maio de 2027',

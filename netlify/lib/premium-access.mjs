@@ -90,6 +90,12 @@ export function registrarCompra(atual, tier, {agora = Date.now(), upgrade = fals
   return campos(calcular(comMentoria(atual), tier, agora, upgrade));
 }
 
+// Acesso definido à mão no painel: o plano e o último dia que vale.
+export function definirAcesso(tier, dia) {
+  const ate = fimDoDia(Date.parse(`${dia}T12:00:00-03:00`));
+  return campos({biblioteca: ate, plus: tier === 'plus' ? ate : 0});
+}
+
 // A mesma pessoa pode ter vários cadastros: vale a maior data de cada um.
 // Só junta o que foi comprado. O Plus da Mentoria não entra aqui, pra sumir
 // junto se a Mentoria for desmarcada no painel.

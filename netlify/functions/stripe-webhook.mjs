@@ -13,7 +13,7 @@
 
 import Stripe from 'stripe';
 import { getStore } from '@netlify/blobs';
-import { sign, authSecret } from '../lib/auth-token.mjs';
+import { linkDeAcesso } from '../lib/link-de-acesso.mjs';
 import { registrarCompra, juntarAcesso, acessoAtual, dataBR, PRIMEIRO_ENCONTRO } from '../lib/premium-access.mjs';
 
 export const config = {
@@ -349,19 +349,6 @@ async function processPremiumCheckout(session, email, meta) {
   } catch (e) {
     console.error('[stripe-webhook] premium welcome email:', e.message);
   }
-}
-
-// Link do botao dos e-mails. Quem ja tem senha vai pro login. Quem nunca
-// criou, cria agora (link vale 7 dias).
-async function linkDeAcesso(email) {
-  let semSenha = true;
-  try {
-    semSenha = !(await getStore({name: 'member-passwords', consistency: 'strong'}).get(email, {type: 'json'}));
-  } catch {}
-  if (!semSenha) return {semSenha, url: `${SITE}/membros/`};
-  const secret = authSecret();
-  const token = sign({email, type: 'membros-set-password', exp: Date.now() + 7 * 24 * 60 * 60 * 1000}, secret);
-  return {semSenha, url: `${SITE}/membros/?action=set-password&t=${encodeURIComponent(token)}`};
 }
 
 async function sendPremiumWelcomeEmail({email, nome, sessionAmount, tier, upgrade, renovacao, acesso}) {
