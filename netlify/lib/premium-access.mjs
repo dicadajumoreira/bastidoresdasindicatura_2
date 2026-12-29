@@ -8,6 +8,7 @@
 //   - No upgrade (Básico valendo que vira Plus pagando a diferença), a
 //     biblioteca acompanha o Plus, sem somar outro ano.
 //   - A Mentoria inclui o Plus por 1 ano, contado da inscrição.
+//   - Compra devolvida na Stripe sai da conta, como se não tivesse existido.
 //   - Vencido, a conta continua: ficam abertos só os guias que a pessoa pediu
 //     quando eles ainda saíam por formulário.
 //
@@ -105,6 +106,53 @@ export function juntarAcesso(...registros) {
     biblioteca: Math.max(0, ...todas.map((d) => d.biblioteca)),
     plus: Math.max(0, ...todas.map((d) => d.plus)),
   });
+}
+
+// A conta refeita sem o que foi devolvido. `atual` é o que a pessoa tem hoje,
+// somando os cadastros. As compras somam prazo umas nas outras, por isso o
+// caminho é repetir tudo na ordem em que aconteceu, pulando as devolvidas.
+//
+// O que foi liberado no painel continua, a não ser que tenha sido feito
+// enquanto a compra devolvida valia: aí era ajuste dela, e cai junto.
+export function refazerAcesso(atual, pagamentos, historico) {
+  const daMentoria = (p) => p.produto !== 'premium-biblioteca';
+  // Marcada à mão no painel: a data não é a de nenhum pagamento.
+  const marcada = !!atual.mentoria && !pagamentos.some((p) => daMentoria(p) && p.paidAt === atual.mentoriaAt);
+  const eraAjuste = (h) => h.acao === 'liberado'
+    && pagamentos.some((p) => p.refunded && p.paidAt < h.em && h.em < p.refundedAt);
+
+  const valem = pagamentos.filter((p) => !p.refunded);
+  const passos = [
+    ...(marcada ? [{em: atual.mentoriaAt || '', marcada}] : []),
+    ...valem.map((pago) => ({em: pago.paidAt, pago})),
+    ...historico.filter((h) => !eraAjuste(h)).map((painel) => ({em: painel.em, painel})),
+  ].sort((a, b) => a.em.localeCompare(b.em));
+
+  let reg = {};
+  for (const {em, pago, painel} of passos) {
+    const agora = ms(em);
+    if (painel) {
+      const {acao, tier, ate, soma} = painel;
+      reg = {...reg, ...(acao === 'tirado' ? campos({biblioteca: 0, plus: 0})
+        : soma ? registrarCompra(reg, tier, {agora})
+          : campos({biblioteca: ms(ate), plus: tier === 'plus' ? ms(ate) : 0}))};
+    } else if (pago && !daMentoria(pago)) {
+      reg = {...reg, ...registrarCompra(reg, pago.tier, {agora, upgrade: !!pago.upgrade})};
+    } else {
+      if (pago && !pago.upgrade && (reg.premium || reg.mentoria)) reg = {...reg, ...registrarCompra(reg, 'plus', {agora})};
+      reg.mentoriaAt = reg.mentoria ? reg.mentoriaAt : (pago && !pago.upgrade ? em : atual.mentoriaAt || null);
+      reg.mentoria = true;
+    }
+  }
+
+  // Devolver dinheiro nunca aumenta o prazo de ninguém.
+  const [tem, fica] = [datas(atual), datas(reg)];
+  const mentoria = !!atual.mentoria && (marcada || valem.some(daMentoria));
+  return {
+    ...campos({biblioteca: Math.min(tem.biblioteca, fica.biblioteca), plus: Math.min(tem.plus, fica.plus)}),
+    mentoria,
+    mentoriaAt: mentoria ? reg.mentoriaAt : null,
+  };
 }
 
 // O que está valendo agora. É isto que os endpoints devolvem pro membro.

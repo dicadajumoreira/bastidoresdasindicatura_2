@@ -16,6 +16,7 @@ import { getStore } from '@netlify/blobs';
 import { verifyAdminRequest, authSecret } from '../lib/auth-token.mjs';
 import { buildLeads } from '../lib/leads-index.mjs';
 import { acessoAtual, juntarAcesso, registrarCompra, definirAcesso, dataBR } from '../lib/premium-access.mjs';
+import { acessoDe, cadastrosDe, chaveDe as chave, gravarAcesso, lista, maisNovoAntes, modalidadeDe, principal } from '../lib/acesso-do-membro.mjs';
 import { linkDeAcesso } from '../lib/link-de-acesso.mjs';
 import { toE164 } from '../lib/wa-phone.mjs';
 
@@ -27,7 +28,6 @@ const FROM = 'Bastidores da Sindicatura <contato@dicadajumoreira.com.br>';
 const TRINTA_DIAS = 30 * 24 * 60 * 60 * 1000;
 
 const abrir = (name) => getStore({name, consistency: 'strong'});
-const chave = (email) => String(email || '').trim().toLowerCase();
 const texto = (v, max) => String(v || '').trim().slice(0, max);
 
 export default async (req) => {
@@ -66,16 +66,6 @@ async function listar() {
   return json({ok: true, pessoas, incompleto: truncated || leads.length < total});
 }
 
-const lista = (v) => (Array.isArray(v) ? v : []);
-const maisNovoAntes = (campo) => (a, b) => String(b[campo] || '').localeCompare(String(a[campo] || ''));
-
-// Mesma soma do índice de membros: vale a maior data de cada cadastro ativo.
-function acessoDe(vivos) {
-  const alunos = vivos.filter((l) => l.mentoria);
-  const comData = alunos.find((l) => l.mentoriaAt);
-  return {...juntarAcesso(...vivos), mentoria: alunos.length > 0, mentoriaAt: comData ? comData.mentoriaAt : null};
-}
-
 // null pra quem nunca comprou, nunca teve plano e não é da Mentoria.
 function resumo(email, regs, temSenha) {
   const vivos = regs.filter((l) => !l.deletedAt);
@@ -101,7 +91,7 @@ function resumo(email, regs, temSenha) {
     premiumExpiresAt: acesso.premiumExpiresAt,
     plusExpiresAt: acesso.plusExpiresAt,
     mentoria: registro.mentoria,
-    mentoriaModalidade: registro.mentoria ? (vivos.some((l) => l.mentoria && l.mentoriaModalidade === 'executive') ? 'executive' : 'experience') : null,
+    mentoriaModalidade: modalidadeDe(vivos),
     // Plano comprado ou liberado, sem contar o que vem com a Mentoria.
     temPlanoProprio: vivos.some((l) => l.premium),
     // Sem a Mentoria, a pessoa teria menos do que tem hoje?
@@ -113,23 +103,6 @@ function resumo(email, regs, temSenha) {
     pagamentos,
     historico,
   };
-}
-
-// Cadastro que guarda os pagamentos, senão o mais recente entre os ativos.
-function principal(regs) {
-  const ordem = [...regs].sort(maisNovoAntes('createdAt'));
-  return ordem.find((l) => lista(l.stripePayments).length)
-    || ordem.find((l) => !l.unsubscribed && l.ativo !== false)
-    || ordem[0];
-}
-
-async function cadastrosDe(email) {
-  const store = abrir('leads');
-  const {leads, truncated} = await buildLeads(store);
-  if (truncated) throw new Error('a base ainda está carregando, tente de novo em um minuto');
-  // Relê do banco: a lista acima pode trazer uma cópia de antes de uma compra.
-  const achados = leads.filter((l) => chave(l.email) === email);
-  return (await Promise.all(achados.map((l) => store.get(l.id, {type: 'json'})))).filter(Boolean);
 }
 
 async function liberar(email, body) {
@@ -163,6 +136,8 @@ async function liberar(email, body) {
   const campos = ate ? definirAcesso(tier, ate) : registrarCompra(acessoDe(vivos), tier);
   return gravar(email, regs, alvo, campos, {
     em: now, acao: 'liberado', tier, ate: tier === 'plus' ? campos.plusExpiresAt : campos.premiumExpiresAt, motivo: texto(body.motivo, 300),
+    // Sem data escolhida, somou 1 ano: um reembolso depois precisa saber.
+    ...(ate ? {} : {soma: true}),
   });
 }
 
@@ -185,52 +160,11 @@ async function tirar(email, body) {
   });
 }
 
-// Grava o acesso no cadastro principal e zera nos outros da mesma pessoa,
-// porque vale sempre a maior data entre todos.
 async function gravar(email, regs, alvo, campos, anotacao) {
-  const store = abrir('leads');
-  const novo = {
-    ...alvo,
-    ...campos,
-    premiumAt: campos.premium ? (alvo.premiumAt || anotacao.em) : (alvo.premiumAt || null),
-    acessoHistorico: [...lista(alvo.acessoHistorico), anotacao],
-    updatedAt: anotacao.em,
-  };
-  await store.setJSON(novo.id, novo);
-  const depois = [novo];
-  for (const l of regs) {
-    if (l.id === novo.id) continue;
-    if (l.deletedAt || !l.premium) { depois.push(l); continue; }
-    const limpo = {...l, ...juntarAcesso(), updatedAt: anotacao.em};
-    await store.setJSON(l.id, limpo);
-    depois.push(limpo);
-  }
-
-  // Índice de membros: é ele que a Área de Membros lê.
-  const idxStore = abrir('members-email-index');
-  const idx = await idxStore.get('index', {type: 'json'});
-  if (idx && idx.byEmail) {
-    const vivos = depois.filter((l) => !l.deletedAt);
-    const {mentoria, mentoriaAt} = acessoDe(vivos);
-    idx.byEmail[email] = {
-      ...(idx.byEmail[email] || {
-        id: novo.id,
-        nome: novo.nome || '',
-        createdAt: novo.createdAt,
-        ativo: vivos.some((l) => !l.unsubscribed && l.ativo !== false),
-        unsubscribed: vivos.every((l) => l.unsubscribed),
-        mentoria,
-        mentoriaAt,
-        mentoriaModalidade: mentoria ? (vivos.find((l) => l.mentoria).mentoriaModalidade || 'experience') : null,
-        origens: [...new Set(vivos.map((l) => l.origem).filter(Boolean))],
-      }),
-      ...campos,
-    };
-    idx.count = Object.keys(idx.byEmail).length;
-    idx.lastIncrementalAt = anotacao.em;
-    await idxStore.setJSON('index', idx);
-  }
-
+  const depois = await gravarAcesso(email, regs, alvo, campos, (l) => (l.id !== alvo.id ? null : {
+    premiumAt: campos.premium ? (l.premiumAt || anotacao.em) : (l.premiumAt || null),
+    acessoHistorico: [...lista(l.acessoHistorico), anotacao],
+  }));
   const temSenha = !!(await abrir('member-passwords').get(email, {type: 'json'}));
   return json({ok: true, pessoa: resumo(email, depois, temSenha)});
 }
