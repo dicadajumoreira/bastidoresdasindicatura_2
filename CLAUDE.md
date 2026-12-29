@@ -236,7 +236,7 @@ Reaproveita a `STRIPE_SECRET_KEY` já configurada.
 `/admin` → Assinaturas (`AssinaturasPanel` em `admin.jsx`, `netlify/functions/assinaturas.mjs`). Uma linha por pessoa que comprou, tem plano liberado ou é da Mentoria: plano, situação, até quando vale, de onde vem o direito e pagamentos. Filtros, busca e planilha.
 
 - **Liberar, mudar prazo e tirar acesso** gravam no cadastro e no índice de membros ao mesmo tempo, com as contas de `premium-access.mjs`. Sem data escolhida, soma 1 ano como uma compra. Cada mudança fica em `acessoHistorico`, no cadastro.
-- **Tirar acesso não devolve dinheiro.** Estorno é na Stripe. Quem é da Mentoria continua com o Plus dela: pra tirar, desmarcar na tela Mentoria.
+- **Tirar acesso não devolve dinheiro.** Pra devolver, basta fazer o reembolso na Stripe, que o acesso sai junto (ver "Reembolso", na parte da Stripe). Quem é da Mentoria continua com o Plus dela: pra tirar, desmarcar na tela Mentoria.
 - **Enviar link de acesso** manda o e-mail com "Criar minha senha" ou "Entrar" (`netlify/lib/link-de-acesso.mjs`, o mesmo da compra).
 
 ### Encontros mensais on-line (plano Plus)
@@ -246,6 +246,7 @@ Coletivos, on-line pelo Microsoft Teams, toda primeira quinta-feira do mês, às
 - **Painel:** `/admin` → Encontros (`EncontrosPanel` em `admin.jsx`). Link do Teams único + lista de encontros (data, tema, convidados, gravação, materiais). O botão "Adicionar encontro" já sugere a próxima primeira quinta-feira.
 - **Membro:** aba "Encontros" em `/membros/` (`EncontrosView`). Quem não é Plus vê as datas e os temas com cadeado; link e gravação nem saem do servidor.
 - **Backend:** `encontros-config.mjs` (admin), `membros-encontros.mjs` (membro Plus), `netlify/lib/encontros-config.mjs`. Store: `encontros-config`, chave `config`.
+- **Lembrete da véspera:** `encontro-lembrete-background.mjs` (agendada, 10h, 14h e 18h de Brasília) procura encontro com a data de amanhã e manda um e-mail pra quem tem o Plus valendo no dia, inclusive pela Mentoria. Um por pessoa e por encontro (store `encontros-lembretes`, chave `data:email`); as rodadas da tarde só pegam quem comprou depois ou ficou sem por falha. O painel mostra quantos receberam. O horário das 10h é de propósito: às 9h sai o aviso de renovação, e os dois juntos passariam do limite do Resend.
 - **O repositório é público:** nunca colocar link do Teams ou de gravação no código. Os links das reuniões já criadas ficam nas variáveis `TEAMS_LINK_ENCONTROS` e `TEAMS_LINK_MENTORIA` da Netlify e valem enquanto o campo do painel estiver em branco. Link salvo no painel tem preferência.
 - **Endpoint novo que confere login:** usar `authSecret()` e `verifyAdminRequest(req, authSecret())` de `auth-token.mjs`. Token de membro se confere com `verify` + `type === 'membros-session'`. Função interna chamada por outra função recebe `signAdmin(...)` no `Authorization` e confere com `verifyAdminRequest`.
 
@@ -285,9 +286,20 @@ Após pagamento confirmado, `stripe-webhook.mjs`:
 
 Webhook configurado em Stripe Dashboard → Developers → Webhooks → endpoint:
 `https://bastidoresdasindicatura.com.br/api/stripe-webhook`
-Eventos: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `payment_intent.payment_failed`. Se a gravação da compra falhar, o webhook responde 500 e a Stripe tenta de novo; cada sessão só conta uma vez.
+Eventos: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `payment_intent.payment_failed`, `charge.refunded`. Se a gravação da compra falhar, o webhook responde 500 e a Stripe tenta de novo; cada sessão só conta uma vez.
 
 O webhook não usa segredo de assinatura: do aviso ele só aproveita o número da sessão e busca o resto direto na Stripe (`checkout.sessions.retrieve`). Sessão sem `metadata.produto` da Biblioteca nem `metadata.origem` da Mentoria é venda de outra coisa e não libera acesso, então todo checkout novo precisa mandar esses campos.
+
+### Reembolso
+
+Reembolso feito na Stripe tira o acesso sozinho (`charge.refunded` → `netlify/lib/reembolso.mjs`).
+
+- Só a devolução do valor inteiro mexe no acesso. Parcial fica anotada no pagamento e a pessoa continua com o que comprou.
+- Cai só o que aquela compra deu. A conta é refeita do começo sem ela (`refazerAcesso`, em `premium-access.mjs`): upgrade devolvido volta pro Básico ou pra Experience, renovação devolvida perde só o ano a mais, Mentoria devolvida leva junto o Plus que vinha com ela.
+- O que foi liberado no painel continua, menos o ajuste feito enquanto a compra devolvida valia. Mentoria marcada à mão também continua.
+- No pagamento ficam `refundedAmount`, `refunded` (valor inteiro) e `refundedAt`. O total do painel já desconta.
+- Quem grava acesso (painel e reembolso) usa `gravarAcesso`, de `netlify/lib/acesso-do-membro.mjs`, que muda o cadastro e o índice juntos.
+- O grupo VIP do WhatsApp é fora do sistema: tirar a pessoa de lá é à mão.
 
 ## WhatsApp Cloud API (Fase 1 / MVP — em construção)
 

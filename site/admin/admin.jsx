@@ -3670,13 +3670,14 @@ const erroNosEncontros = (cfg) => {
 // Encontros mensais on-line do plano Plus. Tudo é salvo de uma vez.
 const EncontrosPanel = ({onLogout, onBackToOverview}) => {
   const [cfg, setCfg] = React.useState(null);
+  const [lembretes, setLembretes] = React.useState({});
   const [dirty, setDirty] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   const [msg, setMsg] = React.useState('');
   const [err, setErr] = React.useState('');
 
   React.useEffect(() => {
-    api('/api/encontros-config').then((res) => setCfg(res.config)).catch((e) => setErr(e.message));
+    api('/api/encontros-config').then((res) => { setCfg(res.config); setLembretes(res.lembretes || {}); }).catch((e) => setErr(e.message));
   }, []);
 
   const change = (patch) => { setCfg((c) => ({...c, ...patch})); setDirty(true); setMsg(''); };
@@ -3722,6 +3723,9 @@ const EncontrosPanel = ({onLogout, onBackToOverview}) => {
         <p className="ad-bc-drafts-lead">
           On-line pelo Microsoft Teams, toda primeira quinta-feira do mês, às 8h de Brasília. Cada compra do Plus dá direito a 12 encontros ao vivo. A gravação e o material de apoio precisam entrar aqui em até 72 horas depois de cada encontro. Só quem é Plus vê.
         </p>
+        <p className="ad-bc-drafts-lead">
+          Na véspera, às 10h, sai sozinho um e-mail de lembrete pra quem é Plus, com o dia, o tema, os convidados e o link da sala. O que estiver em branco aqui não aparece no e-mail, então preencha o tema antes disso.
+        </p>
 
         {!cfg ? <p className="ad-bc-empty">{err || 'Carregando…'}</p> : (
           <form onSubmit={save}>
@@ -3736,6 +3740,7 @@ const EncontrosPanel = ({onLogout, onBackToOverview}) => {
             {cfg.encontros.map((e, i) => (
               <fieldset key={i} style={{border: '1px solid rgba(247,245,242,0.14)', padding: '18px 20px', margin: '0 0 16px', minWidth: 0}}>
                 <legend style={{padding: '0 8px', color: 'var(--sand)', fontSize: 13}}>{e.data ? e.data.split('-').reverse().join('/') : 'Sem data'}</legend>
+                {lembretes[e.data] > 0 && <p className="ad-bc-hint" style={{margin: '0 0 14px'}}>Lembrete enviado para {lembretes[e.data]} {lembretes[e.data] === 1 ? 'pessoa' : 'pessoas'}.</p>}
                 <label className="ad-bc-field">
                   <span className="ad-bc-label">Data</span>
                   <input type="date" value={e.data} onChange={(ev) => changeEncontro(i, {data: ev.target.value})} />
@@ -3801,22 +3806,26 @@ const AS_FILTROS = [
   ['vencendo', 'Vencem em 30 dias', (p) => p.situacao === 'vencendo'],
   ['vencida', 'Vencidas', (p) => p.situacao === 'vencida'],
   ['semsenha', 'Ainda sem senha', (p) => !!p.plano && !p.temSenha],
+  ['reembolso', 'Com reembolso', (p) => p.pagamentos.some((x) => x.refundedAmount)],
 ];
 const asDia = (iso) => (iso ? new Date(iso).toLocaleDateString('pt-BR', {timeZone: 'America/Sao_Paulo'}) : '');
 const asReais = (centavos) => ((centavos || 0) / 100).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
-const asTotal = (p) => p.pagamentos.reduce((soma, x) => soma + (x.amount || 0), 0);
+const asTotal = (p) => p.pagamentos.reduce((soma, x) => soma + (x.amount || 0) - (x.refundedAmount || 0), 0);
+const asReembolso = (x) => (!x.refundedAmount ? '' : `${x.refunded ? 'reembolsado' : `reembolso de ${asReais(x.refundedAmount)}`} em ${asDia(x.refundedAt)}`);
 const asNomeDoPlano = (tier) => (tier === 'plus' ? 'Plus' : tier === 'basico' ? 'Básico' : 'Nenhum');
 const asProduto = (x) => {
   if (x.produto !== 'premium-biblioteca') return `Mentoria ${x.modalidade === 'executive' ? 'Executive' : 'Experience'}`;
   return x.upgrade ? 'Troca do Básico pelo Plus' : `Biblioteca ${asNomeDoPlano(x.tier)}`;
 };
-// De onde vem o direito: a última coisa que aconteceu, compra ou liberação.
+// De onde vem o direito (ou por que acabou): a última coisa que aconteceu.
 const asOrigem = (p) => {
   if (p.planoVemDaMentoria) return 'Incluso na Mentoria';
-  const compra = p.pagamentos.find((x) => x.produto === 'premium-biblioteca');
-  const manual = p.historico[0];
-  if (manual && (!compra || manual.em > compra.paidAt)) return manual.acao === 'tirado' ? 'Tirado no painel' : 'Liberado no painel';
-  return compra ? 'Compra' : p.mentoria ? 'Mentoria' : '';
+  const passos = [
+    ...p.pagamentos.filter((x) => x.produto === 'premium-biblioteca' && !x.refunded).map((x) => [x.paidAt, 'Compra']),
+    ...p.historico.map((h) => [h.em, h.acao === 'tirado' ? 'Tirado no painel' : 'Liberado no painel']),
+    ...(p.plano ? [] : p.pagamentos.filter((x) => x.refunded).map((x) => [x.refundedAt, 'Reembolsado'])),
+  ].sort((a, b) => b[0].localeCompare(a[0]));
+  return passos.length ? passos[0][1] : p.mentoria ? 'Mentoria' : '';
 };
 
 const downloadAssinaturasXlsx = async (pessoas) => {
@@ -3836,7 +3845,7 @@ const downloadAssinaturasXlsx = async (pessoas) => {
     {header: 'Mentoria', key: 'mentoria', width: 14},
     {header: 'De onde vem o acesso', key: 'origem', width: 24},
     {header: 'Desde', key: 'desde', width: 14},
-    {header: 'Total pago (R$)', key: 'total', width: 16, style: {numFmt: '#,##0.00'}},
+    {header: 'Total recebido (R$)', key: 'total', width: 18, style: {numFmt: '#,##0.00'}},
     {header: 'Pagamentos', key: 'pagamentos', width: 60},
   ];
   pessoas.forEach((p) => ws.addRow({
@@ -3850,7 +3859,7 @@ const downloadAssinaturasXlsx = async (pessoas) => {
     origem: asOrigem(p),
     desde: asDia(p.desde),
     total: asTotal(p) / 100,
-    pagamentos: p.pagamentos.map((x) => `${asDia(x.paidAt)} ${asProduto(x)} ${asReais(x.amount)}`).join('; '),
+    pagamentos: p.pagamentos.map((x) => [asDia(x.paidAt), asProduto(x), asReais(x.amount), x.refundedAmount && `(${asReembolso(x)})`].filter(Boolean).join(' ')).join('; '),
   }));
   ws.getRow(1).font = {bold: true};
   ws.getRow(1).fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: 'FFEDE5DC'}};
@@ -3980,7 +3989,7 @@ const AssinaturasPanel = ({onLogout, onBackToOverview}) => {
     finally { setBusy(''); }
   };
   const tirar = (p) => {
-    if (!confirm(`Tirar o acesso de ${p.nome || p.email}?\n\nOs guias${p.plano === 'plus' ? ' e os encontros' : ''} fecham na hora. Isso não devolve o dinheiro: estorno se faz na Stripe.`)) return;
+    if (!confirm(`Tirar o acesso de ${p.nome || p.email}?\n\nOs guias${p.plano === 'plus' ? ' e os encontros' : ''} fecham na hora. O dinheiro não volta por aqui. Se for devolver, faça só o reembolso na Stripe, que ele já tira o acesso.`)) return;
     agir(p, {acao: 'tirar'}, (depois) => (depois.plano
       ? `Plano retirado. ${p.nome || p.email} continua com o Plus que vem com a Mentoria.`
       : `${p.nome || p.email} não tem mais acesso.`));
@@ -4072,7 +4081,7 @@ const AssinaturasPanel = ({onLogout, onBackToOverview}) => {
                           <div>
                             <h3>Pagamentos</h3>
                             {p.pagamentos.length ? p.pagamentos.map((x) => (
-                              <p key={x.sessionId}>{asDia(x.paidAt)} · {asProduto(x)} · {asReais(x.amount)} no {x.metodo === 'pix' ? 'Pix' : 'cartão'}</p>
+                              <p key={x.sessionId}>{asDia(x.paidAt)} · {asProduto(x)} · {asReais(x.amount)} no {x.metodo === 'pix' ? 'Pix' : 'cartão'}{x.refundedAmount ? <strong> · {asReembolso(x)}</strong> : null}</p>
                             )) : <p>Nenhum.</p>}
                           </div>
                           {p.historico.length > 0 && (

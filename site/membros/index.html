@@ -1980,7 +1980,7 @@
                       </p>
                       <p className="mb-mentoria-card-desc">
                         {proximo && <><strong style={{color: 'var(--sand)'}}>{formatDateLabel(proximo.data)} · 8h</strong>{proximo.convidados && <> · Com {proximo.convidados}</>}<br /></>}
-                        Seu plano dá direito a 12 encontros on-line e ao vivo, um por mês: toda primeira quinta-feira, às 8h (horário de Brasília), com 60 minutos. A gravação e o material de apoio entram aqui em até 72 horas.
+                        Seu plano dá direito a 12 encontros on-line e ao vivo, um por mês: toda primeira quinta-feira, às 8h (horário de Brasília), com 60 minutos. Na véspera chega um lembrete no seu e-mail. A gravação e o material de apoio entram aqui em até 72 horas.
                       </p>
                       {proximos.length > 0 && (
                         <button type="button" className="mb-link-agenda" onClick={() => porNaAgenda(proximos.map((e) => encontroNaAgenda(e, teamsLink)))}>Pôr todos na minha agenda</button>
@@ -3306,9 +3306,9 @@
                       <table style={{width: '100%', borderCollapse: 'collapse', fontSize: 13, marginBottom: 18}}>
                         <thead>
                           <tr style={{color: 'rgba(247,245,242,0.55)', textAlign: 'left', fontSize: 11, letterSpacing: '0.12em', textTransform: 'uppercase'}}>
-                            <th style={{padding: '8px 0', borderBottom: '1px solid rgba(218,189,169,0.18)'}}>Data</th>
-                            <th style={{padding: '8px 0', borderBottom: '1px solid rgba(218,189,169,0.18)'}}>Produto</th>
-                            <th style={{padding: '8px 0', borderBottom: '1px solid rgba(218,189,169,0.18)'}}>Método</th>
+                            <th style={{padding: '8px 10px 8px 0', borderBottom: '1px solid rgba(218,189,169,0.18)'}}>Data</th>
+                            <th style={{padding: '8px 10px 8px 0', borderBottom: '1px solid rgba(218,189,169,0.18)'}}>Produto</th>
+                            <th style={{padding: '8px 10px 8px 0', borderBottom: '1px solid rgba(218,189,169,0.18)'}}>Método</th>
                             <th style={{padding: '8px 0', borderBottom: '1px solid rgba(218,189,169,0.18)', textAlign: 'right'}}>Valor</th>
                           </tr>
                         </thead>
@@ -3327,10 +3327,17 @@
                               : '—';
                             return (
                               <tr key={p.sessionId}>
-                                <td style={{padding: '12px 0', borderBottom: '1px solid rgba(247,245,242,0.06)'}}>{dataFmt}</td>
-                                <td style={{padding: '12px 0', borderBottom: '1px solid rgba(247,245,242,0.06)'}}>{nomeProduto}</td>
-                                <td style={{padding: '12px 0', borderBottom: '1px solid rgba(247,245,242,0.06)'}}>{metodoFmt}</td>
-                                <td style={{padding: '12px 0', borderBottom: '1px solid rgba(247,245,242,0.06)', textAlign: 'right', fontWeight: 700}}>{valor}</td>
+                                <td style={{padding: '12px 10px 12px 0', borderBottom: '1px solid rgba(247,245,242,0.06)'}}>{dataFmt}</td>
+                                <td style={{padding: '12px 10px 12px 0', borderBottom: '1px solid rgba(247,245,242,0.06)'}}>{nomeProduto}</td>
+                                <td style={{padding: '12px 10px 12px 0', borderBottom: '1px solid rgba(247,245,242,0.06)'}}>{metodoFmt}</td>
+                                <td style={{padding: '12px 0', borderBottom: '1px solid rgba(247,245,242,0.06)', textAlign: 'right', fontWeight: 700}}>
+                                  {valor}
+                                  {p.refundedAmount > 0 && (
+                                    <span style={{display: 'block', marginTop: 4, fontSize: 12, fontWeight: 400, color: 'var(--sand)'}}>
+                                      {p.refunded ? 'Reembolsado' : `Reembolso de ${(p.refundedAmount / 100).toLocaleString('pt-BR', {style: 'currency', currency: (p.currency || 'brl').toUpperCase()})}`} em {dataBR(p.refundedAt)}
+                                    </span>
+                                  )}
+                                </td>
                               </tr>
                             );
                           })}

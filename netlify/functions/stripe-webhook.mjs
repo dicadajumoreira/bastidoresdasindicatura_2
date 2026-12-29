@@ -8,12 +8,16 @@
 // E manda e-mail de boas-vindas com instrucao pra criar senha na Area
 // de Membros.
 //
+// Quando vem charge.refunded, tira o acesso que aquela compra deu
+// (netlify/lib/reembolso.mjs).
+//
 // Variaveis de ambiente esperadas:
 //   STRIPE_SECRET_KEY      — sk_live_... ou sk_test_...
 
 import Stripe from 'stripe';
 import { getStore } from '@netlify/blobs';
 import { linkDeAcesso } from '../lib/link-de-acesso.mjs';
+import { registrarReembolso } from '../lib/reembolso.mjs';
 import { registrarCompra, juntarAcesso, acessoAtual, dataBR, PRIMEIRO_ENCONTRO } from '../lib/premium-access.mjs';
 
 export const config = {
@@ -51,6 +55,17 @@ export default async (req) => {
       // Devolve erro pra Stripe tentar de novo: a pessoa ja pagou e ainda
       // nao tem acesso. Repetir e seguro, cada sessao so conta uma vez.
       return new Response('Falha ao registrar a compra', {status: 500});
+    }
+  }
+  // Dinheiro devolvido. Também só se aproveita o número, e o resto vem da Stripe.
+  if (aviso?.type === 'charge.refunded') {
+    if (!/^(ch|py)_\w+$/.test(id)) return new Response('Cobrança inválida', {status: 400});
+    try {
+      await registrarReembolso(new Stripe(process.env.STRIPE_SECRET_KEY), id);
+    } catch (err) {
+      console.error('[stripe-webhook] erro no reembolso:', err.message);
+      if (err.statusCode === 404) return new Response('Cobrança não encontrada', {status: 400});
+      return new Response('Falha ao registrar o reembolso', {status: 500});
     }
   }
   // Pagamento recusado: só registra, pra dar visibilidade.
