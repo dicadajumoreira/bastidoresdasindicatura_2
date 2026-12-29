@@ -43,7 +43,8 @@ export async function buildLeads(store, opts = {}) {
 
   // 2) Chaves atuais (metadados + etag), exceto o próprio índice.
   const { blobs } = await store.list();
-  const current = blobs.filter((b) => b.key !== INDEX_KEY);
+  // `stripe:` é marca de venda já registrada, não é cadastro.
+  const current = blobs.filter((b) => b.key !== INDEX_KEY && !b.key.startsWith('stripe:'));
   const currentKeys = new Set(current.map((b) => b.key));
 
   // 3) Tira do índice o que não existe mais (hard-delete).

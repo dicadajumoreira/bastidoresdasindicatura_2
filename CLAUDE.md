@@ -208,6 +208,7 @@ Upgrade de Básico → Plus é permitido (webhook detecta tier maior e nunca faz
 - Guia de época leva `sazonal: true` no `MATERIAIS` e não vira destaque.
 - Backend (`membros-login`, `membros-validate`, `membros-get-profile`) devolve `premium` + `premiumAt`
 - Aba **Meu cadastro** permite editar nome, endereço (CEP, rua, número, complemento, bairro, cidade, UF, país), documento (CPF/CNPJ), WhatsApp, Instagram/LinkedIn/Facebook/site, bio, atuação, condomínio onde atua, data de nascimento. Endpoints: `membros-get-profile` + `membros-update-profile`.
+- **Cadastro automático:** CPF, CNPJ, CEP e WhatsApp ganham pontuação sozinhos enquanto a pessoa digita. O campo é um só pra CPF e CNPJ, descobre o tipo e confere os dígitos na hora (o CNPJ novo, com letras, vale). A conta está em `netlify/lib/documento.mjs` e repetida na tela, em `site/membros/index.html`: mudou uma, muda a outra. O CEP completo busca o endereço em `/api/cep` (`cep.mjs`, BrasilAPI e depois ViaCEP, só o CEP sai do servidor); se não responder, a pessoa preenche à mão. No banco fica tudo sem pontuação, e o WhatsApp em `+55...`.
 - Botão **"Abrir portal de pagamento"** (só aparece pra quem tem `premium` ou `mentoria`) chama `/api/membros-stripe-portal`, que cria uma sessão do Stripe Customer Portal e redireciona. Lá o membro troca cartão, vê faturas e baixa recibos.
 - O portal já está configurado na Stripe (dez/2026): o membro muda nome, endereço, telefone, documento e cartão. O e-mail não muda por lá, porque é o login. O endpoint usa a configuração padrão do painel da Stripe ou, se não houver, a primeira ativa.
 - O `stripeCustomerId` é guardado no lead a partir do `checkout.session.completed` e usado pelo portal. Pra compras antigas sem esse campo, o endpoint faz fallback buscando o customer por e-mail na API da Stripe e salva pra próximas chamadas.
@@ -230,6 +231,14 @@ Reaproveita a `STRIPE_SECRET_KEY` já configurada.
 
 **Pix:** as páginas de compra perguntam em `/api/formas-pagamento` se a conta da Stripe está com Pix ativo e só então mostram a opção. Quando a Stripe aprovar, aparece sozinho.
 
+### Aba Assinaturas do painel
+
+`/admin` → Assinaturas (`AssinaturasPanel` em `admin.jsx`, `netlify/functions/assinaturas.mjs`). Uma linha por pessoa que comprou, tem plano liberado ou é da Mentoria: plano, situação, até quando vale, de onde vem o direito e pagamentos. Filtros, busca e planilha.
+
+- **Liberar, mudar prazo e tirar acesso** gravam no cadastro e no índice de membros ao mesmo tempo, com as contas de `premium-access.mjs`. Sem data escolhida, soma 1 ano como uma compra. Cada mudança fica em `acessoHistorico`, no cadastro.
+- **Tirar acesso não devolve dinheiro.** Estorno é na Stripe. Quem é da Mentoria continua com o Plus dela: pra tirar, desmarcar na tela Mentoria.
+- **Enviar link de acesso** manda o e-mail com "Criar minha senha" ou "Entrar" (`netlify/lib/link-de-acesso.mjs`, o mesmo da compra).
+
 ### Encontros mensais on-line (plano Plus)
 
 Coletivos, on-line pelo Microsoft Teams, toda primeira quinta-feira do mês, às 8h de Brasília (60 min), com a Ju Moreira e convidados. O primeiro é em 4 de março de 2027, depois do Carnaval. Cada compra do Plus dá direito a 12 encontros ao vivo, e o prazo do acesso é calculado pra caber os 12. Gravação e material de apoio entram na Área de Membros em até 72 horas.
@@ -237,7 +246,7 @@ Coletivos, on-line pelo Microsoft Teams, toda primeira quinta-feira do mês, às
 - **Painel:** `/admin` → Encontros (`EncontrosPanel` em `admin.jsx`). Link do Teams único + lista de encontros (data, tema, convidados, gravação, materiais). O botão "Adicionar encontro" já sugere a próxima primeira quinta-feira.
 - **Membro:** aba "Encontros" em `/membros/` (`EncontrosView`). Quem não é Plus vê as datas e os temas com cadeado; link e gravação nem saem do servidor.
 - **Backend:** `encontros-config.mjs` (admin), `membros-encontros.mjs` (membro Plus), `netlify/lib/encontros-config.mjs`. Store: `encontros-config`, chave `config`.
-- **O repositório é público:** nunca colocar link do Teams ou de gravação no código. Só pelo painel.
+- **O repositório é público:** nunca colocar link do Teams ou de gravação no código. Os links das reuniões já criadas ficam nas variáveis `TEAMS_LINK_ENCONTROS` e `TEAMS_LINK_MENTORIA` da Netlify e valem enquanto o campo do painel estiver em branco. Link salvo no painel tem preferência.
 - **Endpoint novo que confere login:** usar `authSecret()` e `verifyAdminRequest(req, authSecret())` de `auth-token.mjs`. Token de membro se confere com `verify` + `type === 'membros-session'`. Função interna chamada por outra função recebe `signAdmin(...)` no `Authorization` e confere com `verifyAdminRequest`.
 
 ### Vault (PDFs na pasta /vault/) + redirect dos links antigos (dez/2026)

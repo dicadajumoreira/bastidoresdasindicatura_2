@@ -16,8 +16,9 @@ export function toE164(input) {
   d = d.replace(/^0+/, '');
   if (d.length < 10) return null;
 
-  // Brasil: nao tem 55 mas tem 10-11 digitos (DDD + numero)
-  if (!d.startsWith(BR_COUNTRY) && (d.length === 10 || d.length === 11)) {
+  // Brasil: 10-11 digitos sao DDD + numero, sem o 55. Vale tambem pro DDD 55
+  // (Santa Maria/RS), que parece codigo do pais mas nao e.
+  if (d.length === 10 || d.length === 11) {
     d = BR_COUNTRY + d;
   }
 

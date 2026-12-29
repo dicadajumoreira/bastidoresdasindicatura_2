@@ -770,6 +770,11 @@
       margin: 0 0 14px;
       font-style: italic;
     }
+    .mb-campo-nota { align-self: end; margin: 0; padding-bottom: 12px; font-size: 14px; line-height: 1.45; color: rgba(247, 245, 242, 0.62); }
+    .mb-campo-nota:empty { padding: 0; }
+    .mb-input[type="date"] { color-scheme: dark; }
+    .mb-campo-nota.is-ok { color: #a9c493; }
+    .mb-campo-nota.is-erro { color: #f0a48c; }
     .mb-profile-meta {
       margin: 12px 0 28px;
       font-size: 12px;
@@ -1361,6 +1366,7 @@
       .mb-profile-wrap { padding: 0; }
       .mb-profile-card { padding: 28px 20px; margin: 0 20px 28px; }
       .mb-profile-row { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+      .mb-campo-nota { margin-top: -10px; padding-bottom: 0; }
       .mb-profile-row input, .mb-profile-row select { min-width: 0; max-width: 100%; box-sizing: border-box; }
       .mb-tabbar {
         position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
@@ -1838,6 +1844,96 @@
       return {ok: res.ok, data};
     };
 
+    // ---------- Campos com pontuação automática ----------
+    const pontua = (texto, partes, sinais) => {
+      let saida = '';
+      for (let i = 0, de = 0; i < partes.length && de < texto.length; de += partes[i++]) {
+        saida += (i ? sinais[i - 1] : '') + texto.slice(de, de + partes[i]);
+      }
+      return saida;
+    };
+    const soNumeros = (v) => String(v || '').replace(/\D/g, '');
+    const soDocumento = (v) => String(v || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+
+    const formataCep = (v) => pontua(soNumeros(v).slice(0, 8), [5, 3], ['-']);
+
+    // Até 11 números é CPF. Passou disso, ou tem letra, é CNPJ (os novos têm).
+    const formataDocumento = (v) => {
+      const d = soDocumento(v);
+      return /^\d{0,11}$/.test(d)
+        ? pontua(d, [3, 3, 3, 2], ['.', '.', '-'])
+        : pontua(d.slice(0, 14), [2, 3, 3, 4, 2], ['.', '.', '/', '-']);
+    };
+
+    // Número de fora do Brasil fica com o + e o código do país, sem pontuação.
+    const formataTelefone = (v) => {
+      const s = String(v || '').trim();
+      if (/^\+(?!55)/.test(s)) return '+' + soNumeros(s).slice(0, 15);
+      let d = soNumeros(s);
+      if (s.startsWith('+55') || (d.length > 11 && d.startsWith('55'))) d = d.slice(2);
+      d = d.slice(0, 11);
+      return d && '(' + pontua(d, d.length > 10 ? [2, 5, 4] : [2, 4, 4], [') ', '-']);
+    };
+
+    const comPontuacao = (d) => ({
+      ...d,
+      whatsapp: formataTelefone(d.whatsapp),
+      documento: formataDocumento(d.documento),
+      cep: soNumeros(d.cep).length === 8 ? formataCep(d.cep) : d.cep,
+    });
+
+    // Mesma conta do servidor (netlify/lib/documento.mjs).
+    const documentoExiste = (d) => {
+      if (/^(.)\1*$/.test(d)) return false;
+      const cpf = d.length === 11;
+      const digito = (base) => {
+        let peso = 2; let soma = 0;
+        for (let i = base.length - 1; i >= 0; i--) {
+          soma += (base.charCodeAt(i) - 48) * peso;
+          peso = !cpf && peso === 9 ? 2 : peso + 1;
+        }
+        return soma % 11 < 2 ? 0 : 11 - (soma % 11);
+      };
+      const base = d.slice(0, -2);
+      const um = digito(base);
+      return d === `${base}${um}${digito(base + um)}`;
+    };
+
+    // Avisa que está certo assim que fecha a conta. O erro espera a pessoa sair
+    // do campo, porque no meio de um CNPJ o número ainda parece um CPF errado.
+    const notaDoDocumento = (valor, conferido) => {
+      const d = soDocumento(valor);
+      if (/^\d{11}$|^[0-9A-Z]{12}\d{2}$/.test(d) && documentoExiste(d)) return {tipo: 'ok', texto: d.length === 11 ? 'CPF conferido.' : 'CNPJ conferido.'};
+      if (!d || !(conferido || d.length === 14)) return {texto: ''};
+      if (d.length !== 11 && d.length !== 14) return {tipo: 'erro', texto: 'Faltam números. CPF tem 11 e CNPJ tem 14.'};
+      return {tipo: 'erro', texto: `Esse ${d.length === 11 ? 'CPF' : 'CNPJ'} não existe. Confira os números.`};
+    };
+
+    const Nota = ({id, tipo, texto}) => (
+      <p id={id} role="status" className={'mb-campo-nota' + (tipo ? ` is-${tipo}` : '')}>{texto}</p>
+    );
+
+    // Mantém o cursor no lugar quando a pessoa corrige um número no meio.
+    const CampoMascara = ({valor, formata, onChange, ...resto}) => {
+      const campo = React.useRef(null);
+      const antes = React.useRef(null);
+      React.useLayoutEffect(() => {
+        if (antes.current === null) return;
+        const texto = campo.current.value;
+        let i = 0;
+        for (let n = 0; n < antes.current && i < texto.length; i++) if (/[0-9A-Z+]/i.test(texto[i])) n++;
+        campo.current.setSelectionRange(i, i);
+        antes.current = null;
+      });
+      return (
+        <input type="text" {...resto} ref={campo} value={valor || ''} onChange={(e) => {
+          const {value, selectionStart} = e.target;
+          antes.current = value.slice(0, selectionStart).replace(/[^0-9A-Z+]/gi, '').length;
+          onChange(formata(value));
+        }} />
+      );
+    };
+
     // Encontros mensais on-line do plano Plus. Quem ainda não é Plus vê a
     // agenda com cadeado e pode virar Plus ali mesmo.
     const EncontrosView = ({dados, recarregar, produtoPlus, comprar}) => {
@@ -2077,6 +2173,9 @@
       React.useEffect(() => { document.body.classList.toggle('mb-logado', !!member); }, [!!member]);
 
       const [profileData, setProfileData] = React.useState(null);
+      const [docConferido, setDocConferido] = React.useState(false);
+      const [cepNota, setCepNota] = React.useState(null);
+      const cepBuscado = React.useRef('');
       const [profileBusy, setProfileBusy] = React.useState(false);
       const [profileErr, setProfileErr] = React.useState('');
       const [profileMsg, setProfileMsg] = React.useState('');
@@ -2279,7 +2378,7 @@
         const raw = String(data.lead.data_nascimento || '');
         const m = raw.match(/^(\d{2})-(\d{2})-(\d{4})$/);
         const dateForInput = m ? `${m[3]}-${m[1]}-${m[2]}` : raw;
-        setProfileData({...data.lead, data_nascimento: dateForInput});
+        setProfileData(comPontuacao({...data.lead, data_nascimento: dateForInput}));
       };
 
       React.useEffect(() => {
@@ -2289,6 +2388,11 @@
       const saveProfile = async (e) => {
         e.preventDefault();
         setProfileErr(''); setProfileMsg('');
+        setDocConferido(true);
+        if (notaDoDocumento(profileData.documento, true).tipo === 'erro') {
+          document.getElementById('mb-documento').focus();
+          return;
+        }
         setProfileBusy(true);
         const {ok, data} = await post('/.netlify/functions/membros-update-profile', {
           token: member.token,
@@ -2297,6 +2401,7 @@
         setProfileBusy(false);
         if (!ok) { setProfileErr(data.error || 'Falha ao salvar.'); return; }
         setProfileMsg('Cadastro atualizado.');
+        setProfileData((d) => comPontuacao({...d, whatsapp: data.lead.whatsapp, documento: data.lead.documento}));
         // Atualiza session com o novo nome
         if (data.lead.nome !== member.nome) {
           const session = {...member, nome: data.lead.nome};
@@ -2306,6 +2411,45 @@
       };
 
       const setProfileField = (k, v) => setProfileData((d) => ({...d, [k]: v}));
+
+      // CEP completo busca o resto do endereço. Se a pessoa mudou de rua, o
+      // número e o complemento antigos saem junto.
+      const noBrasil = !profileData || /^(bra[sz]il)?$/i.test(String(profileData.pais || '').trim());
+      const mudarCep = async (texto) => {
+        setProfileField('cep', texto);
+        const cep = texto.replace(/\D/g, '');
+        if (cep === cepBuscado.current) return;
+        cepBuscado.current = cep;
+        setCepNota(null);
+        if (!noBrasil || cep.length !== 8) return;
+        setCepNota({texto: 'Buscando o endereço…'});
+        let res; let achou = {};
+        try { res = await fetch(`/api/cep?cep=${cep}`); achou = await res.json(); } catch {}
+        if (cepBuscado.current !== cep) return;
+        if (!achou.ok) {
+          setCepNota(res && res.status === 404
+            ? {tipo: 'erro', texto: 'Não achei esse CEP. Confira os números ou preencha o endereço abaixo.'}
+            : {texto: 'A busca de CEP não respondeu agora. Preencha o endereço abaixo.'});
+          return;
+        }
+        setProfileData((d) => {
+          const mesmaCidade = d.cidade === achou.cidade && d.estado === achou.estado;
+          const rua = achou.endereco || (mesmaCidade ? d.endereco : '');
+          return {
+            ...d,
+            endereco: rua,
+            bairro: achou.bairro || (mesmaCidade ? d.bairro : ''),
+            cidade: achou.cidade,
+            estado: achou.estado,
+            ...(d.endereco && d.endereco !== rua ? {numero: '', complemento: ''} : {}),
+          };
+        });
+        setCepNota(achou.endereco
+          ? {tipo: 'ok', texto: 'Endereço preenchido. Confira o número.'}
+          : {tipo: 'ok', texto: 'Esse CEP vale pra cidade inteira. Complete a rua e o bairro.'});
+        const proximo = document.getElementById(achou.endereco ? 'mb-numero' : 'mb-rua');
+        if (proximo) proximo.focus();
+      };
 
       const openStripePortal = async () => {
         setPortalErr('');
@@ -3013,31 +3157,17 @@
 
                       <label className="mb-field">
                         <span className="mb-label">Nome completo</span>
-                        <input className="mb-input" type="text" value={profileData.nome} onChange={(e) => setProfileField('nome', e.target.value)} required />
+                        <input className="mb-input" type="text" value={profileData.nome} onChange={(e) => setProfileField('nome', e.target.value)} autoComplete="name" required />
                       </label>
 
                       <div className="mb-profile-row mb-profile-section">
                         <label className="mb-field">
-                          <span className="mb-label">Cidade</span>
-                          <input className="mb-input" type="text" value={profileData.cidade} onChange={(e) => setProfileField('cidade', e.target.value)} />
-                        </label>
-                        <label className="mb-field">
-                          <span className="mb-label">Estado (UF)</span>
-                          <select className="mb-select" value={profileData.estado} onChange={(e) => setProfileField('estado', e.target.value)}>
-                            <option value="">UF</option>
-                            {UFS.map((u) => <option key={u} value={u}>{u}</option>)}
-                          </select>
-                        </label>
-                      </div>
-
-                      <div className="mb-profile-row mb-profile-section">
-                        <label className="mb-field">
                           <span className="mb-label">WhatsApp</span>
-                          <input className="mb-input" type="tel" value={profileData.whatsapp} onChange={(e) => setProfileField('whatsapp', e.target.value)} placeholder="(11) 99999-9999" />
+                          <CampoMascara className="mb-input" type="tel" valor={profileData.whatsapp} formata={formataTelefone} onChange={(v) => setProfileField('whatsapp', v)} placeholder="(11) 99999-9999" autoComplete="tel" />
                         </label>
                         <label className="mb-field">
                           <span className="mb-label">Data de nascimento</span>
-                          <input className="mb-input" type="date" value={profileData.data_nascimento} onChange={(e) => setProfileField('data_nascimento', e.target.value)} />
+                          <input className="mb-input" type="date" value={profileData.data_nascimento} onChange={(e) => setProfileField('data_nascimento', e.target.value)} autoComplete="bday" />
                         </label>
                       </div>
 
@@ -3059,48 +3189,55 @@
                       <p className="mb-profile-hint">Só pedimos CPF ou CNPJ pra emitir nota fiscal e certificado.</p>
                       <div className="mb-profile-row mb-profile-section">
                         <label className="mb-field">
-                          <span className="mb-label">Tipo</span>
-                          <select className="mb-select" value={profileData.documento_tipo || ''} onChange={(e) => setProfileField('documento_tipo', e.target.value)}>
-                            <option value="">Não informar</option>
-                            <option value="cpf">CPF</option>
-                            <option value="cnpj">CNPJ</option>
-                          </select>
+                          <span className="mb-label">CPF ou CNPJ</span>
+                          <CampoMascara id="mb-documento" className="mb-input" valor={profileData.documento} formata={formataDocumento} onChange={(v) => { setProfileField('documento', v); setDocConferido(false); }} onBlur={() => setDocConferido(true)} placeholder="000.000.000-00" autoComplete="off" autoCapitalize="characters" spellCheck="false" aria-describedby="mb-documento-nota" />
                         </label>
-                        <label className="mb-field">
-                          <span className="mb-label">Número</span>
-                          <input className="mb-input" type="text" value={profileData.documento || ''} onChange={(e) => setProfileField('documento', e.target.value.replace(/\D/g, ''))} placeholder={profileData.documento_tipo === 'cnpj' ? '00000000000000' : '00000000000'} inputMode="numeric" />
-                        </label>
+                        <Nota id="mb-documento-nota" {...notaDoDocumento(profileData.documento, docConferido)} />
                       </div>
 
                       <h3 className="mb-profile-section-head">Endereço</h3>
                       <div className="mb-profile-row mb-profile-section">
                         <label className="mb-field">
                           <span className="mb-label">CEP</span>
-                          <input className="mb-input" type="text" value={profileData.cep || ''} onChange={(e) => setProfileField('cep', e.target.value.replace(/\D/g, '').slice(0, 8))} placeholder="00000000" inputMode="numeric" />
+                          <CampoMascara className="mb-input" valor={profileData.cep} formata={noBrasil ? formataCep : (v) => v.slice(0, 12)} onChange={mudarCep} placeholder={noBrasil ? '00000-000' : ''} inputMode={noBrasil ? 'numeric' : 'text'} autoComplete="postal-code" aria-describedby="mb-cep-nota" />
                         </label>
+                        <Nota id="mb-cep-nota" {...(cepNota || {texto: noBrasil && !profileData.cep ? 'Digite o CEP e o endereço se preenche sozinho.' : ''})} />
+                      </div>
+                      <label className="mb-field">
+                        <span className="mb-label">Rua / Logradouro</span>
+                        <input id="mb-rua" className="mb-input" type="text" value={profileData.endereco || ''} onChange={(e) => setProfileField('endereco', e.target.value)} autoComplete="address-line1" />
+                      </label>
+                      <div className="mb-profile-row mb-profile-section">
+                        <label className="mb-field">
+                          <span className="mb-label">Número</span>
+                          <input id="mb-numero" className="mb-input" type="text" value={profileData.numero || ''} onChange={(e) => setProfileField('numero', e.target.value)} />
+                        </label>
+                        <label className="mb-field">
+                          <span className="mb-label">Complemento</span>
+                          <input className="mb-input" type="text" value={profileData.complemento || ''} onChange={(e) => setProfileField('complemento', e.target.value)} placeholder="Apto, bloco, sala" autoComplete="address-line2" />
+                        </label>
+                      </div>
+                      <div className="mb-profile-row mb-profile-section">
                         <label className="mb-field">
                           <span className="mb-label">Bairro</span>
                           <input className="mb-input" type="text" value={profileData.bairro || ''} onChange={(e) => setProfileField('bairro', e.target.value)} />
                         </label>
-                      </div>
-                      <div className="mb-profile-row mb-profile-section">
-                        <label className="mb-field" style={{flex: 2}}>
-                          <span className="mb-label">Rua / Logradouro</span>
-                          <input className="mb-input" type="text" value={profileData.endereco || ''} onChange={(e) => setProfileField('endereco', e.target.value)} />
-                        </label>
                         <label className="mb-field">
-                          <span className="mb-label">Número</span>
-                          <input className="mb-input" type="text" value={profileData.numero || ''} onChange={(e) => setProfileField('numero', e.target.value)} />
-                        </label>
-                        <label className="mb-field">
-                          <span className="mb-label">Complemento</span>
-                          <input className="mb-input" type="text" value={profileData.complemento || ''} onChange={(e) => setProfileField('complemento', e.target.value)} placeholder="Apto, bloco, sala" />
+                          <span className="mb-label">Cidade</span>
+                          <input className="mb-input" type="text" value={profileData.cidade || ''} onChange={(e) => setProfileField('cidade', e.target.value)} autoComplete="address-level2" />
                         </label>
                       </div>
                       <div className="mb-profile-row mb-profile-section">
+                        <label className="mb-field">
+                          <span className="mb-label">Estado (UF)</span>
+                          <select className="mb-select" value={profileData.estado || ''} onChange={(e) => setProfileField('estado', e.target.value)} autoComplete="address-level1">
+                            <option value="">UF</option>
+                            {UFS.map((u) => <option key={u} value={u}>{u}</option>)}
+                          </select>
+                        </label>
                         <label className="mb-field">
                           <span className="mb-label">País</span>
-                          <input className="mb-input" type="text" value={profileData.pais || 'Brasil'} onChange={(e) => setProfileField('pais', e.target.value)} />
+                          <input className="mb-input" type="text" value={profileData.pais} onChange={(e) => setProfileField('pais', e.target.value)} autoComplete="country-name" />
                         </label>
                       </div>
 

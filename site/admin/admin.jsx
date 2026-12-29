@@ -2058,7 +2058,7 @@ const MergeModal = ({leads, onCancel, onConfirm, busy}) => {
 /* ============================================================
    OVERVIEW — Dashboard com estatísticas, tela inicial do admin
    ============================================================ */
-const Overview = ({onLogout, onOpenLeads, onOpenBroadcast, onOpenColdLeads, onOpenSorteio, onOpenMentoria, onOpenEncontros, onOpenWhatsApp}) => {
+const Overview = ({onLogout, onOpenLeads, onOpenBroadcast, onOpenColdLeads, onOpenSorteio, onOpenMentoria, onOpenEncontros, onOpenAssinaturas, onOpenWhatsApp}) => {
   const [leads, setLeads] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState('');
@@ -2178,6 +2178,9 @@ const Overview = ({onLogout, onOpenLeads, onOpenBroadcast, onOpenColdLeads, onOp
           )}
           {onOpenSorteio && (
             <button className="ad-btn ad-btn-ghost" onClick={onOpenSorteio} style={{borderColor: '#d97757', color: '#d97757'}}>Roleta do sorteio</button>
+          )}
+          {onOpenAssinaturas && (
+            <button className="ad-btn ad-btn-ghost" onClick={onOpenAssinaturas} style={{borderColor: '#DABDA9', color: '#DABDA9'}}>Assinaturas</button>
           )}
           {onOpenMentoria && (
             <button className="ad-btn ad-btn-ghost" onClick={onOpenMentoria} style={{borderColor: '#819470', color: '#819470'}}>Mentoria</button>
@@ -3778,6 +3781,327 @@ const EncontrosPanel = ({onLogout, onBackToOverview}) => {
           </form>
         )}
       </section>
+    </div>
+  );
+};
+
+// ---------- Assinaturas: quem comprou, quem tem acesso e até quando ----------
+const AS_SITUACAO = {
+  ativa: 'Com acesso',
+  vencendo: 'Vence em até 30 dias',
+  vencida: 'Vencida',
+  'sem-acesso': 'Sem acesso',
+};
+const AS_FILTROS = [
+  ['todas', 'Todas', () => true],
+  ['acesso', 'Com acesso', (p) => !!p.plano],
+  ['plus', 'Plus', (p) => p.plano === 'plus'],
+  ['basico', 'Básico', (p) => p.plano === 'basico'],
+  ['mentoria', 'Mentoria', (p) => p.mentoria],
+  ['vencendo', 'Vencem em 30 dias', (p) => p.situacao === 'vencendo'],
+  ['vencida', 'Vencidas', (p) => p.situacao === 'vencida'],
+  ['semsenha', 'Ainda sem senha', (p) => !!p.plano && !p.temSenha],
+];
+const asDia = (iso) => (iso ? new Date(iso).toLocaleDateString('pt-BR', {timeZone: 'America/Sao_Paulo'}) : '');
+const asReais = (centavos) => ((centavos || 0) / 100).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
+const asTotal = (p) => p.pagamentos.reduce((soma, x) => soma + (x.amount || 0), 0);
+const asNomeDoPlano = (tier) => (tier === 'plus' ? 'Plus' : tier === 'basico' ? 'Básico' : 'Nenhum');
+const asProduto = (x) => {
+  if (x.produto !== 'premium-biblioteca') return `Mentoria ${x.modalidade === 'executive' ? 'Executive' : 'Experience'}`;
+  return x.upgrade ? 'Troca do Básico pelo Plus' : `Biblioteca ${asNomeDoPlano(x.tier)}`;
+};
+// De onde vem o direito: a última coisa que aconteceu, compra ou liberação.
+const asOrigem = (p) => {
+  if (p.planoVemDaMentoria) return 'Incluso na Mentoria';
+  const compra = p.pagamentos.find((x) => x.produto === 'premium-biblioteca');
+  const manual = p.historico[0];
+  if (manual && (!compra || manual.em > compra.paidAt)) return manual.acao === 'tirado' ? 'Tirado no painel' : 'Liberado no painel';
+  return compra ? 'Compra' : p.mentoria ? 'Mentoria' : '';
+};
+
+const downloadAssinaturasXlsx = async (pessoas) => {
+  if (typeof ExcelJS === 'undefined') {
+    alert('Biblioteca de planilha ainda carregando. Aguarde e tente de novo.');
+    return;
+  }
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet('Assinaturas', {views: [{state: 'frozen', ySplit: 1}]});
+  ws.columns = [
+    {header: 'Nome', key: 'nome', width: 32},
+    {header: 'E-mail', key: 'email', width: 36},
+    {header: 'WhatsApp', key: 'whatsapp', width: 20},
+    {header: 'Situação', key: 'situacao', width: 22},
+    {header: 'Plano', key: 'plano', width: 12},
+    {header: 'Vale até', key: 'ate', width: 14},
+    {header: 'Mentoria', key: 'mentoria', width: 14},
+    {header: 'De onde vem o acesso', key: 'origem', width: 24},
+    {header: 'Desde', key: 'desde', width: 14},
+    {header: 'Total pago (R$)', key: 'total', width: 16, style: {numFmt: '#,##0.00'}},
+    {header: 'Pagamentos', key: 'pagamentos', width: 60},
+  ];
+  pessoas.forEach((p) => ws.addRow({
+    nome: p.nome,
+    email: p.email,
+    whatsapp: p.whatsapp,
+    situacao: AS_SITUACAO[p.situacao],
+    plano: p.plano ? asNomeDoPlano(p.plano) : '',
+    ate: asDia(p.venceEm),
+    mentoria: p.mentoria ? (p.mentoriaModalidade === 'executive' ? 'Executive' : 'Experience') : '',
+    origem: asOrigem(p),
+    desde: asDia(p.desde),
+    total: asTotal(p) / 100,
+    pagamentos: p.pagamentos.map((x) => `${asDia(x.paidAt)} ${asProduto(x)} ${asReais(x.amount)}`).join('; '),
+  }));
+  ws.getRow(1).font = {bold: true};
+  ws.getRow(1).fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: 'FFEDE5DC'}};
+  const buf = await wb.xlsx.writeBuffer();
+  const url = URL.createObjectURL(new Blob([buf], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `assinaturas-${new Date().toISOString().slice(0, 10)}.xlsx`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+const LiberarAcesso = ({inicial, onPronto, onFechar}) => {
+  const [f, setF] = React.useState({tier: 'basico', ate: '', motivo: '', nome: '', whatsapp: '', email: '', ...inicial});
+  const [pedeNome, setPedeNome] = React.useState(false);
+  const [avisar, setAvisar] = React.useState(true);
+  const [busy, setBusy] = React.useState(false);
+  const [err, setErr] = React.useState('');
+  const muda = (k) => (e) => setF({...f, [k]: e.target.value});
+
+  const enviar = async (ev) => {
+    ev.preventDefault();
+    setBusy(true); setErr('');
+    try {
+      const res = await api('/api/assinaturas', {method: 'POST', body: JSON.stringify({acao: 'liberar', ...f})});
+      let aviso = '';
+      if (avisar) {
+        try {
+          await api('/api/assinaturas', {method: 'POST', body: JSON.stringify({acao: 'enviar-acesso', email: f.email})});
+          aviso = ' O e-mail com o link de acesso já foi.';
+        } catch (e) { aviso = ' Mas o e-mail não saiu: ' + e.message; }
+      }
+      onPronto(res.pessoa, `${res.pessoa.nome || f.email} tem o ${asNomeDoPlano(res.pessoa.plano)} até ${asDia(res.pessoa.venceEm)}.${aviso}`);
+    } catch (e) {
+      if (/Preencha o nome/.test(e.message)) setPedeNome(true);
+      setErr(e.message);
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className="ad-widget ad-as-form">
+      <header className="ad-widget-head">
+        <span className="ad-widget-eyebrow">Sem cobrança</span>
+        <h2 className="ad-widget-title">{inicial.email ? 'Mudar o plano ou o prazo' : 'Liberar acesso'}</h2>
+      </header>
+      <form onSubmit={enviar}>
+        <div className="ad-as-campos">
+          <label className="ad-bc-field">
+            <span className="ad-bc-label">E-mail</span>
+            <input type="email" value={f.email} onChange={muda('email')} required readOnly={!!inicial.email} />
+          </label>
+          <label className="ad-bc-field">
+            <span className="ad-bc-label">Plano</span>
+            <select value={f.tier} onChange={muda('tier')}>
+              <option value="basico">Básico (só a Biblioteca)</option>
+              <option value="plus">Plus (Biblioteca e encontros)</option>
+            </select>
+          </label>
+          <label className="ad-bc-field">
+            <span className="ad-bc-label">Vale até</span>
+            <input type="date" value={f.ate} onChange={muda('ate')} />
+            <span className="ad-bc-hint">Em branco, soma 1 ano, igual a uma compra.</span>
+          </label>
+          <label className="ad-bc-field">
+            <span className="ad-bc-label">Motivo (só você vê)</span>
+            <input type="text" value={f.motivo} onChange={muda('motivo')} maxLength={300} placeholder="Ex.: convidada do encontro de março" />
+          </label>
+          {pedeNome && (
+            <>
+              <label className="ad-bc-field">
+                <span className="ad-bc-label">Nome</span>
+                <input type="text" value={f.nome} onChange={muda('nome')} required autoFocus />
+              </label>
+              <label className="ad-bc-field">
+                <span className="ad-bc-label">WhatsApp (opcional)</span>
+                <input type="tel" value={f.whatsapp} onChange={muda('whatsapp')} />
+              </label>
+            </>
+          )}
+        </div>
+        <label className="ad-as-avisar">
+          <input type="checkbox" checked={avisar} onChange={(e) => setAvisar(e.target.checked)} />
+          Mandar e-mail avisando, com o link pra entrar
+        </label>
+        {err && <p className="ad-as-erro" role="alert">{err}</p>}
+        <div className="ad-as-acoes">
+          <button className="ad-btn ad-btn-primary ad-btn-sm" type="submit" disabled={busy}>{busy ? 'Salvando…' : 'Salvar acesso'}</button>
+          <button className="ad-btn ad-btn-ghost ad-btn-sm" type="button" onClick={onFechar} disabled={busy}>Cancelar</button>
+        </div>
+      </form>
+    </section>
+  );
+};
+
+const AssinaturasPanel = ({onLogout, onBackToOverview}) => {
+  const [pessoas, setPessoas] = React.useState(null);
+  const [incompleto, setIncompleto] = React.useState(false);
+  const [filtro, setFiltro] = React.useState('todas');
+  const [busca, setBusca] = React.useState('');
+  const [aberta, setAberta] = React.useState('');
+  const [form, setForm] = React.useState(null);
+  const [busy, setBusy] = React.useState('');
+  const [msg, setMsg] = React.useState('');
+  const [err, setErr] = React.useState('');
+
+  const carregar = React.useCallback(async () => {
+    setErr('');
+    try {
+      const res = await api('/api/assinaturas');
+      setPessoas(res.pessoas);
+      setIncompleto(!!res.incompleto);
+    } catch (e) { setErr(e.message); }
+  }, []);
+  React.useEffect(() => { carregar(); }, [carregar]);
+
+  const trocar = (pessoa) => setPessoas((todas) => [pessoa, ...(todas || []).filter((p) => p.email !== pessoa.email)]);
+  const abrirForm = (inicial) => { setMsg(''); setErr(''); setForm(inicial); window.scrollTo({top: 0}); };
+
+  const agir = async (p, corpo, pronto) => {
+    setBusy(p.email); setMsg(''); setErr('');
+    try {
+      const res = await api('/api/assinaturas', {method: 'POST', body: JSON.stringify({email: p.email, ...corpo})});
+      if (res.pessoa) trocar(res.pessoa);
+      setMsg(pronto(res.pessoa));
+    } catch (e) { setErr(e.message); }
+    finally { setBusy(''); }
+  };
+  const tirar = (p) => {
+    if (!confirm(`Tirar o acesso de ${p.nome || p.email}?\n\nOs guias${p.plano === 'plus' ? ' e os encontros' : ''} fecham na hora. Isso não devolve o dinheiro: estorno se faz na Stripe.`)) return;
+    agir(p, {acao: 'tirar'}, (depois) => (depois.plano
+      ? `Plano retirado. ${p.nome || p.email} continua com o Plus que vem com a Mentoria.`
+      : `${p.nome || p.email} não tem mais acesso.`));
+  };
+
+  const lista = pessoas || [];
+  const conta = (id) => lista.filter(AS_FILTROS.find(([k]) => k === id)[2]).length;
+  const q = busca.trim().toLowerCase();
+  const visiveis = lista
+    .filter(AS_FILTROS.find(([k]) => k === filtro)[2])
+    .filter((p) => !q || `${p.nome} ${p.email} ${p.whatsapp}`.toLowerCase().includes(q))
+    .sort((a, b) => String(b.desde || '').localeCompare(String(a.desde || '')));
+  const recebido = lista.reduce((soma, p) => soma + asTotal(p), 0);
+
+  return (
+    <div className="ad-broadcast ad-as">
+      <header className="ad-broadcast-head">
+        <button className="ad-btn ad-btn-ghost ad-btn-sm" onClick={onBackToOverview}>← Voltar à visão geral</button>
+        <h1 className="ad-broadcast-title">Assinaturas</h1>
+        <button className="ad-btn ad-btn-ghost ad-btn-sm" onClick={onLogout}>Sair</button>
+      </header>
+
+      {msg && <p className="ad-as-ok" role="status">{msg}</p>}
+      {err && <p className="ad-as-erro" role="alert">{err} {!pessoas && <button className="ad-btn-link" onClick={carregar}>Tentar de novo</button>}</p>}
+      {incompleto && <p className="ad-as-erro" role="status">A base ainda está carregando e a lista pode estar sem alguém. <button className="ad-btn-link" onClick={carregar}>Atualizar</button></p>}
+
+      {form && (
+        <LiberarAcesso
+          key={form.email || 'novo'}
+          inicial={form}
+          onFechar={() => setForm(null)}
+          onPronto={(pessoa, texto) => { trocar(pessoa); setMsg(texto); setForm(null); setAberta(pessoa.email); }}
+        />
+      )}
+
+      {!pessoas ? (!err && <p className="ad-bc-empty">Carregando…</p>) : (
+        <>
+          <dl className="ad-as-resumo">
+            <div><dt>Com acesso hoje</dt><dd>{conta('acesso')}</dd></div>
+            <div><dt>Plus</dt><dd>{conta('plus')}</dd></div>
+            <div><dt>Básico</dt><dd>{conta('basico')}</dd></div>
+            <div><dt>Vencem em 30 dias</dt><dd>{conta('vencendo')}</dd></div>
+            <div><dt>Total recebido</dt><dd>{asReais(recebido)}</dd></div>
+          </dl>
+
+          <section className="ad-widget">
+            <div className="ad-cold-search ad-as-barra">
+              <input type="search" aria-label="Buscar assinatura" placeholder="Buscar por nome, e-mail ou WhatsApp" value={busca} onChange={(e) => setBusca(e.target.value)} />
+              <button className="ad-btn ad-btn-primary ad-btn-sm" onClick={() => abrirForm({})}>Liberar acesso</button>
+              <button className="ad-btn ad-btn-ghost ad-btn-sm" onClick={() => downloadAssinaturasXlsx(visiveis)} disabled={!visiveis.length}>Exportar planilha</button>
+            </div>
+            <div className="ad-as-filtros" role="group" aria-label="Filtrar assinaturas">
+              {AS_FILTROS.map(([id, nome]) => (
+                <button key={id} type="button" aria-pressed={filtro === id} onClick={() => setFiltro(id)}>{nome} <span>{conta(id)}</span></button>
+              ))}
+            </div>
+
+            {!visiveis.length ? (
+              <p className="ad-bc-empty">{lista.length ? 'Ninguém com esse filtro.' : 'Nenhuma assinatura ainda. A primeira compra aparece aqui sozinha.'}</p>
+            ) : (
+              <ul className="ad-as-lista">
+                {visiveis.map((p) => (
+                  <li key={p.email}>
+                    <button type="button" className="ad-as-linha" aria-expanded={aberta === p.email} onClick={() => setAberta(aberta === p.email ? '' : p.email)}>
+                      <span className="ad-as-quem"><strong>{p.nome || 'Sem nome'}</strong><small>{p.email}</small></span>
+                      <span className="ad-as-plano">
+                        <strong>{p.plano ? asNomeDoPlano(p.plano) : 'Sem plano'}</strong>
+                        <small>{[p.mentoria && `Mentoria ${p.mentoriaModalidade === 'executive' ? 'Executive' : 'Experience'}`, asOrigem(p) !== 'Mentoria' && asOrigem(p)].filter(Boolean).join(' · ')}</small>
+                      </span>
+                      <span className={`ad-as-situacao is-${p.situacao}`}>
+                        <strong>{AS_SITUACAO[p.situacao]}</strong>
+                        <small>{p.venceEm ? `${p.situacao === 'vencida' ? 'Venceu em' : 'Até'} ${asDia(p.venceEm)}` : ''}</small>
+                      </span>
+                      <span className="ad-as-valor">{p.pagamentos.length ? asReais(asTotal(p)) : 'Sem pagamento'}</span>
+                    </button>
+
+                    {aberta === p.email && (
+                      <div className="ad-as-detalhe">
+                        {p.semLogin && <p className="ad-as-erro">Esta pessoa se descadastrou ou foi desativada e não consegue entrar na Área de Membros.</p>}
+                        {!p.semLogin && p.plano && !p.temSenha && <p className="ad-as-nota">Ainda não criou a senha, então nunca entrou na Área de Membros.</p>}
+                        <div className="ad-as-colunas">
+                          <div>
+                            <h3>Direito</h3>
+                            <p>Biblioteca: {p.premiumExpiresAt ? `até ${asDia(p.premiumExpiresAt)}` : 'não tem'}</p>
+                            <p>Encontros on-line: {p.plusExpiresAt ? `até ${asDia(p.plusExpiresAt)}` : 'não tem'}</p>
+                            <p>Mentoria: {p.mentoria ? (p.mentoriaModalidade === 'executive' ? 'Executive' : 'Experience') : 'não tem'}</p>
+                            {p.whatsapp && <p>WhatsApp: <a href={`https://wa.me/${p.whatsapp.replace(/\D/g, '')}`} target="_blank" rel="noreferrer">{p.whatsapp}</a></p>}
+                          </div>
+                          <div>
+                            <h3>Pagamentos</h3>
+                            {p.pagamentos.length ? p.pagamentos.map((x) => (
+                              <p key={x.sessionId}>{asDia(x.paidAt)} · {asProduto(x)} · {asReais(x.amount)} no {x.metodo === 'pix' ? 'Pix' : 'cartão'}</p>
+                            )) : <p>Nenhum.</p>}
+                          </div>
+                          {p.historico.length > 0 && (
+                            <div>
+                              <h3>Mudanças pelo painel</h3>
+                              {p.historico.map((h) => (
+                                <p key={h.em}>{fmtDate(h.em)} · {h.acao === 'tirado' ? `tirado o ${asNomeDoPlano(h.tier)} que ia até ${asDia(h.ate)}` : `${asNomeDoPlano(h.tier)} até ${asDia(h.ate)}`}{h.motivo ? ` · ${h.motivo}` : ''}</p>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                        <div className="ad-as-acoes">
+                          <button className="ad-btn ad-btn-primary ad-btn-sm" onClick={() => abrirForm({email: p.email, tier: p.plano || 'basico'})} disabled={busy === p.email}>Mudar plano ou prazo</button>
+                          {p.plano && !p.semLogin && (
+                            <button className="ad-btn ad-btn-ghost ad-btn-sm" disabled={busy === p.email} onClick={() => agir(p, {acao: 'enviar-acesso'}, () => `E-mail com o link de acesso enviado para ${p.email}.`)}>Enviar link de acesso</button>
+                          )}
+                          {p.temPlanoProprio && (
+                            <button className="ad-btn ad-btn-danger-ghost ad-btn-sm" disabled={busy === p.email} onClick={() => tirar(p)}>Tirar acesso</button>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </>
+      )}
     </div>
   );
 };
@@ -6848,6 +7172,7 @@ const App = () => {
       onOpenSorteio={() => setView('sorteio')}
       onOpenMentoria={() => setView('mentoria')}
       onOpenEncontros={() => setView('encontros')}
+      onOpenAssinaturas={() => setView('assinaturas')}
       onOpenWhatsApp={() => setView('whatsapp')}
     />;
   }
@@ -6884,6 +7209,12 @@ const App = () => {
   }
   if (view === 'encontros') {
     return <EncontrosPanel
+      onLogout={() => setAuthed(false)}
+      onBackToOverview={() => setView('overview')}
+    />;
+  }
+  if (view === 'assinaturas') {
+    return <AssinaturasPanel
       onLogout={() => setAuthed(false)}
       onBackToOverview={() => setView('overview')}
     />;

@@ -28,7 +28,7 @@ const VALID_ORIGENS = new Set(['mentoria', 'sorteio-mba']);
 
 // Só o próprio sistema escreve estes campos (compra, painel, descadastro).
 // Se vierem no corpo de um formulário, são ignorados.
-const CAMPOS_DO_SISTEMA = new Set(['id', 'createdAt', 'updatedAt', 'deletedAt', 'status', 'notes', 'ativo', 'unsubscribed', 'unsubscribedAt', 'mentoria', 'mentoriaAt', 'mentoriaModalidade', 'premium', 'premiumAt', 'premiumMetodo', 'premiumTier', 'premiumExpiresAt', 'plusExpiresAt', 'referredBy', 'stripeCustomerId', 'stripePayments']);
+const CAMPOS_DO_SISTEMA = new Set(['id', 'createdAt', 'updatedAt', 'deletedAt', 'status', 'notes', 'ativo', 'unsubscribed', 'unsubscribedAt', 'mentoria', 'mentoriaAt', 'mentoriaModalidade', 'premium', 'premiumAt', 'premiumMetodo', 'premiumTier', 'premiumExpiresAt', 'plusExpiresAt', 'referredBy', 'stripeCustomerId', 'stripePayments', 'acessoHistorico']);
 
 async function saveWithRetry(store, id, lead, tries = 4) {
   let lastErr;

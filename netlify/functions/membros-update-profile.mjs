@@ -3,7 +3,7 @@
 //
 // Body: { token, nome, cidade, estado, whatsapp, instagram, linkedin, facebook,
 //          site, bio, atuacao, data_nascimento, modalidade,
-//          documento_tipo, documento, cep, endereco, numero, complemento,
+//          documento, cep, endereco, numero, complemento,
 //          bairro, pais, condominio }
 // Resposta: { ok, lead } ou { error }
 //
@@ -15,6 +15,8 @@
 import { getStore } from '@netlify/blobs';
 import { verify, authSecret } from '../lib/auth-token.mjs';
 import { findLeadByEmail } from '../lib/members-email-index.mjs';
+import { limparDocumento, tipoDoDocumento } from '../lib/documento.mjs';
+import { toE164 } from '../lib/wa-phone.mjs';
 
 export const config = {
   path: ['/api/membros-update-profile', '/.netlify/functions/membros-update-profile'],
@@ -57,11 +59,16 @@ export default async (req) => {
   const sanitize = (v) => String(v == null ? '' : v).trim();
   const digits = (v) => sanitize(v).replace(/\D/g, '');
   const stripAt = (v) => sanitize(v).replace(/^@+/, '').replace(/^https?:\/\/(www\.)?(instagram\.com|linkedin\.com\/in|facebook\.com)\//i, '').replace(/\/+$/, '');
+  const documento = limparDocumento(body.documento);
+  // Número de fora do Brasil chega com + e o código do país: fica como está.
+  const tel = sanitize(body.whatsapp);
+  const e164 = /^\+(?!55)/.test(tel) ? digits(tel).slice(0, 15) : toE164(tel);
+  const noBrasil = /^(bra[sz]il)?$/i.test(sanitize(body.pais));
   const cleaned = {
     nome: sanitize(body.nome),
     cidade: sanitize(body.cidade),
     estado: sanitize(body.estado).toUpperCase().slice(0, 2),
-    whatsapp: sanitize(body.whatsapp),
+    whatsapp: e164 ? '+' + e164 : tel,
     instagram: stripAt(body.instagram),
     linkedin: stripAt(body.linkedin),
     facebook: stripAt(body.facebook),
@@ -70,9 +77,9 @@ export default async (req) => {
     atuacao: sanitize(body.atuacao),
     data_nascimento: normalizeDataNasc(sanitize(body.data_nascimento)),
     modalidade: sanitize(body.modalidade),
-    documento_tipo: ['cpf', 'cnpj'].includes(sanitize(body.documento_tipo).toLowerCase()) ? sanitize(body.documento_tipo).toLowerCase() : '',
-    documento: digits(body.documento).slice(0, 14),
-    cep: digits(body.cep).slice(0, 8),
+    documento_tipo: tipoDoDocumento(documento),
+    documento,
+    cep: noBrasil ? digits(body.cep).slice(0, 8) : sanitize(body.cep).slice(0, 12),
     endereco: sanitize(body.endereco).slice(0, 200),
     numero: sanitize(body.numero).slice(0, 20),
     complemento: sanitize(body.complemento).slice(0, 80),
@@ -85,14 +92,11 @@ export default async (req) => {
     return json({error: 'UF inválido.'}, 400);
   }
   if (!cleaned.nome) return json({error: 'Nome é obrigatório.'}, 400);
-  if (cleaned.documento_tipo === 'cpf' && cleaned.documento && cleaned.documento.length !== 11) {
-    return json({error: 'CPF precisa ter 11 digitos.'}, 400);
+  if (cleaned.documento && !cleaned.documento_tipo) {
+    return json({error: 'O CPF ou CNPJ não confere. Olhe os números de novo.'}, 400);
   }
-  if (cleaned.documento_tipo === 'cnpj' && cleaned.documento && cleaned.documento.length !== 14) {
-    return json({error: 'CNPJ precisa ter 14 digitos.'}, 400);
-  }
-  if (cleaned.cep && cleaned.cep.length !== 8) {
-    return json({error: 'CEP precisa ter 8 digitos.'}, 400);
+  if (cleaned.cep && noBrasil && cleaned.cep.length !== 8) {
+    return json({error: 'CEP precisa ter 8 números.'}, 400);
   }
 
   // Monta o registro atualizado (preserva campos não-editáveis)

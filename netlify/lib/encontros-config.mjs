@@ -3,6 +3,9 @@
 // Um blob só (store `encontros-config`, chave `config`):
 //   { teamsLink, encontros: [{data, tema, convidados, recordingLink, materiais}], updatedAt }
 //
+// Link do Teams em branco usa o da reunião já criada, que fica na variável
+// TEAMS_LINK_ENCONTROS da Netlify.
+//
 // Os encontros são coletivos, pelo Microsoft Teams, toda primeira
 // quinta-feira do mês às 8h de Brasília. Gravação e material de apoio
 // entram em até 72 horas depois.
@@ -31,14 +34,14 @@ const openStore = () => getStore({name: 'encontros-config', consistency: 'strong
 // Deixa o erro subir de propósito: se a leitura falhar e a gente devolver
 // uma lista vazia, o painel salvaria essa lista vazia por cima da boa.
 export async function loadEncontros() {
-  const cfg = await openStore().get('config', {type: 'json'});
-  return cfg || defaults();
+  const cfg = (await openStore().get('config', {type: 'json'})) || defaults();
+  return {...cfg, teamsLink: cfg.teamsLink || link(process.env.TEAMS_LINK_ENCONTROS)};
 }
 
 export async function saveEncontros(input) {
   const cfg = {...sanitizeEncontros(input), updatedAt: new Date().toISOString()};
   await openStore().setJSON('config', cfg);
-  return cfg;
+  return loadEncontros();
 }
 
 const text = (v, max) => String(v || '').trim().slice(0, max);
