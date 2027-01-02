@@ -229,7 +229,7 @@ Reaproveita a `STRIPE_SECRET_KEY` já configurada.
 - Pagamento único, sem cobrança automática. `premium-aviso-renovacao-background.mjs` (agendada, 9h de Brasília) avisa por e-mail 30 dias antes, uma vez por vencimento (store `premium-avisos`).
 - Campos de acesso, pagamento e status só são escritos pelo sistema. O `submit.mjs` ignora esses nomes se vierem num formulário (`CAMPOS_DO_SISTEMA`): campo novo desse tipo entra na lista.
 
-**Pix:** as páginas de compra perguntam em `/api/formas-pagamento` se a conta da Stripe está com Pix ativo e só então mostram a opção. Quando a Stripe aprovar, aparece sozinho.
+**Aviso de "em breve" e Pix:** as páginas de compra perguntam em `/api/formas-pagamento` o que a conta da Stripe já pode receber (`formasAtivas`, em `netlify/lib/stripe-checkout.mjs`, resposta guardada por 5 minutos). Enquanto o cartão não está liberado, `/premium/` e a Área de Membros mostram "As vendas abrem em breve" no lugar do pagamento, e nenhum checkout abre. O Pix só aparece quando estiver ativo. Quando a Stripe aprovar, os dois mudam sozinhos. Se ela não responder, as vendas seguem abertas.
 
 ### Aba Assinaturas do painel
 
