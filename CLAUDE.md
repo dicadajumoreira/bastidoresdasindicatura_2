@@ -111,9 +111,9 @@ e logo antes de `</body>`:
 
 1. **Array `MATERIAIS`** em `site/membros/index.html` — adicionar entry no topo (mais recentes primeiro) com `{volume, eyebrow, titulo, desc, pdf, landing, tags}`. É a fonte da verdade do painel da Área de Membros.
 
-2. **`MATERIAL_BROADCASTS`** em `site/admin/admin.jsx` — adicionar rascunho de e-mail marketing pra base (título direto, desc em 3 frases). O botão pra `/premium/` e a frase sobre a Biblioteca já vêm prontos em `buildMaterialHtml`. Todo material publicado precisa ter rascunho pronto pra disparo.
+2. **`MATERIAL_BROADCASTS`** em `site/admin/admin.jsx` — adicionar o rascunho de e-mail. Ver "Como escrever um rascunho", na parte de disparo. Todo material publicado precisa ter rascunho pronto.
 
-3. **`MEMBROS_INVITE_HTML`** em `site/admin/admin.jsx` — atualizar a lista de materiais dentro do e-mail de convite pra Área de Membros (bloco "O que tem dentro"). Mover o novo material pro bloco "Novidades" no topo se for lançamento recente.
+3. **Convite da Área de Membros** — a lista de guias dele se monta sozinha a partir do rascunho: preencher `tema` e `curto`, pôr `novo: true` no lançamento e tirar o `novo` dos que já não são novidade.
 
 4. **Vitrines do site** — `CATALOGO` em `site/premium/index.html` e capa em `site/vault/thumbs/<slug>.jpg` (400x566). A prateleira da página inicial (`GUIAS` em `site/bs-guias.jsx`) é só dos guias que têm página própria.
 
@@ -146,7 +146,21 @@ Se um material for publicado sem essas 4 atualizações: a Área de Membros vai 
 - Botão **Continuar** no histórico ainda existe como plano C manual, mas raramente é necessário — o sweeper já resolve automaticamente.
 - Frontend antigo (loop no browser) foi removido de `sendReal`. Persiste apenas em `resumeBroadcast` (que ainda funciona pra retomar disparos legados).
 - Pra incluir leads frios, **`cold-leads-summary`** precisa estar construído. Existe botão "Reconstruir índice" no painel de leads frios.
-- **Footer obrigatório nos rascunhos**: todo rascunho de disparo (em `admin.jsx`, próximo a `MATERIAL_BROADCASTS`) DEVE terminar com `${DRAFT_FOOTER_HTML}` interpolado dentro do `<table>` do corpo. Esse rodapé tem 3 linhas: aviso de "recebendo este material por estar cadastrado em bastidoresdasindicatura.com.br", oferta de reduzir frequência / descadastrar (link `{{unsubscribe_url}}` que o backend troca por URL assinada por destinatário) e link da política de privacidade. Não criar rascunho novo com footer próprio — usar a constante.
+- **Rodapé obrigatório nos rascunhos**: todo rascunho passa por `emailBase`, que fecha com `DRAFT_FOOTER_HTML` (por que a pessoa recebe, link de descadastro e política de privacidade). Não criar rodapé próprio. O servidor só cola o rodapé automático (`netlify/lib/broadcast-footer.mjs`) em e-mail que não traz `{{unsubscribe_url}}`, então cada e-mail sai com um link de descadastro só.
+- **Saudação:** `{{nome}}` vem de `primeiroNome`. Quem está sem nome na lista recebe "Oi." em vez de "Oi, Maria.".
+
+### Como escrever um rascunho
+
+Cada guia é uma entrada em `MATERIAL_BROADCASTS`, e o desenho é um só (`buildMaterialHtml`): faixa escura com a capa, texto, "O que tem dentro", oferta, um botão, assinatura e rodapé.
+
+- `assunto` e `previa` são o que a pessoa lê antes de abrir. Assunto curto, com uma cena ou uma frase de morador. Não repetir o nome do guia nem usar tom de anúncio.
+- `olho` e `titulo` vão na faixa. `texto` é um parágrafo por item: abre com uma situação do próprio guia, depois diz o que ele resolve.
+- `dentro` leva 2 a 4 itens, com os nomes do sumário do PDF. Não prometer o que o PDF não tem.
+- `pagina` é o endereço da página do guia. Sem ela, o botão leva pra `/premium/`.
+- `aviso` aparece só no cartão do painel, pra lembrar de algo antes do envio.
+- A oferta da Biblioteca fica em `EMAIL_OFERTA_BIBLIOTECA`, com o preço. Mudou na Stripe, muda ali.
+- A frase da Mentoria (`EMAIL_PS_MENTORIA`) some sozinha quando a turma começa. Os dois convites da Mentoria precisam ser refeitos pra cada turma.
+- **Nota fiscal:** a regra já mudou mais de uma vez. Conferir a norma em vigor antes de cada envio. O PDF da Reforma Tributária tem data de corte de agosto de 2026 e está desatualizado nesse ponto.
 
 ## Formulários de captura existentes
 

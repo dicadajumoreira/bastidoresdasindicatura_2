@@ -4471,506 +4471,540 @@ const MentoriaPanel = ({onLogout, onBackToOverview, leadsAll, leadsLoading, onRe
    BROADCAST PANEL — disparo de e-mail pros leads
    ============================================================ */
 
-// Rascunhos prontos, um por guia. Os guias saem só pela Biblioteca: o botão do
-// e-mail e a frase que explica isso ficam em buildMaterialHtml, iguais pra todos.
-// Guia novo é uma entrada aqui, e ele já aparece na lista do painel.
-// O livro é vendido à parte, então leva a própria frase (`nota`) e o próprio botão.
+// Rascunhos prontos, um por guia, mais o livro. Guia novo é uma entrada aqui:
+// ele aparece na lista do painel e na lista do convite da Área de Membros.
+//   assunto / previa  o que a pessoa lê na caixa de entrada, antes de abrir
+//   olho / titulo     a faixa escura do topo, ao lado da capa
+//   texto             um parágrafo por item
+//   dentro            o que tem no guia, com os nomes do sumário do PDF
+//   tema / curto      onde e com que nome ele entra no convite
+//   pagina            a página do guia; sem ela, o botão leva pra Biblioteca
+//   aviso             recado que aparece no cartão do painel, antes do envio
+// O livro é vendido à parte, então leva a própria oferta e o próprio botão.
+const EMAIL_SITE = 'https://bastidoresdasindicatura.com.br';
 const MATERIAL_BROADCASTS = [
   {
     origem: 'livro',
     nome: 'Livro · O Condomínio Mais Feliz da Terra',
-    eyebrow: 'O meu livro',
-    titulo: 'O que trinta viagens a Orlando me ensinaram sobre gente, prédios e o ofício de cuidar.',
-    desc: 'O Condomínio Mais Feliz da Terra é um caderno de viagem de uma síndica que foi trinta vezes ao reino da fantasia e voltou sempre para o da realidade. São 23 capítulos: cada um sai de uma cena que eu vivi lá e vai parar num prédio brasileiro, de taxa apertada e elevador temperamental. Se você é síndico, leia com caneta.',
-    nota: 'O livro é digital, em PDF, custa <strong>R$ 39,90</strong> e fica na sua conta sem prazo. Ele é vendido à parte da Biblioteca. Se você já comprou o seu, é só entrar na Área de Membros.',
+    assunto: 'Fui trinta vezes a Orlando e voltei com um livro sobre prédio',
+    previa: 'O parque tem portaria, manutenção e gente reclamando do preço. Igualzinho a condomínio.',
+    olho: 'O meu livro',
+    titulo: 'O Condomínio Mais Feliz da Terra',
+    capa: '/assets/livro/capa-400.jpg',
+    texto: [
+      'Entre uma assembleia tensa em São Paulo e um desfile na Flórida, caiu a ficha: o parque tem portaria, manutenção, regra de convivência, gente reclamando do preço e gente chorando de emoção no mesmo metro quadrado. Igualzinho a prédio.',
+      'Foi daí que saiu este livro. Cada capítulo parte de uma cena que eu vivi lá e vai parar num prédio brasileiro, de taxa apertada e elevador temperamental. As histórias de condomínio são reais, ou quase: troquei nomes e detalhes pra proteger os inocentes. E os culpados também.',
+      'Se você é síndico, leia com caneta. Se é morador, leia com carinho pelo seu prédio.',
+    ],
+    dentro: [
+      'Prólogo, 23 capítulos e epílogo',
+      'Uma frase por capítulo, pra levar na próxima reunião',
+      'O mapa do parque: cada princípio traduzido pro condomínio',
+    ],
+    oferta: 'O livro é digital, em PDF, e custa <strong>R$&nbsp;39,90</strong>. Ele é vendido à parte dos planos e fica na sua conta sem prazo. Não gostou? Em até 7 dias eu devolvo tudo.',
     botao: ['Conhecer o livro', '/livro/'],
+    jaTem: 'Já comprou o seu?',
+    semPs: true,
   },
   {
     origem: 'ia-na-vida-real-gemini',
     nome: 'Gemini · IA na Vida Real, Volume 03',
-    eyebrow: 'Guia novo na Biblioteca · Gemini',
-    titulo: 'Gemini para transformar informação dispersa em rotina organizada.',
-    desc: 'Este é para quem perde tempo procurando e-mail, documento e compromisso em lugares diferentes. São 22 capítulos, boa parte deles sobre usar o Gemini junto com o Gmail, a Agenda, o Drive e as planilhas do Google, mais 216 pedidos prontos para copiar e um desafio de 30 dias.',
+    tema: 'Inteligência artificial', curto: 'Gemini', novo: true,
+    assunto: 'Aquele e-mail que você tem certeza de que recebeu',
+    previa: 'A gente trabalha o dia inteiro e passa boa parte dele procurando.',
+    olho: 'IA na Vida Real · Volume 03',
+    titulo: 'Gemini, pra quem vive procurando as coisas',
+    texto: [
+      'O compromisso está na agenda, a confirmação chegou por e-mail, a proposta ficou numa pasta e a lista de pendências foi escrita em outro lugar. Conheço bem essa rotina. A gente trabalha o dia inteiro e passa boa parte dele procurando.',
+      'Neste guia eu mostro como usar o Gemini junto com o Gmail, a Agenda, o Drive e as planilhas do Google. Não precisa conectar tudo de uma vez nem assinar nada antes de saber o que você quer resolver.',
+    ],
+    dentro: [
+      '22 capítulos, um deles sobre gestão de condomínios',
+      '216 pedidos prontos pra copiar e adaptar',
+      'Fichas pra preencher e teste com gabarito',
+      'Desafio de 30 dias',
+    ],
   },
   {
     origem: 'ia-na-vida-real-claude',
     nome: 'Claude · IA na Vida Real, Volume 02',
-    eyebrow: 'Guia novo na Biblioteca · Claude',
-    titulo: 'Claude para transformar suas ideias em algo útil.',
-    desc: 'Este é para quem tem muita ideia e pouco tempo para tirar do papel. São 22 capítulos, um deles só sobre gestão condominial, 216 pedidos prontos para copiar e um desafio de 30 dias para sair com um projeto pronto.',
+    tema: 'Inteligência artificial', curto: 'Claude', novo: true,
+    assunto: 'Sua ideia está na gaveta faz quanto tempo?',
+    previa: 'Quanto mais projeto aparece, menos tempo sobra pra terminar algum.',
+    olho: 'IA na Vida Real · Volume 02',
+    titulo: 'Claude, pra tirar a ideia do papel',
+    texto: [
+      'Quem tem muita ideia conhece o problema: quanto mais projeto aparece, menos tempo sobra pra terminar algum. Tem o curso que você imaginou, o manual que precisa ser organizado, a pilha de documentos esperando leitura.',
+      'Não é falta de competência. É falta de tempo. O guia vai do primeiro pedido ao material entregue, com revisão no meio do caminho, porque a IA ajuda a escrever, mas quem assina é você.',
+    ],
+    dentro: [
+      '22 capítulos, um deles só sobre gestão condominial',
+      '216 pedidos prontos pra copiar e adaptar',
+      'Checklists, fichas pra preencher e teste com gabarito',
+      'Desafio de 30 dias pra sair com um projeto pronto',
+    ],
   },
   {
     origem: 'ia-na-vida-real-chatgpt',
     nome: 'ChatGPT · IA na Vida Real, Volume 01',
-    eyebrow: 'Guia novo na Biblioteca · ChatGPT',
-    titulo: 'ChatGPT para recuperar o controle do seu tempo.',
-    desc: 'Escrevi este guia para quem já perdeu tempo demais com tarefa que não deveria ocupar o dia inteiro. São 22 capítulos, um deles só para síndicos, 216 pedidos prontos para copiar e um desafio de 30 dias.',
-  },
-  {
-    origem: 'reforma-tributaria',
-    nome: 'Reforma Tributária nos Condomínios',
-    eyebrow: 'Volume 20 · Guia técnico',
-    titulo: 'O que a Reforma Tributária muda no seu condomínio.',
-    desc: 'Preparei um material prático em PDF para síndicos, administradoras, contadores e conselheiros. O que muda na prática, o que já está valendo e o que ainda depende de regulamentação. Sem juridiquês, com o que você precisa saber antes da próxima assembleia.',
+    tema: 'Inteligência artificial', curto: 'ChatGPT', novo: true,
+    assunto: 'Um dos maiores luxos da vida adulta',
+    previa: 'Pra mim é tempo. E dá pra recuperar um pouco do seu.',
+    olho: 'IA na Vida Real · Volume 01',
+    titulo: 'ChatGPT, pra recuperar o seu tempo',
+    texto: [
+      'Se você me perguntar qual é um dos maiores luxos da vida adulta, eu respondo sem pensar muito: tempo. Tempo pra decidir com calma, pra estar com a família, pra não viver só riscando lista de tarefas.',
+      'Uma parte enorme da nossa energia vai embora em trabalho repetitivo. O ChatGPT tira muito disso da frente, desde que a gente saiba pedir. É o que eu ensino aqui, da primeira conversa a um plano de 30 dias.',
+    ],
+    dentro: [
+      '22 capítulos, um deles só pra síndicos',
+      '216 pedidos prontos pra copiar e adaptar',
+      'Checklists e teste com gabarito',
+      'Glossário sem complicação',
+    ],
   },
   {
     origem: 'reputacao-sindico',
     nome: 'Reputação do Síndico',
-    eyebrow: 'Volume 21 · Guia da carreira',
-    titulo: 'Um guia para proteger sua reputação como síndico.',
-    desc: 'Preparei um material prático em PDF para síndicos que querem crescer na carreira sem perder autoridade, credibilidade e mercado. 18 capítulos sobre o que corrói a reputação (comunicação, registro, WhatsApp, prestação de contas, conselho, favorecimento) com 5 testes diagnósticos, diagnóstico completo de risco e plano de ação de 30 dias.',
+    tema: 'Carreira do síndico', curto: 'Reputação do síndico',
+    pagina: '/reputacao-sindico/',
+    assunto: 'Por onde a sua reputação está vazando?',
+    previa: 'Quase nunca é um erro grande. É a mensagem que ficou sem resposta.',
+    olho: 'Carreira em sindicatura',
+    titulo: 'Reputação quase nunca cai num erro só',
+    texto: [
+      'Dá pra dominar contrato, manutenção e finanças e mesmo assim ver a gestão balançar. Quase nunca é por causa de um erro grande. É a mensagem que ficou sem resposta, a decisão que ninguém registrou.',
+      'Pense comigo: você economiza dinheiro do condomínio, mas não mostra o critério. O morador não enxerga economia, enxerga favorecimento. O guia ajuda a achar por onde a sua imagem está vazando e o que fazer com isso.',
+    ],
+    dentro: [
+      'Testes pra medir como está a sua imagem',
+      'Mapa de risco reputacional',
+      'Plano de ação de 30 dias',
+      'Dez frases que protegem a reputação',
+    ],
+  },
+  {
+    origem: 'reforma-tributaria',
+    nome: 'Reforma Tributária nos Condomínios',
+    tema: 'Lei e contas', curto: 'Reforma Tributária',
+    pagina: '/reforma-tributaria/',
+    aviso: 'Atualize o PDF antes de enviar: ele ainda diz que todo condomínio emite nota a partir de 1º/12/2026, e a regra mudou.',
+    assunto: 'A antena no telhado pode mudar o imposto do prédio',
+    previa: 'Depende de uma conta, e ela está na lei: a regra dos 80%.',
+    olho: 'Guia técnico',
+    titulo: 'Reforma Tributária, do jeito que a lei escreveu',
+    texto: [
+      'A manchete vira post, o post vira mensagem no grupo, a mensagem vira dúvida do conselho, e a dúvida do conselho acaba numa decisão apressada. Nenhum desses degraus leu o artigo 26 da Lei Complementar 214.',
+      'Este guia parte do texto da lei. Ele explica com conta quando o condomínio passa a dever imposto, separa o que vem das cotas do que vem de terceiros, como a antena e a publicidade, e marca o que ainda depende de regulamentação.',
+      'A data de corte é agosto de 2026 e está na capa. De lá pra cá a parte da nota fiscal mudou, então confirme esse ponto com a sua contabilidade.',
+    ],
+    dentro: [
+      'A regra dos 80% explicada com conta',
+      'Locação de antena, salão, publicidade e máquina de venda',
+      'O que muda pra administradora, contabilidade e síndico',
+      'Checklist do síndico e da administradora',
+    ],
   },
   {
     origem: 'lgpd',
     nome: 'LGPD em Condomínios',
-    eyebrow: 'Volume 19 · Guia definitivo',
-    titulo: 'LGPD. O manual de quem vive a Sindicatura.',
-    desc: 'Preparei um material prático em PDF para síndicos, administradoras e conselheiros. 16 capítulos e 25 falhas mapeadas em cinco áreas críticas: cadastro, portaria, câmeras, comunicação e fornecedor. Sem juridiquês, com o que você precisa olhar, cobrar e documentar antes que o vazamento bata na porta da assembleia.',
+    tema: 'Lei e contas', curto: 'LGPD',
+    pagina: '/lgpd/',
+    assunto: 'Tem lista de inadimplentes no elevador?',
+    previa: 'Seu condomínio guarda dado pessoal todo dia, mesmo sem perceber.',
+    olho: 'Guia definitivo',
+    titulo: 'LGPD de quem vive a portaria',
+    texto: [
+      'Se alguém perguntasse hoje se o seu condomínio trata dados pessoais, a maioria responderia que não. E a maioria estaria errada.',
+      'Nome, telefone, placa do carro, imagem de câmera, ficha de funcionário, às vezes até o rosto do morador. Tudo isso entra todo dia e fica guardado em algum lugar, quase sempre sem inventário. E plaquinha de monitoramento na portaria não resolve.',
+      'O guia mostra onde está cada risco e o que fazer com ele. Não é um manual jurídico. É pra quem vive a portaria.',
+    ],
+    dentro: [
+      'Mapa dos dados do condomínio e matriz de risco',
+      'As 25 maiores falhas, por área',
+      'O que fazer no vazamento de dados',
+      'Checklist final do síndico',
+    ],
   },
   {
     origem: 'carregadores',
     nome: 'Carregadores elétricos em condomínios',
-    eyebrow: 'Volume 18 · Guia prático',
-    titulo: 'Carregador: O que o síndico precisa saber antes de aprovar.',
-    desc: 'O carro elétrico chegou na garagem e veio com pressa. 27 capítulos + 4 modelos prontos sobre marco regulatório (NBR 17019, NBR 5410, IEC 61851-1, LIGABOM 029/2025), aprovação interna, fluxo de assembleia, checklist e termo de responsabilidade.',
+    tema: 'Rotina do prédio', curto: 'Carregadores elétricos',
+    pagina: '/carregadores/',
+    assunto: '"É só puxar um fio"',
+    previa: 'Spoiler: não é. Veja o que cobrar antes de aprovar o primeiro carregador.',
+    olho: 'Guia prático',
+    titulo: 'O carro elétrico chegou na garagem. E veio com pressa',
+    texto: [
+      'Junto com ele vem o morador dizendo que é só puxar um fio. Spoiler: não é. Tem carga elétrica, segurança contra incêndio, responsabilidade técnica e rateio de consumo no meio dessa história.',
+      'Você não precisa ser engenheiro. Precisa exigir engenheiro. O guia mostra o que olhar, o que cobrar e o que deixar por escrito antes de dizer sim, com as normas que estão valendo.',
+    ],
+    dentro: [
+      'Cinco modelos de implantação comparados',
+      'Fluxo de aprovação em dez passos',
+      'Modelo de comunicado e termo de responsabilidade',
+      'Pauta sugerida pra assembleia',
+    ],
   },
   {
     origem: 'terceirizados',
     nome: 'Terceirizados em Condomínios',
-    eyebrow: 'Volume 17 · Guia prático',
-    titulo: 'O que ninguém fiscaliza até dar problema.',
-    desc: 'Um guia prático pra o síndico evitar passivo trabalhista, falha contratual, acidente e desvio de função. 30 capítulos sobre risco, contrato, fiscalização, jornada e LGPD, mais 4 bônus práticos.',
-  },
-  {
-    origem: 'saude-mental',
-    nome: 'Saúde Mental do Síndico',
-    eyebrow: 'Volume 08 · Guia editorial',
-    titulo: 'A profissão que todo mundo cobra mas poucos compreendem.',
-    desc: 'Um guia sobre o custo emocional invisível da profissão, com 10 capítulos, autoavaliação com +50 itens e plano de ação de 30 dias.',
+    tema: 'Rotina do prédio', curto: 'Terceirizados',
+    pagina: '/terceirizados/',
+    assunto: '"Depois a gente pede os documentos"',
+    previa: 'Uma das dez frases que o síndico deve parar de dizer.',
+    olho: 'Guia prático',
+    titulo: 'O que ninguém fiscaliza até dar problema',
+    texto: [
+      'Contrata a empresa, assina o contrato, a equipe começa. A portaria funciona, a limpeza aparece e todo mundo acha que está resolvido. Até o dia em que chega uma reclamação trabalhista e o condomínio descobre que pagou todo mês e não fiscalizou.',
+      'Terceirizar é uma ótima ferramenta de gestão. Sem fiscalização, é uma bomba com crachá. O guia coloca isso numa rotina que dá pra começar na segunda-feira de manhã.',
+    ],
+    dentro: [
+      'Checklist mensal de fiscalização',
+      'Planilha de composição de custos',
+      'Modelos de cláusula pro contrato',
+      '10 frases que o síndico deve parar de dizer',
+    ],
   },
   {
     origem: 'gestao-sob-ataque',
     nome: 'Gestão sob Ataque',
-    eyebrow: 'Volume 09 · Guia editorial',
-    titulo: 'Quando a oposição saudável vira sabotagem.',
-    desc: '20 capítulos pra atravessar boatos, grupos inflamados e tentativas de destituição. Com 10 modelos prontos de resposta e checklist de proteção da gestão.',
+    tema: 'Gente e conflito', curto: 'Gestão sob ataque',
+    pagina: '/gestao-sob-ataque/',
+    assunto: 'Quando a crítica vira campanha',
+    previa: 'O que responder, o que documentar e quando chamar o jurídico.',
+    olho: 'Sindicatura sob pressão',
+    titulo: 'Toda gestão é fiscalizada. Algumas são perseguidas',
+    texto: [
+      'Discordar faz parte. Em qualquer prédio com dezenas de famílias, alguém vai achar a obra cara ou a multa injusta. O problema começa quando o morador deixa de perguntar e passa a insinuar, e qualquer comunicado vira motivo de ataque.',
+      'Nessa hora, boa vontade não basta. O guia ajuda a separar oposição de sabotagem e mostra como responder sem entrar na briga e sem perder a autoridade.',
+    ],
+    dentro: [
+      '10 modelos de resposta',
+      'O que fazer numa tentativa de destituição',
+      'Plano prático em 8 passos',
+      'Checklist de proteção da gestão',
+    ],
+  },
+  {
+    origem: 'saude-mental',
+    nome: 'Saúde Mental do Síndico',
+    tema: 'Carreira do síndico', curto: 'Saúde mental do síndico',
+    pagina: '/saude-mental/',
+    assunto: 'E quem cuida do síndico?',
+    previa: '"Você precisa ter jogo de cintura." Tudo bem, mas até quando?',
+    olho: 'Saúde mental do síndico',
+    titulo: 'Jogo de cintura também cansa',
+    texto: [
+      '"Você precisa ter jogo de cintura." "Não pode levar pro lado pessoal." "Quem escolheu ser síndico precisa aguentar." Você já deve ter ouvido alguma dessas. O problema é que ninguém explica até quando.',
+      'O celular toca durante o jantar, o elevador para no feriado, o vazamento surge de madrugada. Uma hora o corpo cobra a conta.',
+      'Este guia é sobre você. Ele ajuda a reconhecer os sinais e a recolocar limite antes disso. E se você já passou do limite, procure também um profissional de saúde.',
+    ],
+    dentro: [
+      'Autoavaliação de saúde mental',
+      'Checklist de limites saudáveis',
+      'Plano de ação de 30 dias',
+    ],
   },
   {
     origem: 'conflitos',
     nome: 'Conflitos absurdos em condomínio',
-    eyebrow: 'Volume 07 · Guia editorial',
-    titulo: 'O que ninguém te conta sobre conflito no condomínio.',
-    desc: 'Os casos mais absurdos de conflito real em condomínio, com método pra desarmar antes de virarem crise.',
+    tema: 'Gente e conflito', curto: 'Conflitos absurdos',
+    pagina: '/conflitos/',
+    assunto: 'A guerra dos cinco centímetros',
+    previa: 'Dois moradores, uma vaga e meses de discussão. História real.',
+    olho: 'Histórias reais',
+    titulo: 'A guerra dos cinco centímetros',
+    texto: [
+      'Num condomínio que acompanhei, dois moradores discutiram por meses porque um carro estacionava poucos centímetros fora do alinhamento. O assunto subiu pro conselho, depois pra administradora, depois virou ponto de pauta de assembleia. No fim, o condomínio gastou mais tempo discutindo o caso do que levaria pra repintar a garagem inteira.',
+      'Quase nunca é sobre a vaga. Neste guia eu conto histórias assim, de garagem, latido, salto alto e churrasqueira, e o que cada uma ensina pra quem está na gestão.',
+    ],
+    dentro: [
+      'O cenário, a história e a lição de cada conflito',
+      'Checklist de 14 itens pra reduzir conflito',
+    ],
   },
   {
     origem: 'nr1',
     nome: 'NR-1 nos Condomínios',
-    eyebrow: 'Volume 06 · Guia editorial',
-    titulo: 'A norma que mudou o jogo da gestão de pessoas no condomínio.',
-    desc: 'Tudo sobre a NR-1 aplicada à realidade condominial. O que muda na prática e como se adequar sem virar refém de auditoria.',
+    tema: 'Lei e contas', curto: 'NR-1',
+    pagina: '/nr1/',
+    assunto: 'O grito no porteiro agora é assunto da NR-1',
+    previa: 'O que mudou na norma e o que o síndico precisa organizar, sem pânico.',
+    olho: 'Guia prático · NR-1',
+    titulo: 'Condomínio também é ambiente de trabalho',
+    texto: [
+      'O morador grita com o porteiro porque a encomenda não foi entregue na unidade. Durante muito tempo isso foi tratado como "problema de comportamento". Com a nova redação da NR-1, em vigor desde 26 de maio de 2026, é risco que precisa ser identificado e prevenido.',
+      'A norma não veio pra assustar o síndico. O guia explica o que muda, de quem é a responsabilidade e por onde começar, com funcionário próprio e com terceirizado. É material educativo: na hora de aplicar, conte com um profissional de segurança do trabalho e com o jurídico.',
+    ],
+    dentro: [
+      'Checklist prático do condomínio',
+      'Plano de ação em 10 passos',
+      'Modelo de comunicado aos moradores',
+      'Modelos de cláusula contratual e de política antiassédio',
+    ],
   },
   {
     origem: '50-frases',
     nome: '50 Frases pra responder sem perder a cabeça',
-    eyebrow: 'Volume 05 · Guia editorial',
-    titulo: 'As frases certas pra responder no condomínio.',
-    desc: '50 respostas prontas para os comentários, cobranças e provocações mais comuns no dia a dia da sindicatura.',
+    tema: 'Gente e conflito', curto: '50 frases pra responder sem perder a cabeça',
+    pagina: '/50-frases/',
+    assunto: '"Eu pago condomínio, então eu tenho direito"',
+    previa: 'O que responder sem perder a razão nem a paciência.',
+    olho: 'Respostas pro dia a dia',
+    titulo: 'A boa resposta não humilha. Ela encerra o ruído',
+    texto: [
+      '"Eu pago condomínio, então eu tenho direito." Você conhece essa frase. E conhece também "só eu sou multado neste condomínio". O perigo é a resposta no impulso: ela vira print, e o print roda o prédio inteiro.',
+      'Juntei cinquenta frases dessas, com uma resposta pra cada. Chegou a mensagem difícil, você procura a mais parecida, adapta pro seu condomínio e manda.',
+    ],
+    dentro: [
+      '50 respostas, uma pra cada situação',
+      'Frases curinga pro dia a dia',
+      'O que o síndico nunca deve fazer ao responder',
+    ],
   },
   {
     origem: 'sobrevivencia-whatsapp',
     nome: 'Sobrevivência ao WhatsApp do Condomínio',
-    eyebrow: 'Volume 04 · Manual',
-    titulo: 'Como sobreviver ao grupo de WhatsApp do condomínio.',
-    desc: 'O guia prático pra parar de ser refém do grupo. Comunicação, protocolo e quando responder (ou não).',
-  },
-  {
-    origem: 'checklist',
-    nome: 'Checklist para Assembleias Condominiais',
-    eyebrow: 'Volume 01 · Checklist',
-    titulo: 'Um checklist para conduzir assembleias sem susto.',
-    desc: 'Preparei um material prático em PDF para síndicos, gestores e conselheiros. Como convocar, conduzir, apurar votos e lavrar ata do jeito que a lei pede. Sem improviso, com o que você precisa antes de bater o martelo.',
-  },
-  {
-    origem: 'ebook-ia',
-    nome: 'IA aplicada aos Condomínios',
-    eyebrow: 'Volume 02 · Tecnologia',
-    titulo: 'Um e-book para usar IA no seu condomínio.',
-    desc: 'Preparei um material prático em PDF para síndicos, administradoras e gestores. Como aplicar Inteligência Artificial no dia a dia: comunicação, ata, resposta a morador, análise de balancete. Sem tecniquês, com casos reais e prompts prontos pra copiar e usar.',
+    tema: 'Gente e conflito', curto: 'WhatsApp do condomínio',
+    pagina: '/sobrevivencia-whatsapp/',
+    assunto: 'São 23h17 e o grupo do condomínio explodiu',
+    previa: 'No dia em que isso acontecer, você não improvisa. Você consulta.',
+    olho: 'Manual de sobrevivência',
+    titulo: 'Como sobreviver ao grupo de WhatsApp do condomínio',
+    texto: [
+      'No prédio, o problema tem começo, meio e fim: a lâmpada é trocada, a bomba é consertada. No grupo ele não termina. Uma resposta seca vira arrogância, um silêncio vira descaso, uma demora vira incompetência.',
+      'Síndico não precisa estar disponível 24 horas nem responder provocação em público. Precisa de regra. O manual tem o protocolo e as respostas prontas pra você consultar no dia em que o grupo pegar fogo.',
+    ],
+    dentro: [
+      '14 respostas prontas pra copiar e adaptar',
+      'Protocolo de resposta pra hora da crise',
+      'Política de convivência digital',
+      'O risco jurídico dos prints',
+    ],
   },
   {
     origem: 'sindico-profissional',
     nome: 'Síndico Profissional',
-    eyebrow: 'Volume 03 · Editorial',
-    titulo: 'Um e-book para viver da sindicatura profissional.',
-    desc: 'Preparei um material prático em PDF para quem quer se profissionalizar como síndico. Como se posicionar, precificar, prospectar condomínio e entregar valor com método. O que ninguém te conta antes de começar.',
+    tema: 'Carreira do síndico', curto: 'Síndico profissional',
+    pagina: '/sindico-profissional/',
+    assunto: 'Nem todo morador quer solução',
+    previa: 'Alguns querem palco. Esse é um dos 7 choques de realidade da profissão.',
+    olho: 'Bastidores da carreira',
+    titulo: 'O que ninguém te conta sobre ser síndico profissional',
+    texto: [
+      'Muita gente fala de legislação, prestação de contas e manutenção. Tudo isso é indispensável. Pouca gente fala do dia em que você faz o certo e é tratado como se estivesse errado, ou do conselho que cobra tudo e não sustenta nada.',
+      'Escrevi sobre essa parte. Pode ser uma carreira ótima, só que técnica sozinha não segura ninguém nela. Leia um capítulo por dia e releia o que doer.',
+    ],
+    dentro: [
+      'Os 7 choques de realidade da profissão',
+      'O síndico comum e o preparado, lado a lado',
+      'Checklist de autoavaliação',
+    ],
+  },
+  {
+    origem: 'ebook-ia',
+    nome: 'IA aplicada aos Condomínios',
+    tema: 'Inteligência artificial', curto: 'IA em condomínios',
+    pagina: '/ebook-ia/',
+    assunto: 'Antes de responder aquela reclamação de barulho',
+    previa: 'No calor da emoção a gente responde torto. Dá pra pedir ajuda antes de mandar.',
+    olho: 'Tecnologia na gestão',
+    titulo: 'IA no condomínio, sem promessa milagrosa',
+    texto: [
+      'Imagine que chegou uma reclamação delicada de barulho no fim de um dia ruim. No calor da emoção, a gente responde torto. Com a IA, dá pra montar uma resposta firme e educada, revisar e só então mandar.',
+      'A decisão continua sua. O que muda é o preparo: comunicado, resumo de reunião, explicação técnica em português de gente. O guia também mostra o que nunca deixar na mão dela e o cuidado com os dados dos moradores.',
+    ],
+    dentro: [
+      '15 pedidos prontos pra copiar',
+      'Roteiro de 30 dias pra implantar',
+      'O que nunca delegar à IA',
+      'Checklist de uso seguro',
+    ],
+  },
+  {
+    origem: 'checklist',
+    nome: 'Checklist para Assembleias Condominiais',
+    tema: 'Rotina do prédio', curto: 'Checklist de assembleia',
+    pagina: '/checklist/',
+    assunto: 'Precisa mesmo de assembleia?',
+    previa: 'É a primeira pergunta do checklist, e quase ninguém faz.',
+    olho: 'Checklist operacional',
+    titulo: 'Assembleia não é improviso',
+    texto: [
+      'Antes do edital tem uma pergunta que quase ninguém faz: esse assunto precisa mesmo de assembleia? Se ele cabe num comunicado ou numa decisão técnica de rotina, não precisa. E assembleia desnecessária custa tempo, desgaste e credibilidade.',
+      'Quando precisa, o que segura é o preparo. O checklist vai da pauta à ata arquivada, e cada etapa funciona sozinha. A última é uma página pra imprimir, dobrar e levar no bolso.',
+    ],
+    dentro: [
+      'Mais de 260 itens pra marcar à caneta',
+      'Modelo de estrutura de pauta',
+      'Condução, votação e ata',
+      'Checklist de bolso pro dia da assembleia',
+    ],
   },
 ];
 
-// Rodape padrao usado por TODOS os rascunhos de disparo. Qualquer
-// rascunho novo deve interpolar ${DRAFT_FOOTER_HTML} no final do
-// <table> do corpo, antes do fechamento. Os links sao:
-//   - bastidoresdasindicatura.com.br (recebimento)
-//   - {{unsubscribe_url}} (reduzir/descadastrar — backend troca por
-//     URL unica assinada por destinatario)
-//   - /politica-de-privacidade/ (politica)
-const DRAFT_FOOTER_HTML = `<tr><td style="padding:20px 40px;border-top:1px solid #E8E2D8;background:#FBF8F2">
-        <p style="margin:0 0 8px;font-size:11px;line-height:1.6;color:#8a8881;text-align:center">
-          Você está recebendo este material por estar cadastrado em <a href="https://bastidoresdasindicatura.com.br" style="color:#B89579">bastidoresdasindicatura.com.br</a>.
+// Rodapé usado por TODOS os rascunhos de disparo. Quem recebe pode ser da base
+// do site ou de contato frio, então a primeira linha precisa valer pros dois.
+// {{unsubscribe_url}} vira uma URL assinada por pessoa na hora do envio, e com
+// ela aqui o servidor não repete o rodapé automático.
+const DRAFT_FOOTER_HTML = `<tr><td style="padding:22px 28px;border-top:1px solid #E8E2D8;background:#FBF8F2;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif">
+        <p style="margin:0 0 8px;font-size:12px;line-height:1.6;color:#6B6963;text-align:center">
+          Você está recebendo este e-mail porque o seu contato está na lista do <a href="https://bastidoresdasindicatura.com.br" style="color:#8A6445">bastidoresdasindicatura.com.br</a>.
         </p>
-        <p style="margin:0 0 8px;font-size:11px;line-height:1.6;color:#8a8881;text-align:center">
-          Está recebendo e-mails demais? Você pode <a href="{{unsubscribe_url}}" style="color:#B89579">reduzir a frequência ou se descadastrar</a> a qualquer momento.
+        <p style="margin:0 0 8px;font-size:12px;line-height:1.6;color:#6B6963;text-align:center">
+          Está recebendo e-mails demais? Você pode <a href="{{unsubscribe_url}}" style="color:#8A6445">reduzir a frequência ou se descadastrar</a> a qualquer momento.
         </p>
-        <p style="margin:0;font-size:10px;line-height:1.6;color:#8a8881;text-align:center;letter-spacing:.06em">
-          <a href="https://bastidoresdasindicatura.com.br/politica-de-privacidade/" style="color:#B89579">Política de Privacidade</a>
+        <p style="margin:0;font-size:12px;line-height:1.6;color:#6B6963;text-align:center">
+          <a href="https://bastidoresdasindicatura.com.br/politica-de-privacidade/" style="color:#8A6445">Política de Privacidade</a>
         </p>
       </td></tr>`;
 
-// Constrói o HTML do e-mail pra um material, com a identidade da marca.
-function buildMaterialHtml(m) {
-  const [botaoTexto, botaoUrl] = m.botao || ['Conhecer a Biblioteca', '/premium/'];
-  return `<table cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#F2EFE9;font-family:Georgia,'Bodoni Moda',serif">
-  <tr><td align="center" style="padding:32px 16px">
-    <table cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:560px;background:#F7F5F2">
-      <tr><td style="padding:32px 40px 18px;border-bottom:1px solid #E8E2D8">
-        <p style="margin:0;font-family:'Bodoni Moda',Georgia,serif;font-style:italic;font-size:20px;color:#1A1C29;letter-spacing:-.01em">Bastidores da Sindicatura</p>
-        <p style="margin:6px 0 0;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#B89579;font-weight:600">por Juliana Moreira</p>
+// Peças do e-mail. Estilo na própria tag e tabela por fora, que é o que os
+// leitores de e-mail respeitam.
+const EMAIL_SERIFA = "font-family:'Bodoni Moda',Georgia,'Times New Roman',serif";
+const emailP = (t) => `<p style="margin:0 0 18px;font-size:16px;line-height:1.65;color:#1A1C29">${t.replace(/e-mail/g, '<span style="white-space:nowrap">e-mail</span>')}</p>`;
+const emailLista = (titulo, itens) => `<p style="margin:28px 0 8px;font-size:14px;font-weight:700;color:#8A6445">${titulo}</p>
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:0 0 28px">
+          ${itens.map((i) => `<tr><td style="padding:11px 0;border-top:1px solid #E3DCD1;font-size:15px;line-height:1.5;color:#1A1C29">${i}</td></tr>`).join('\n          ')}
+        </table>`;
+const emailBotao = ([texto, url]) => `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px">
+          <tr><td style="background:#1A1C29">
+            <a href="${url.startsWith('http') ? url : EMAIL_SITE + url}" style="display:inline-block;padding:16px 30px;font-size:16px;font-weight:700;color:#F7F5F2;text-decoration:none">${texto}</a>
+          </td></tr>
+        </table>`;
+const emailNota = (t) => `<p style="margin:0 0 18px;font-size:14px;line-height:1.6;color:#6B6963">${t}</p>`;
+
+// Some sozinho quando a turma começa.
+const EMAIL_PS_MENTORIA = Date.now() < Date.parse('2027-03-02T07:30:00-03:00')
+  ? `P.S. A primeira turma da Mentoria começa em 2 de março de 2027, com trinta lugares. Se você quer conversar sobre isso, <a href="${EMAIL_SITE}/" style="color:#8A6445">é por aqui</a>.`
+  : '';
+
+const emailBase = ({previa, olho, titulo, capa, capaAlt, corpo, ps}) => `<div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all">${previa}</div>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#EAE5DC;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif">
+  <tr><td align="center" style="padding:24px 12px">
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:560px;background:#F7F5F2;text-align:left">
+      <tr><td style="background:#1A1C29;padding:26px 28px 32px;font-size:0">
+        <p style="margin:0 0 30px;${EMAIL_SERIFA};font-style:italic;font-size:18px;line-height:1.2;color:#F7F5F2">Bastidores da Sindicatura</p>
+        <div style="display:inline-block;width:100%;max-width:${capa ? 354 : 480}px;vertical-align:middle">
+          <p style="margin:0 0 10px;font-size:14px;line-height:1.4;font-weight:700;color:#DABDA9">${olho}</p>
+          <h1 style="margin:0;${EMAIL_SERIFA};font-weight:400;font-size:32px;line-height:1.14;color:#F7F5F2${capa ? ';padding-right:24px' : ''}">${titulo}</h1>
+        </div>${capa ? `
+        <div style="display:inline-block;width:100%;max-width:150px;vertical-align:middle">
+          <img src="${EMAIL_SITE}${capa}" width="150" alt="${capaAlt}" style="display:block;width:150px;height:auto;margin:22px 0 0;border:0" />
+        </div>` : ''}
       </td></tr>
-      <tr><td style="padding:40px">
-        <p style="margin:0 0 8px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#B89579;font-weight:700">${m.eyebrow}</p>
-        <h1 style="font-family:'Bodoni Moda',Georgia,serif;font-weight:400;font-size:32px;line-height:1.1;margin:0 0 18px;color:#1A1C29">Olá, {{nome}}.</h1>
-        <p style="font-size:18px;line-height:1.4;color:#1A1C29;margin:0 0 18px;font-family:'Bodoni Moda',Georgia,serif;font-style:italic">${m.titulo}</p>
-        <p style="font-size:15px;line-height:1.6;color:#1A1C29;margin:0 0 16px">${m.desc}</p>
-        <p style="font-size:15px;line-height:1.6;color:#1A1C29;margin:0 0 28px">${m.nota || 'Ele faz parte da <strong>Biblioteca Premium</strong>: se você já tem a sua, é só entrar na Área de Membros que ele está lá.'}</p>
-        <p style="text-align:center;margin:0 0 32px">
-          <a href="https://bastidoresdasindicatura.com.br${botaoUrl}" style="display:inline-block;background:#1A1C29;color:#F7F5F2;padding:16px 28px;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase">${botaoTexto}</a>
-        </p>
-        <hr style="border:none;border-top:1px dashed #E8E2D8;margin:24px 0">
-        <p style="font-family:'Bodoni Moda',Georgia,serif;font-style:italic;font-size:18px;color:#1A1C29;margin:0 0 8px">P.S.</p>
-        <p style="font-size:14px;line-height:1.6;color:#1A1C29;margin:0 0 16px">
-          Se quiser ir além dos materiais, conheça a <strong>Mentoria Bastidores da Sindicatura.</strong> Turma 01 começa em março de 2027, com vagas limitadas.
-        </p>
-        <p style="margin:0 0 8px">
-          <a href="https://bastidoresdasindicatura.com.br/#vagas" style="color:#B89579;font-weight:600">Conhecer a Mentoria</a>
-        </p>
-        <div style="margin-top:28px;padding-top:24px;border-top:1px solid #E8E2D8">
-          <p style="margin:0;font-family:'Bodoni Moda',Georgia,serif;font-style:italic;font-size:20px;color:#1A1C29">Juliana Moreira</p>
-          <p style="margin:6px 0 0;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#8a8881;font-weight:600">CEO Sindicompany · Condo Academy</p>
-          <p style="margin:12px 0 0;font-size:12px;line-height:1.7;color:#8a8881">
-            <a href="https://instagram.com/dicadajumoreira" style="color:#B89579;text-decoration:none;font-weight:600">Instagram @dicadajumoreira</a><br>
-            <a href="https://youtube.com/@dicadajumoreira" style="color:#B89579;text-decoration:none;font-weight:600">YouTube @dicadajumoreira</a>
-          </p>
-        </div>
+      <tr><td style="padding:34px 28px 30px">
+        ${emailP('Oi, {{nome}}.')}
+        ${corpo}
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:30px 0 0">
+          <tr>
+            <td valign="middle" style="padding-right:14px"><img src="${EMAIL_SITE}/assets/ju-avatar.jpg" width="56" height="56" alt="" style="display:block;width:56px;height:56px;border-radius:50%;border:0" /></td>
+            <td valign="middle">
+              <p style="margin:0;${EMAIL_SERIFA};font-style:italic;font-size:20px;line-height:1.3;color:#1A1C29">Ju Moreira</p>
+              <p style="margin:2px 0 0;font-size:13px;line-height:1.5;color:#6B6963"><a href="https://instagram.com/dicadajumoreira" style="color:#8A6445">Instagram</a> e <a href="https://youtube.com/@dicadajumoreira" style="color:#8A6445">YouTube</a>: @dicadajumoreira</p>
+            </td>
+          </tr>
+        </table>${ps ? `
+        <p style="margin:26px 0 0;padding-top:20px;border-top:1px solid #E3DCD1;font-size:14px;line-height:1.6;color:#1A1C29">${ps}</p>` : ''}
       </td></tr>
       ${DRAFT_FOOTER_HTML}
     </table>
   </td></tr>
 </table>`;
+
+// A oferta é igual em todos os guias. Mudou o preço na Stripe, muda aqui.
+const EMAIL_OFERTA_BIBLIOTECA = 'Ele faz parte da <strong>Biblioteca</strong>. Por R$&nbsp;97 no cartão, ou R$&nbsp;87,30 no Pix, você abre todos os guias por 1 ano, e os que eu lançar nesse período entram junto. É pagamento único.';
+
+function buildMaterialHtml(m) {
+  return emailBase({
+    previa: m.previa,
+    olho: m.olho,
+    titulo: m.titulo,
+    capa: m.capa || `/vault/thumbs/${m.origem}.jpg`,
+    capaAlt: `Capa: ${m.nome}`,
+    corpo: `${m.texto.map(emailP).join('\n        ')}
+        ${emailLista('O que tem dentro', m.dentro)}
+        ${emailP(m.oferta || EMAIL_OFERTA_BIBLIOTECA)}
+        ${emailBotao(m.botao || (m.pagina ? ['Conhecer o guia', m.pagina] : ['Conhecer a Biblioteca', '/premium/']))}
+        ${emailNota(`${m.jaTem || 'Já tem a Biblioteca?'} É só <a href="${EMAIL_SITE}/membros/" style="color:#8A6445">entrar na Área de Membros</a> que ele está lá.`)}`,
+    ps: m.semPs ? '' : EMAIL_PS_MENTORIA,
+  });
 }
 
-// Convite pra Área de Membros — pra disparar pros leads quentes que já
-// têm acesso. Apresenta a área, lista os tipos de material e instrui
-// como criar a senha.
-const MEMBROS_INVITE_SUBJECT = 'Sua biblioteca cresceu · guias novos na Área de Membros (ChatGPT, Claude, Gemini e Reputação do Síndico)';
-const MEMBROS_INVITE_HTML = `<table cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#F2EFE9;font-family:Georgia,'Bodoni Moda',serif">
-  <tr><td align="center" style="padding:32px 16px">
-    <table cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:560px;background:#F7F5F2">
-      <tr><td style="padding:32px 40px 18px;border-bottom:1px solid #E8E2D8">
-        <p style="margin:0;font-family:'Bodoni Moda',Georgia,serif;font-style:italic;font-size:20px;color:#1A1C29;letter-spacing:-.01em">Bastidores da Sindicatura</p>
-        <p style="margin:6px 0 0;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#B89579;font-weight:600">Área de Membros · Novidade</p>
-      </td></tr>
-      <tr><td style="padding:40px">
-        <p style="margin:0 0 6px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#B89579;font-weight:700">Acesso exclusivo</p>
-        <h1 style="font-family:'Bodoni Moda',Georgia,serif;font-weight:400;font-size:34px;line-height:1.05;margin:0 0 18px;color:#1A1C29">{{nome}}, sua <em>biblioteca</em> tá pronta.</h1>
+// Convite pra Área de Membros, pros leads quentes. A lista de guias se monta
+// sozinha a partir de MATERIAL_BROADCASTS (`tema` e `curto`).
+const emailJuntar = (nomes) => nomes.join(', ').replace(/, ([^,]*)$/, ' e $1');
+const MEMBROS_INVITE_SUBJECT = 'Os seus guias estão guardados aqui';
+const MEMBROS_INVITE_HTML = emailBase({
+  previa: 'Entre com este e-mail, crie a sua senha e pare de procurar PDF na caixa de entrada.',
+  olho: 'Área de Membros',
+  titulo: 'Os seus guias agora têm endereço fixo',
+  corpo: `${emailP('Se você já pediu algum guia meu, não precisa mais procurar o PDF no e-mail de meses atrás. Ele está na <strong>Área de Membros</strong>, junto com os outros guias.')}
+        ${emailP(`O que você pediu abre na hora. O resto aparece com cadeado e abre com a Biblioteca. Os mais novos são ${emailJuntar(MATERIAL_BROADCASTS.filter((m) => m.novo).map((m) => m.curto).reverse())}.`)}
+        ${emailLista('O que tem lá', [...new Set(MATERIAL_BROADCASTS.map((m) => m.tema).filter(Boolean))].map((tema) =>
+          `<strong>${tema}</strong><br>${emailJuntar(MATERIAL_BROADCASTS.filter((m) => m.tema === tema).map((m) => m.curto))}`))}
+        ${emailBotao(['Entrar na Área de Membros', '/membros/'])}
+        ${emailNota('É a sua primeira vez? Toque em "Criar / esqueci minha senha", informe este e-mail (<strong>{{email}}</strong>) e abra o link que chega em seguida. Você escolhe a senha e já entra.')}
+        ${emailP('Lá dentro você também encontra os encontros mensais on-line do plano Plus, a Mentoria e o meu livro. Entre sem pressa e comece pelo que está tirando o seu sono.')}`,
+});
 
-        <p style="font-size:16px;line-height:1.6;color:#1A1C29;margin:0 0 16px">
-          A <strong>Área de Membros</strong> do Bastidores acabou de crescer. Chegaram <strong>guias novos</strong>: ChatGPT, Claude e Gemini (série IA na Vida Real, Vol. 01, 02 e 03), Reputação do Síndico (Vol. 21) e Reforma Tributária (Vol. 20), reunidos com toda a biblioteca que já publicamos.
-        </p>
+// Mentoria, pros leads quentes. É convite pra aplicação: não mostra preço nem
+// link de pagamento, porque toda vaga passa por uma conversa antes.
+const EMAIL_MENTORIA_LISTA = emailLista('O que entra', [
+  'Doze encontros on-line e ao vivo, com gravação',
+  'Hot seats: casos reais discutidos com o grupo, inclusive o seu',
+  'Materiais complementares, modelos prontos e grupo fechado',
+  'Certificado da Condo Academy',
+  '1 ano do plano Plus: os guias da Biblioteca e os encontros mensais',
+]);
+const MENTORIA_INVITE_SUBJECT = 'Quero te ver na primeira turma';
+const MENTORIA_INVITE_HTML = emailBase({
+  previa: 'Começa em 2 de março, toda terça às 7h30. São trinta lugares.',
+  olho: 'Mentoria · Primeira turma · 2027',
+  titulo: 'Tem trinta lugares. Quero te ver em um deles',
+  corpo: `${emailP('A <strong>Mentoria Bastidores da Sindicatura</strong> começa em 2 de março de 2027. São doze semanas, toda terça, das 7h30 às 9h de Brasília, on-line e ao vivo comigo pelo Teams.')}
+        ${emailP('Pensei nela pra quem cansou de apagar incêndio e quer trabalhar com método: síndico morador, síndico profissional, conselheiro, gestor. A gente leva caso real pra mesa e sai com o que fazer na semana.')}
+        ${EMAIL_MENTORIA_LISTA}
+        ${emailP('Dos trinta lugares, vinte e cinco são no formato em grupo. Os outros cinco têm também dois conselhos individuais comigo.')}
+        ${emailBotao(['Fazer minha aplicação', '/#contato'])}
+        ${emailNota('Leva cerca de cinco minutos. Eu leio cada aplicação, e a nossa equipe te chama no WhatsApp pra uma conversa rápida antes de confirmar a vaga.')}`,
+});
 
-        <table cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:22px 0;background:#FBF8F2;border-left:3px solid #B89579">
-          <tr><td style="padding:18px 22px">
-            <p style="margin:0 0 10px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#B89579;font-weight:700">O que tem dentro</p>
-            <p style="margin:0 0 6px;font-size:14px;line-height:1.6;color:#1A1C29">• <strong>Novidades</strong> · ChatGPT, Claude e Gemini (IA na Vida Real, Vol. 01, 02 e 03, só da Biblioteca Premium), Reputação do Síndico (Vol. 21), Reforma Tributária (Vol. 20)</p>
-            <p style="margin:0 0 6px;font-size:14px;line-height:1.6;color:#1A1C29">• <strong>Guias editoriais</strong> · LGPD, Carregadores elétricos, Terceirizados, Saúde Mental, Conflitos, Gestão sob Ataque, NR-1, 50 Frases</p>
-            <p style="margin:0 0 6px;font-size:14px;line-height:1.6;color:#1A1C29">• <strong>E-books</strong> · Síndico Profissional, IA em Condomínios</p>
-            <p style="margin:0 0 0;font-size:14px;line-height:1.6;color:#1A1C29">• <strong>Manuais e checklists</strong> · WhatsApp do condomínio, Organização de assembleia</p>
-          </td></tr>
-        </table>
+// Mentoria, pra LEADS FRIOS: primeiro contato. Quem está na base de planilha
+// não conhece a Juliana, então o e-mail se apresenta e diz por que chegou.
+const MENTORIA_COLD_SUBJECT = 'Deixa eu me apresentar';
+const MENTORIA_COLD_HTML = emailBase({
+  previa: 'Sou síndica profissional e vou abrir a primeira turma da minha mentoria.',
+  olho: 'Mentoria · Primeira turma · 2027',
+  titulo: 'Deixa eu me apresentar',
+  corpo: `${emailP('Sou a <strong>Juliana Moreira</strong>, síndica profissional e CEO da Sindicompany e da Condo Academy. Estou há mais de 30 anos no mercado condominial. Hoje a gente cuida de mais de 300 condomínios, e mais de 190 mil pessoas acompanham esses bastidores comigo no Instagram.')}
+        ${emailP('Este e-mail chegou porque o seu contato está numa base do setor condominial. Se o assunto não é pra você, dá pra sair da lista no rodapé, sem problema nenhum.')}
+        ${emailP('Se é, o convite é este: em 2 de março de 2027 começa a primeira turma da <strong>Mentoria Bastidores da Sindicatura</strong>. São doze semanas, toda terça, das 7h30 às 9h de Brasília, on-line e ao vivo comigo. Serve pra síndico morador, síndico profissional, conselheiro e gestor que quer parar de trabalhar no susto.')}
+        ${EMAIL_MENTORIA_LISTA}
+        ${emailBotao(['Conhecer a Mentoria', '/'])}
+        ${emailNota('São trinta lugares, e toda inscrição passa por uma conversa rápida antes de confirmar. É pra garantir que o grupo faz sentido pra você, e o contrário também.')}`,
+});
 
-        <p style="font-size:16px;line-height:1.6;color:#1A1C29;margin:0 0 24px">
-          Os <strong>guias</strong> ficam reunidos num só painel. Os que você já pediu abrem na hora, em PDF. Os outros aparecem com cadeado e abrem com a Biblioteca Premium.
-        </p>
-
-        <p style="text-align:center;margin:0 0 12px">
-          <a href="https://bastidoresdasindicatura.com.br/membros/" style="display:inline-block;background:#1A1C29;color:#F7F5F2;padding:16px 32px;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase">Acessar minha biblioteca</a>
-        </p>
-        <p style="text-align:center;font-size:12px;line-height:1.6;color:#8a8881;margin:0 0 28px">
-          Use o e-mail <strong>{{email}}</strong> e clique em "Criar minha senha" no primeiro acesso.
-        </p>
-
-        <hr style="border:none;border-top:1px dashed #E8E2D8;margin:24px 0">
-        <p style="font-family:'Bodoni Moda',Georgia,serif;font-style:italic;font-size:18px;color:#1A1C29;margin:0 0 8px">Como funciona o primeiro acesso</p>
-        <ol style="margin:0 0 16px;padding-left:20px;font-size:14px;line-height:1.7;color:#1A1C29">
-          <li>Abre <a href="https://bastidoresdasindicatura.com.br/membros/" style="color:#B89579">bastidoresdasindicatura.com.br/membros/</a></li>
-          <li>Clica em "Criar / esqueci minha senha"</li>
-          <li>Informa este e-mail e recebe um link de criação na hora</li>
-          <li>Escolhe uma senha (mínimo de 6 caracteres)</li>
-          <li>Pronto: seus guias já estão no painel</li>
-        </ol>
-
-        <p style="font-family:'Bodoni Moda',Georgia,serif;font-style:italic;font-size:18px;color:#B89579;margin:24px 0 0;text-align:center">
-          A biblioteca é sua. Use sem pressa.
-        </p>
-
-        <div style="margin-top:32px;padding-top:24px;border-top:1px solid #E8E2D8">
-          <p style="margin:0;font-family:'Bodoni Moda',Georgia,serif;font-style:italic;font-size:20px;color:#1A1C29">Juliana Moreira</p>
-          <p style="margin:6px 0 0;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#8a8881;font-weight:600">CEO Sindicompany · Condo Academy</p>
-          <p style="margin:12px 0 0;font-size:12px;line-height:1.7;color:#8a8881">
-            <a href="https://instagram.com/dicadajumoreira" style="color:#B89579;text-decoration:none;font-weight:600">Instagram @dicadajumoreira</a><br>
-            <a href="https://youtube.com/@dicadajumoreira" style="color:#B89579;text-decoration:none;font-weight:600">YouTube @dicadajumoreira</a>
-          </p>
-        </div>
-      </td></tr>
-      ${DRAFT_FOOTER_HTML}
-    </table>
-  </td></tr>
-</table>`;
-
-// Rascunho da Mentoria Bastidores da Sindicatura · convite pra APLICACAO
-// (nao venda). Este e-mail nao mostra preco nem link Stripe — leva pro
-// formulario de aplicacao na home (/#contato). Publico amplo: qualquer
-// sindico (morador, profissional, gestor, conselheiro). O filtro
-// sugerido exclui apenas quem ja comprou (mentoria-paga).
-const MENTORIA_INVITE_SUBJECT = 'Turma 01 · Mentoria Bastidores da Sindicatura · aplicações abertas';
-const MENTORIA_INVITE_HTML = `<table cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#F2EFE9;font-family:Georgia,'Bodoni Moda',serif">
-  <tr><td align="center" style="padding:32px 16px">
-    <table cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:560px;background:#F7F5F2">
-      <tr><td style="padding:32px 40px 18px;border-bottom:1px solid #E8E2D8">
-        <p style="margin:0;font-family:'Bodoni Moda',Georgia,serif;font-style:italic;font-size:20px;color:#1A1C29;letter-spacing:-.01em">Bastidores da Sindicatura</p>
-        <p style="margin:6px 0 0;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#B89579;font-weight:600">Mentoria · Turma 01 · 2027</p>
-      </td></tr>
-      <tr><td style="padding:40px">
-        <p style="margin:0 0 6px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#B89579;font-weight:700">Aplicações abertas</p>
-        <h1 style="font-family:'Bodoni Moda',Georgia,serif;font-weight:400;font-size:34px;line-height:1.05;margin:0 0 18px;color:#1A1C29">{{nome}}, quero te ver <em>dentro</em>.</h1>
-
-        <p style="font-size:16px;line-height:1.6;color:#1A1C29;margin:0 0 16px">
-          A <strong>Turma 01 da Mentoria Bastidores da Sindicatura</strong> começa em <strong>março de 2027</strong>. Doze encontros on-line e ao vivo comigo, uma comunidade pequena que se conhece e um método estruturado pra <em>profissionalizar a gestão de vez</em>.
-        </p>
-
-        <p style="font-size:16px;line-height:1.6;color:#1A1C29;margin:0 0 16px">
-          A mentoria é pra <strong>síndicos</strong> — moradores, profissionais, gestores condominiais, conselheiros. Todo mundo que decidiu elevar o próprio nível de trabalho e parar de apagar incêndio como padrão.
-        </p>
-
-        <p style="font-size:16px;line-height:1.6;color:#1A1C29;margin:0 0 24px">
-          Você já baixou material do Bastidores — isso me diz que o assunto te importa. Agora te convido a fazer sua aplicação.
-        </p>
-
-        <table cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:22px 0;background:#FBF8F2;border-left:3px solid #B89579">
-          <tr><td style="padding:18px 22px">
-            <p style="margin:0 0 10px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#B89579;font-weight:700">O que você recebe</p>
-            <p style="margin:0 0 6px;font-size:14px;line-height:1.6;color:#1A1C29">• <strong>12 aulas ao vivo</strong> no Microsoft Teams, terças às 07h30 (Brasília)</p>
-            <p style="margin:0 0 6px;font-size:14px;line-height:1.6;color:#1A1C29">• <strong>Todas as aulas gravadas</strong> e disponíveis na sua área de membros</p>
-            <p style="margin:0 0 6px;font-size:14px;line-height:1.6;color:#1A1C29">• <strong>Materiais exclusivos</strong> por aula (PDFs, planilhas, exercícios)</p>
-            <p style="margin:0 0 6px;font-size:14px;line-height:1.6;color:#1A1C29">• <strong>Comunidade fechada</strong> de síndicos</p>
-            <p style="margin:0 0 0;font-size:14px;line-height:1.6;color:#1A1C29">• <strong>Acesso vitalício</strong> ao conteúdo da turma</p>
-          </td></tr>
-        </table>
-
-        <p style="text-align:center;margin:36px 0 8px">
-          <a href="https://bastidoresdasindicatura.com.br/#contato" style="display:inline-block;background:#1A1C29;color:#F7F5F2;padding:18px 40px;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase">Fazer minha aplicação</a>
-        </p>
-        <p style="text-align:center;font-size:12px;line-height:1.6;color:#8a8881;margin:0 0 28px">
-          Preencher a aplicação leva ~3 minutos. Depois disso, entramos em contato pra conversar antes de confirmar sua vaga.
-        </p>
-
-        <hr style="border:none;border-top:1px dashed #E8E2D8;margin:28px 0">
-
-        <p style="font-family:'Bodoni Moda',Georgia,serif;font-style:italic;font-size:18px;color:#1A1C29;margin:0 0 8px">Como funciona</p>
-        <ol style="margin:0 0 16px;padding-left:20px;font-size:14px;line-height:1.7;color:#1A1C29">
-          <li>Você faz a aplicação no formulário</li>
-          <li>Nossa equipe entra em contato pra uma conversa rápida</li>
-          <li>Confirmada a vaga, você recebe as instruções pra pagamento</li>
-          <li>Em março de 2027 começamos ao vivo</li>
-        </ol>
-
-        <p style="font-family:'Bodoni Moda',Georgia,serif;font-style:italic;font-size:18px;color:#B89579;margin:32px 0 0;text-align:center;line-height:1.4">
-          "A mentoria é onde acontece a<br>transformação real. Quero te ver dentro."
-        </p>
-
-        <table cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-top:32px;padding-top:24px;border-top:1px solid #E8E2D8">
-          <tr>
-            <td width="90" valign="top" style="padding-right:18px;width:90px">
-              <img src="https://bastidoresdasindicatura.com.br/assets/ju-avatar.jpg" width="72" height="72" alt="Juliana Moreira" style="display:block;width:72px;height:72px;border-radius:50%;border:2px solid #B89579" />
-            </td>
-            <td valign="top">
-              <p style="margin:0;font-family:'Bodoni Moda',Georgia,serif;font-style:italic;font-size:20px;color:#1A1C29;line-height:1.2">Juliana Moreira</p>
-              <p style="margin:4px 0 0;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#8a8881;font-weight:600">CEO Sindicompany · Condo Academy</p>
-              <p style="margin:10px 0 0;font-size:12px;line-height:1.7;color:#8a8881">
-                <a href="https://instagram.com/dicadajumoreira" style="color:#B89579;text-decoration:none;font-weight:600">Instagram @dicadajumoreira</a><br>
-                <a href="https://youtube.com/@dicadajumoreira" style="color:#B89579;text-decoration:none;font-weight:600">YouTube @dicadajumoreira</a>
-              </p>
-            </td>
-          </tr>
-        </table>
-      </td></tr>
-      ${DRAFT_FOOTER_HTML}
-    </table>
-  </td></tr>
-</table>`;
-
-// Rascunho da Mentoria pra LEADS FRIOS · primeiro contato. Diferente
-// do MENTORIA_INVITE_HTML (leads quentes) porque quem esta em base de
-// planilha nao conhece a Juliana — o e-mail comeca com apresentacao
-// e contextualiza por que a pessoa esta recebendo. Load configura o
-// filtro pra pular todos os quentes (onlyCold=true) e opcionalmente
-// so pros que nunca receberam (onlyNeverReceivedCold=true).
-const MENTORIA_COLD_SUBJECT = 'Mentoria Bastidores da Sindicatura · aplicações abertas pra Turma 01';
-const MENTORIA_COLD_HTML = `<table cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#F2EFE9;font-family:Georgia,'Bodoni Moda',serif">
-  <tr><td align="center" style="padding:32px 16px">
-    <table cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:560px;background:#F7F5F2">
-      <tr><td style="padding:32px 40px 18px;border-bottom:1px solid #E8E2D8">
-        <p style="margin:0;font-family:'Bodoni Moda',Georgia,serif;font-style:italic;font-size:20px;color:#1A1C29;letter-spacing:-.01em">Bastidores da Sindicatura</p>
-        <p style="margin:6px 0 0;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#B89579;font-weight:600">Mentoria · Turma 01 · 2027</p>
-      </td></tr>
-      <tr><td style="padding:40px">
-        <p style="margin:0 0 6px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#B89579;font-weight:700">Aplicações abertas</p>
-        <h1 style="font-family:'Bodoni Moda',Georgia,serif;font-weight:400;font-size:34px;line-height:1.05;margin:0 0 18px;color:#1A1C29">Deixa eu me <em>apresentar</em>.</h1>
-
-        <p style="font-size:16px;line-height:1.6;color:#1A1C29;margin:0 0 16px">
-          Sou <strong>Juliana Moreira</strong>, CEO da Sindicompany e da Condo Academy. Trinta anos no mercado condominial, mais de <strong>300 condomínios sob gestão</strong> hoje e <strong>+190 mil</strong> síndicos e gestores acompanham meu conteúdo diário no Instagram <a href="https://instagram.com/dicadajumoreira" style="color:#B89579">@dicadajumoreira</a>.
-        </p>
-
-        <p style="font-size:16px;line-height:1.6;color:#1A1C29;margin:0 0 24px">
-          Você provavelmente recebeu esse e-mail porque está numa base de contato do setor condominial. Se meu trabalho não te interessa, é só descadastrar no rodapé — sem ressentimento. Se te interessa, continua lendo.
-        </p>
-
-        <p style="font-family:'Bodoni Moda',Georgia,serif;font-style:italic;font-size:22px;color:#1A1C29;margin:32px 0 12px">O que é a Mentoria</p>
-
-        <p style="font-size:16px;line-height:1.6;color:#1A1C29;margin:0 0 16px">
-          A <strong>Turma 01 da Mentoria Bastidores da Sindicatura</strong> começa em <strong>março de 2027</strong>. Doze encontros on-line e ao vivo comigo, uma comunidade pequena que se conhece e um método estruturado pra <em>profissionalizar a gestão de vez</em>.
-        </p>
-
-        <p style="font-size:16px;line-height:1.6;color:#1A1C29;margin:0 0 16px">
-          É pra <strong>síndicos</strong> — moradores, profissionais, gestores condominiais, conselheiros. Todo mundo que decidiu parar de apagar incêndio e trabalhar com método.
-        </p>
-
-        <table cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:22px 0;background:#FBF8F2;border-left:3px solid #B89579">
-          <tr><td style="padding:18px 22px">
-            <p style="margin:0 0 10px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#B89579;font-weight:700">O que você recebe</p>
-            <p style="margin:0 0 6px;font-size:14px;line-height:1.6;color:#1A1C29">• <strong>12 aulas ao vivo</strong> no Microsoft Teams, terças às 07h30 (Brasília)</p>
-            <p style="margin:0 0 6px;font-size:14px;line-height:1.6;color:#1A1C29">• <strong>Todas as aulas gravadas</strong> e disponíveis na sua área de membros</p>
-            <p style="margin:0 0 6px;font-size:14px;line-height:1.6;color:#1A1C29">• <strong>Materiais exclusivos</strong> por aula (PDFs, planilhas, exercícios)</p>
-            <p style="margin:0 0 6px;font-size:14px;line-height:1.6;color:#1A1C29">• <strong>Comunidade fechada</strong> de síndicos</p>
-            <p style="margin:0 0 0;font-size:14px;line-height:1.6;color:#1A1C29">• <strong>Acesso vitalício</strong> ao conteúdo da turma</p>
-          </td></tr>
-        </table>
-
-        <p style="text-align:center;margin:36px 0 8px">
-          <a href="https://bastidoresdasindicatura.com.br/#contato" style="display:inline-block;background:#1A1C29;color:#F7F5F2;padding:18px 40px;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase">Quero conhecer a mentoria</a>
-        </p>
-        <p style="text-align:center;font-size:12px;line-height:1.6;color:#8a8881;margin:0 0 28px">
-          Preencher a aplicação leva ~3 minutos. Não é venda automática — conversamos antes de qualquer coisa.
-        </p>
-
-        <hr style="border:none;border-top:1px dashed #E8E2D8;margin:28px 0">
-
-        <p style="font-family:'Bodoni Moda',Georgia,serif;font-style:italic;font-size:18px;color:#1A1C29;margin:0 0 8px">Como funciona</p>
-        <ol style="margin:0 0 16px;padding-left:20px;font-size:14px;line-height:1.7;color:#1A1C29">
-          <li>Você faz a aplicação no formulário</li>
-          <li>Nossa equipe entra em contato pra uma conversa rápida</li>
-          <li>Confirmada a vaga, você recebe as instruções pra pagamento</li>
-          <li>Em março de 2027 começamos ao vivo</li>
-        </ol>
-
-        <p style="font-family:'Bodoni Moda',Georgia,serif;font-style:italic;font-size:18px;color:#B89579;margin:32px 0 0;text-align:center;line-height:1.4">
-          "Ninguém sai do 'apagando incêndio' sozinho.<br>Método e comunidade fazem a diferença."
-        </p>
-
-        <table cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-top:32px;padding-top:24px;border-top:1px solid #E8E2D8">
-          <tr>
-            <td width="90" valign="top" style="padding-right:18px;width:90px">
-              <img src="https://bastidoresdasindicatura.com.br/assets/ju-avatar.jpg" width="72" height="72" alt="Juliana Moreira" style="display:block;width:72px;height:72px;border-radius:50%;border:2px solid #B89579" />
-            </td>
-            <td valign="top">
-              <p style="margin:0;font-family:'Bodoni Moda',Georgia,serif;font-style:italic;font-size:20px;color:#1A1C29;line-height:1.2">Juliana Moreira</p>
-              <p style="margin:4px 0 0;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#8a8881;font-weight:600">CEO Sindicompany · Condo Academy</p>
-              <p style="margin:10px 0 0;font-size:12px;line-height:1.7;color:#8a8881">
-                <a href="https://instagram.com/dicadajumoreira" style="color:#B89579;text-decoration:none;font-weight:600">Instagram @dicadajumoreira</a><br>
-                <a href="https://youtube.com/@dicadajumoreira" style="color:#B89579;text-decoration:none;font-weight:600">YouTube @dicadajumoreira</a>
-              </p>
-            </td>
-          </tr>
-        </table>
-      </td></tr>
-      ${DRAFT_FOOTER_HTML}
-    </table>
-  </td></tr>
-</table>`;
-
-// Rascunho de conteudo/engajamento · avisa sobre nota fiscal em
-// condominios (mudanca regulatoria de 01/12/2026) e leva pra um
-// reel no Instagram. Formato leve: pergunta > video > convite pra
-// seguir. Serve tanto pra hot quanto pra cold. Nao eh venda.
-const NOVIDADE_NF_SUBJECT = 'Você já tá sabendo? Condomínios vão emitir nota fiscal a partir de 01/12/2026';
-const NOVIDADE_NF_INSTAGRAM_URL = 'https://www.instagram.com/reel/DbjBbF-xQ8d/?igsh=MzFna25ta3Q1YXUw';
-const NOVIDADE_NF_HTML = `<table cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#F2EFE9;font-family:Georgia,'Bodoni Moda',serif">
-  <tr><td align="center" style="padding:32px 16px">
-    <table cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:560px;background:#F7F5F2">
-      <tr><td style="padding:32px 40px 18px;border-bottom:1px solid #E8E2D8">
-        <p style="margin:0;font-family:'Bodoni Moda',Georgia,serif;font-style:italic;font-size:20px;color:#1A1C29;letter-spacing:-.01em">Bastidores da Sindicatura</p>
-        <p style="margin:6px 0 0;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#B89579;font-weight:600">Novidade regulatória · condomínios</p>
-      </td></tr>
-      <tr><td style="padding:40px">
-        <p style="margin:0 0 6px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#B89579;font-weight:700">A partir de 01/12/2026</p>
-        <h1 style="font-family:'Bodoni Moda',Georgia,serif;font-weight:400;font-size:34px;line-height:1.05;margin:0 0 18px;color:#1A1C29">Você já tá <em>sabendo</em>?</h1>
-
-        <p style="font-size:17px;line-height:1.6;color:#1A1C29;margin:0 0 16px">
-          A partir de <strong>01 de dezembro de 2026</strong>, condomínios vão precisar <strong>emitir nota fiscal</strong>. Muda a rotina do síndico, da administradora e da gestão como um todo.
-        </p>
-
-        <p style="font-size:16px;line-height:1.6;color:#1A1C29;margin:0 0 28px">
-          Gravei um vídeo rápido no meu Instagram explicando o que muda, o que você precisa organizar antes e onde a maioria vai se atrapalhar. Vale os 60 segundos.
-        </p>
-
-        <p style="text-align:center;margin:32px 0 12px">
-          <a href="${NOVIDADE_NF_INSTAGRAM_URL}" style="display:inline-block;background:#1A1C29;color:#F7F5F2;padding:18px 36px;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase">▶ Assistir no Instagram</a>
-        </p>
-        <p style="text-align:center;font-size:12px;line-height:1.6;color:#8a8881;margin:0 0 28px">
-          Abre direto no seu Instagram · reel de ~1 minuto
-        </p>
-
-        <hr style="border:none;border-top:1px dashed #E8E2D8;margin:32px 0">
-
-        <p style="font-family:'Bodoni Moda',Georgia,serif;font-style:italic;font-size:20px;color:#1A1C29;margin:0 0 12px;text-align:center">
-          Quer continuar por dentro?
-        </p>
-        <p style="font-size:15px;line-height:1.6;color:#1A1C29;margin:0 0 22px;text-align:center">
-          Publico conteúdo <strong>diário</strong> sobre viver e trabalhar em condomínios — novidades regulatórias, casos reais, checklists, decisões difíceis. Se te interessa, segue lá.
-        </p>
-
-        <p style="text-align:center;margin:0 0 8px">
-          <a href="https://instagram.com/dicadajumoreira" style="display:inline-block;background:transparent;color:#B89579;padding:14px 28px;text-decoration:none;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;border:1px solid #B89579">Seguir @dicadajumoreira</a>
-        </p>
-
-        <table cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-top:36px;padding-top:24px;border-top:1px solid #E8E2D8">
-          <tr>
-            <td width="90" valign="top" style="padding-right:18px;width:90px">
-              <img src="https://bastidoresdasindicatura.com.br/assets/ju-avatar.jpg" width="72" height="72" alt="Juliana Moreira" style="display:block;width:72px;height:72px;border-radius:50%;border:2px solid #B89579" />
-            </td>
-            <td valign="top">
-              <p style="margin:0;font-family:'Bodoni Moda',Georgia,serif;font-style:italic;font-size:20px;color:#1A1C29;line-height:1.2">Juliana Moreira</p>
-              <p style="margin:4px 0 0;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#8a8881;font-weight:600">CEO Sindicompany · Condo Academy</p>
-              <p style="margin:10px 0 0;font-size:12px;line-height:1.7;color:#8a8881">
-                <a href="https://instagram.com/dicadajumoreira" style="color:#B89579;text-decoration:none;font-weight:600">Instagram @dicadajumoreira</a><br>
-                <a href="https://youtube.com/@dicadajumoreira" style="color:#B89579;text-decoration:none;font-weight:600">YouTube @dicadajumoreira</a>
-              </p>
-            </td>
-          </tr>
-        </table>
-      </td></tr>
-      ${DRAFT_FOOTER_HTML}
-    </table>
-  </td></tr>
-</table>`;
+// Conteúdo, pra toda a base: a regra da nota fiscal no condomínio mudou em
+// dezembro de 2026 (Ato Conjunto RFB/CGIBS nº 12) e dispensou quem não é
+// contribuinte. Não é venda. Se a regra mudar de novo, este texto muda junto.
+const NOVIDADE_NF_SUBJECT = 'Seu condomínio vai emitir nota fiscal? Talvez não';
+const NOVIDADE_NF_HTML = emailBase({
+  previa: 'A regra mudou em dezembro, e quem vive das cotas ficou de fora.',
+  olho: 'Mudou a regra',
+  titulo: 'Nota fiscal no condomínio: antes de correr, leia isto',
+  corpo: `${emailP('No fim do ano passado circulou que todo condomínio ia ter que emitir nota fiscal do boleto. A regra mudou.')}
+        ${emailP('Em dezembro, a Receita Federal e o Comitê Gestor do IBS publicaram o Ato Conjunto nº 12/2026, que dispensou da nota o condomínio que não é contribuinte. Na prática, é o prédio que vive das cotas e não optou pelo regime regular dos impostos novos. A maioria, portanto.')}
+        ${emailP('Quem precisa olhar com calma é o condomínio que recebe de terceiros: antena no telhado, publicidade, aluguel de espaço. Se as cotas somam menos de 80% da receita total, a conversa muda.')}
+        ${emailLista('O que eu faria esta semana', [
+          'Somar quanto da receita vem das cotas e quanto vem de terceiros',
+          'Perguntar pra contabilidade se o condomínio está dispensado e pedir a resposta por escrito',
+          'Guardar as duas coisas na pasta da gestão',
+        ])}
+        ${emailP('As datas já mudaram mais de uma vez. Se mudarem de novo, eu conto no Instagram, em português de gente.')}
+        ${emailBotao(['Me acompanhar no Instagram', 'https://instagram.com/dicadajumoreira'])}`,
+});
 
 // Relatorio detalhado por motivo de filtragem. Mostra por categoria
 // quantos contatos foram excluidos antes do envio. Util pra auditar
@@ -5041,7 +5075,7 @@ const BroadcastBreakdown = ({breakdown}) => {
 
 const BroadcastPanel = ({onLogout, onBackToOverview, leadsAll, leadsLoading, leadsLoadInfo, onReloadLeads}) => {
   // Abre com o rascunho do material mais novo
-  const [subject, setSubject] = React.useState(MATERIAL_BROADCASTS[0].titulo);
+  const [subject, setSubject] = React.useState(MATERIAL_BROADCASTS[0].assunto);
   const [html, setHtml] = React.useState(() => buildMaterialHtml(MATERIAL_BROADCASTS[0]));
   const [excludeOrigens, setExcludeOrigens] = React.useState(() => new Set([MATERIAL_BROADCASTS[0].origem]));
   const [statusFilter, setStatusFilter] = React.useState(() => new Set()); // vazio = todos
@@ -5090,10 +5124,13 @@ const BroadcastPanel = ({onLogout, onBackToOverview, leadsAll, leadsLoading, lea
 
   // Carrega um rascunho de material no compositor
   const loadDraft = (m) => {
-    setSubject(`${m.titulo}`);
+    setSubject(m.assunto);
     setHtml(buildMaterialHtml(m));
     setExcludeOrigens(new Set([m.origem]));
     setStatusFilter(new Set());
+    setIncludeCold(false);
+    setOnlyNeverReceivedCold(false);
+    setOnlyCold(false);
     setResult(null);
     // Sobe a tela pro topo do compositor
     setTimeout(() => window.scrollTo({top: 0, behavior: 'smooth'}), 50);
@@ -5132,10 +5169,8 @@ const BroadcastPanel = ({onLogout, onBackToOverview, leadsAll, leadsLoading, lea
     setTimeout(() => window.scrollTo({top: 0, behavior: 'smooth'}), 50);
   };
 
-  // Rascunho de conteudo/engajamento — novidade da nota fiscal em
-  // condominios com CTA pro Instagram. Filtro pra TODA base (hot + cold),
-  // sem exclusoes especificas. Pode desmarcar frios se quiser mandar so
-  // pros quentes.
+  // Conteudo, sem venda: o que mudou na nota fiscal do condominio. Vai pra
+  // base inteira (quentes e frios). Da pra desmarcar os frios na tela.
   const loadNovidadeNFDraft = () => {
     setSubject(NOVIDADE_NF_SUBJECT);
     setHtml(NOVIDADE_NF_HTML);
@@ -5778,10 +5813,10 @@ const BroadcastPanel = ({onLogout, onBackToOverview, leadsAll, leadsLoading, lea
       <section className="ad-widget ad-bc-drafts">
         <header className="ad-widget-head">
           <span className="ad-widget-eyebrow">Rascunhos prontos</span>
-          <h2 className="ad-widget-title">Por material publicado</h2>
+          <h2 className="ad-widget-title">Escolha o e-mail</h2>
         </header>
         <p className="ad-bc-drafts-lead">
-          Cada material já publicado tem um rascunho pré-formatado. Clica em um deles pra carregar no compositor abaixo. O filtro já vem marcado pra excluir quem <em>já tem</em> o material, ou seja, só vai pros leads que ainda não receberam.
+          Clique em um cartão e ele abre no compositor aqui embaixo, com assunto, texto e filtro prontos. Nada é enviado nessa hora. Nos guias e no livro, o filtro já tira quem se cadastrou por aquele material.
         </p>
         <div className="ad-bc-drafts-grid">
           <button
@@ -5791,11 +5826,11 @@ const BroadcastPanel = ({onLogout, onBackToOverview, leadsAll, leadsLoading, lea
             style={{borderColor: '#d97757', background: 'rgba(217, 119, 87, 0.10)'}}
           >
             <div className="ad-bc-draft-head">
-              <span className="ad-bc-draft-eyebrow" style={{color: '#d97757', fontWeight: 800}}>Conteúdo · NOVIDADE REGULATÓRIA</span>
+              <span className="ad-bc-draft-eyebrow" style={{color: '#d97757', fontWeight: 800}}>Conteúdo · toda a base</span>
             </div>
-            <h3 className="ad-bc-draft-title">Nota fiscal em condomínios · 01/12/2026</h3>
+            <h3 className="ad-bc-draft-title">Nota fiscal no condomínio: o que mudou</h3>
             <p className="ad-bc-draft-meta">
-              Convite pra assistir o reel no Instagram + seguir @dicadajumoreira · Pra toda a base (hot + cold)
+              Sem venda. Explica quem ficou dispensado e convida pro Instagram. Confirme a regra com a contabilidade antes de enviar.
             </p>
           </button>
           <button
@@ -5805,11 +5840,11 @@ const BroadcastPanel = ({onLogout, onBackToOverview, leadsAll, leadsLoading, lea
             style={{borderColor: '#B89579', background: 'rgba(184, 149, 121, 0.10)'}}
           >
             <div className="ad-bc-draft-head">
-              <span className="ad-bc-draft-eyebrow" style={{color: '#B89579', fontWeight: 800}}>Mentoria · APLICAÇÃO · quentes</span>
+              <span className="ad-bc-draft-eyebrow" style={{color: '#B89579', fontWeight: 800}}>Mentoria · leads quentes</span>
             </div>
-            <h3 className="ad-bc-draft-title">Turma 01 · Aplicações abertas</h3>
+            <h3 className="ad-bc-draft-title">Convite pra primeira turma</h3>
             <p className="ad-bc-draft-meta">
-              Pra leads quentes (formulário do site) · Tom próximo "quero te ver dentro" · CTA leva pro formulário na home
+              Pra quem já se cadastrou no site, menos quem já comprou a Mentoria. O botão leva pro formulário de aplicação.
             </p>
           </button>
           <button
@@ -5819,11 +5854,11 @@ const BroadcastPanel = ({onLogout, onBackToOverview, leadsAll, leadsLoading, lea
             style={{borderColor: '#7BA8C9', background: 'rgba(123, 168, 201, 0.10)'}}
           >
             <div className="ad-bc-draft-head">
-              <span className="ad-bc-draft-eyebrow" style={{color: '#7BA8C9', fontWeight: 800}}>Mentoria · APLICAÇÃO · frios</span>
+              <span className="ad-bc-draft-eyebrow" style={{color: '#7BA8C9', fontWeight: 800}}>Mentoria · leads frios</span>
             </div>
-            <h3 className="ad-bc-draft-title">Primeiro contato · Turma 01</h3>
+            <h3 className="ad-bc-draft-title">Primeiro contato</h3>
             <p className="ad-bc-draft-meta">
-              Pra leads frios que nunca receberam · Começa apresentando a Juliana · Filtro "só frios · nunca receberam" já vem marcado
+              Começa com a sua apresentação. O filtro já vem marcado: só frios que nunca receberam nada.
             </p>
           </button>
           <button
@@ -5833,11 +5868,11 @@ const BroadcastPanel = ({onLogout, onBackToOverview, leadsAll, leadsLoading, lea
             style={{borderColor: '#819470', background: 'rgba(129, 148, 112, 0.08)'}}
           >
             <div className="ad-bc-draft-head">
-              <span className="ad-bc-draft-eyebrow" style={{color: '#819470', fontWeight: 800}}>Área de Membros · CONVITE</span>
+              <span className="ad-bc-draft-eyebrow" style={{color: '#819470', fontWeight: 800}}>Área de Membros · leads quentes</span>
             </div>
-            <h3 className="ad-bc-draft-title">Convite pra entrar na biblioteca</h3>
+            <h3 className="ad-bc-draft-title">Convite pra entrar na Área de Membros</h3>
             <p className="ad-bc-draft-meta">
-              {leadsAll ? `Pra todos os ${targets.funnel.uniqueEmails || '...'} leads quentes · CTA: Acessar minha biblioteca` : 'Carregando…'}
+              Mostra onde ficam os guias de cada pessoa e como criar a senha. A lista se atualiza sozinha.
             </p>
           </button>
           {MATERIAL_BROADCASTS.map((m) => (
@@ -5848,12 +5883,14 @@ const BroadcastPanel = ({onLogout, onBackToOverview, leadsAll, leadsLoading, lea
               onClick={() => loadDraft(m)}
             >
               <div className="ad-bc-draft-head">
-                <span className="ad-bc-draft-eyebrow">{m.eyebrow}</span>
+                <span className="ad-bc-draft-eyebrow">{m.olho}</span>
                 {sentOrigens.has(m.origem) && <span className="ad-bc-draft-badge">Já enviado</span>}
               </div>
               <h3 className="ad-bc-draft-title">{m.nome}</h3>
+              <p className="ad-bc-draft-meta">Assunto: {m.assunto}</p>
+              {m.aviso && <p className="ad-bc-draft-meta" style={{color: '#E39A80'}}>{m.aviso}</p>}
               <p className="ad-bc-draft-meta">
-                {leadsAll ? `${countNotHaving(m.origem)} leads sem o material` : 'Carregando…'}
+                {leadsAll ? `${countNotHaving(m.origem)} leads no filtro` : 'Carregando…'}
               </p>
             </button>
           ))}

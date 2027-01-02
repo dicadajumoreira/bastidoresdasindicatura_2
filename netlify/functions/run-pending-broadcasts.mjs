@@ -9,7 +9,7 @@
 import { getStore } from '@netlify/blobs';
 import { authSecret, verifyAdminRequest } from '../lib/auth-token.mjs';
 import { buildLeads } from '../lib/leads-index.mjs';
-import { withBroadcastFooter } from '../lib/broadcast-footer.mjs';
+import { withBroadcastFooter, personalize, primeiroNome } from '../lib/broadcast-footer.mjs';
 
 export const config = {
   path: ['/api/run-pending-broadcasts', '/.netlify/functions/run-pending-broadcasts'],
@@ -164,10 +164,9 @@ async function runBroadcast(schedule, leadsStore, historyStore, recipientsStore)
   for (let i = 0; i < targets.length; i++) {
     const t = targets[i];
     const sentAt = new Date().toISOString();
-    const firstName = String(t.rep.nome || '').trim().split(/\s+/)[0] || '';
     const primaryOrigem = t.origens[0];
     const vars = {
-      nome: firstName || 'aí',
+      nome: primeiroNome(t.rep.nome),
       email: t.email,
       material: MATERIAL_NAMES[primaryOrigem] || 'o material',
     };
@@ -233,13 +232,6 @@ async function sendOne(payload) {
     const t = await r.text().catch(() => '');
     throw new Error(`Resend ${r.status}: ${t.slice(0, 200)}`);
   }
-}
-
-function personalize(template, vars) {
-  return String(template == null ? '' : template).replace(/\{\{(\w+)\}\}/g, (_, k) => {
-    const v = vars[k];
-    return v == null ? '' : String(v);
-  });
 }
 
 function json(obj, status = 200) {

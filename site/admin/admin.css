@@ -2135,6 +2135,7 @@ input, textarea, select { font-family: inherit; font-size: inherit; color: inher
 }
 .ad-bc-draft-meta {
   font-size: 12px;
+  line-height: 1.45;
   color: rgba(247, 245, 242, 0.55);
   margin: 0;
 }

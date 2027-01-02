@@ -6,8 +6,9 @@
 //   import { withBroadcastFooter } from '../lib/broadcast-footer.mjs';
 //   const personalizedHtml = withBroadcastFooter(html, email, vars);
 //
-// O footer é APPENDED ao html da campanha. Substituições {{nome}} /
-// {{material}} continuam funcionando normalmente em personalize().
+// O rodapé entra no fim do e-mail, menos quando o texto já traz o próprio
+// link de descadastro ({{unsubscribe_url}}), como os rascunhos do painel.
+// Assim ninguém recebe dois rodapés, e nenhum e-mail sai sem o link.
 
 import { makeUnsubscribeUrl } from './email-resend.mjs';
 
@@ -41,14 +42,27 @@ const BROADCAST_FOOTER = `
 // do replace acontecer e o link sai vazio.
 export function withBroadcastFooter(html, recipientEmail, vars = {}) {
   const unsubUrl = makeUnsubscribeUrl(recipientEmail, 'broadcast') || '';
-  return personalize(html + BROADCAST_FOOTER, {...vars, unsubscribe_url: unsubUrl});
+  const corpo = String(html || '');
+  return personalize(corpo.includes('{{unsubscribe_url}}') ? corpo : corpo + BROADCAST_FOOTER, {...vars, unsubscribe_url: unsubUrl});
 }
 
+// Sem nome, a saudação fica só "Oi." em vez de chamar a pessoa de "aí".
 export function personalize(template, vars) {
-  return String(template == null ? '' : template).replace(/\{\{(\w+)\}\}/g, (_, k) => {
+  let texto = String(template == null ? '' : template);
+  if (!vars.nome) texto = texto.replace(/,\s*\{\{nome\}\}/g, '').replace(/\{\{nome\}\},\s*(\S)/g, (_, l) => l.toUpperCase());
+  return texto.replace(/\{\{(\w+)\}\}/g, (_, k) => {
     const v = vars[k];
     return v == null ? '' : String(v);
   });
+}
+
+// Primeiro nome pra saudação. Devolve vazio quando o que está no cadastro não é
+// nome de gente (e-mail, número, nome de prédio ou cargo).
+export function primeiroNome(nome) {
+  const p = String(nome || '').trim().split(/\s+/)[0] || '';
+  if (!/^[\p{L}'-]{2,}$/u.test(p)) return '';
+  if (/^(condom[ií]nio|edif[ií]cio|residencial|administradora?|s[ií]ndic[oa]|portaria|contato|dra?|sra?|dona?)$/i.test(p)) return '';
+  return p === p.toUpperCase() || p === p.toLowerCase() ? p[0].toUpperCase() + p.slice(1).toLowerCase() : p;
 }
 
 export { BROADCAST_FOOTER };
