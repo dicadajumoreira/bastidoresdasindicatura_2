@@ -267,6 +267,10 @@ A partir de dez/2026, os PDFs que a Biblioteca Premium vende vivem em `site/vaul
 
 ## Stripe (pagamento da Mentoria)
 
+**A conta da Stripe é a da Condo Academy LTDA** (desde jan/2027), que também recebe as vendas do condo.academy. Nunca alterar nem apagar o que é de lá: o que é do Bastidores tem `metadata.bastidores` no produto e `lookup_key` começando com `bastidores_` no preço. A página de pagamento leva nome, cores e logo do Bastidores (`MARCA`, em `netlify/lib/stripe-checkout.mjs`, com `site/assets/logo-pagamento.png`), e a fatura do cartão leva `BASTIDORES` depois do prefixo da conta.
+
+Trocar de conta de novo: recriar produtos, preços, aviso e portal, atualizar os oito `STRIPE_PRICE_*` e a `STRIPE_SECRET_KEY` na Netlify e publicar. As variáveis só valem na publicação seguinte.
+
 Pagamento integrado via Stripe Checkout. Páginas:
 - `/comprar-experience/` · 12 aulas grupo · R$ 4.997 cartão ou R$ 4.497,30 Pix (10% off)
 - `/comprar-executive/` · 12 grupo + 2 particulares · R$ 8.997 cartão ou R$ 8.097,30 Pix (10% off)

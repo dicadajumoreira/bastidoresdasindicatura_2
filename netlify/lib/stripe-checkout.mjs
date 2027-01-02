@@ -1,5 +1,17 @@
 // Lib compartilhada · o que todos os checkouts têm em comum.
 
+// A conta da Stripe é da Condo Academy. A página de pagamento e a fatura do
+// cartão levam o nome do Bastidores, pra quem compra reconhecer.
+const SITE = 'https://bastidoresdasindicatura.com.br';
+const MARCA = {
+  display_name: 'Bastidores da Sindicatura',
+  logo: {type: 'url', url: `${SITE}/assets/logo-pagamento.png`},
+  icon: {type: 'url', url: `${SITE}/favicon-512.png`},
+  background_color: '#F7F5F2',
+  button_color: '#1A1C29',
+};
+const NOME_NA_FATURA = 'BASTIDORES';
+
 const VALIDADE = 5 * 60 * 1000;
 let guardado = null; // {em, formas}
 
@@ -31,9 +43,13 @@ export async function criarSessao(stripe, metodo, pagador, params) {
   const base = {
     mode: 'payment',
     locale: 'pt-BR',
+    branding_settings: MARCA,
     ...params,
     payment_method_types: [metodo],
   };
+  if (metodo === 'card') {
+    base.payment_intent_data = {...params.payment_intent_data, statement_descriptor_suffix: NOME_NA_FATURA};
+  }
   const novoCliente = {customer_email: pagador.email, customer_creation: 'always'};
   let cliente = pagador.customer ? {customer: pagador.customer} : novoCliente;
   let parcelas = metodo === 'card' ? {payment_method_options: {card: {installments: {enabled: true}}}} : {};
