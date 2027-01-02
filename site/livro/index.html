@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>O Condomínio Mais Feliz da Terra · Livro da Ju Moreira</title>
+  <meta name="description" content="O que trinta viagens a Orlando me ensinaram sobre gente, prédios e o ofício de cuidar. Livro digital da Juliana Moreira, por R$ 39,90." />
+  <link rel="canonical" href="https://bastidoresdasindicatura.com.br/livro/" />
+  <meta name="robots" content="index, follow" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+  <meta property="og:type" content="book" />
+  <meta property="og:url" content="https://bastidoresdasindicatura.com.br/livro/" />
+  <meta property="og:title" content="O Condomínio Mais Feliz da Terra · Livro da Ju Moreira" />
+  <meta property="og:description" content="O que trinta viagens a Orlando me ensinaram sobre gente, prédios e o ofício de cuidar." />
+  <meta property="og:image" content="https://bastidoresdasindicatura.com.br/assets/og/og-livro.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Capa do livro O Condomínio Mais Feliz da Terra, de Juliana Moreira" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Book",
+    "name": "O Condomínio Mais Feliz da Terra",
+    "alternativeHeadline": "O que trinta viagens a Orlando me ensinaram sobre gente, prédios e o ofício de cuidar",
+    "author": {"@type": "Person", "name": "Juliana Moreira"},
+    "inLanguage": "pt-BR",
+    "bookFormat": "https://schema.org/EBook",
+    "numberOfPages": 157,
+    "image": "https://bastidoresdasindicatura.com.br/assets/livro/capa-400.jpg",
+    "url": "https://bastidoresdasindicatura.com.br/livro/",
+    "offers": {"@type": "Offer", "price": "39.90", "priceCurrency": "BRL", "availability": "https://schema.org/InStock", "url": "https://bastidoresdasindicatura.com.br/livro/"}
+  }
+  </script>
+
+  <link rel="stylesheet" href="../tokens.css" />
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --sand-deep: #8A6445; --papel: #EFEAE1; --lado: max(40px, calc((100vw - 1160px) / 2)); }
+    body {
+      background: var(--offwhite);
+      color: var(--onix);
+      font-family: var(--font-sans);
+      font-size: 17px; line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; }
+
+    .lv-titulo {
+      font-family: var(--font-display);
+      font-weight: 400; font-style: italic;
+      font-size: clamp(34px, 4.6vw, 58px);
+      line-height: 1.06; letter-spacing: -0.01em;
+      text-wrap: balance;
+    }
+    .lv-titulo em { font-style: normal; color: var(--sand-deep); }
+    .lv-bt {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 56px; padding: 0 30px;
+      background: var(--sand); color: var(--onix);
+      border: 1px solid var(--sand);
+      font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer;
+      transition: background .25s, border-color .25s;
+    }
+    .lv-bt:hover:not(:disabled) { background: var(--offwhite); border-color: var(--offwhite); }
+    .lv-bt.is-linha { background: transparent; color: var(--offwhite); border-color: rgba(218,189,169,.5); }
+    .lv-bt.is-linha:hover { background: transparent; border-color: var(--offwhite); }
+    .lv-bt.is-escuro { width: 100%; background: var(--onix); border-color: var(--onix); color: var(--offwhite); }
+    .lv-bt.is-escuro:hover:not(:disabled) { background: var(--sand-deep); border-color: var(--sand-deep); }
+    .lv-bt:disabled { opacity: .55; cursor: default; }
+
+    /* === Abertura === */
+    .lv-hero {
+      position: relative; overflow: hidden;
+      display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 56px; align-items: center;
+      min-height: min(760px, calc(100vh - var(--nav)));
+      padding: 72px var(--lado) 88px;
+      background: radial-gradient(42% 62% at 76% 50%, rgba(218,189,169,.22), transparent 72%), var(--onix);
+      color: var(--offwhite);
+    }
+    .lv-hero h1 {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(46px, 6.6vw, 92px);
+      line-height: .98; letter-spacing: -0.02em;
+      margin: 0 0 26px;
+      text-wrap: balance;
+    }
+    .lv-hero h1 em { font-style: italic; color: var(--sand); }
+    .lv-hero-autora { font-size: 15px; font-weight: 600; color: var(--sand); margin-bottom: 22px; }
+    .lv-hero-sub { font-size: 20px; line-height: 1.5; max-width: 480px; color: rgba(247,245,242,.84); margin-bottom: 36px; text-wrap: pretty; }
+    .lv-hero-acoes { display: flex; flex-wrap: wrap; gap: 14px; }
+    .lv-hero-nota { margin-top: 22px; font-size: 14px; color: rgba(247,245,242,.66); }
+    .lv-hero-texto > * { animation: bs-sobe 1.6s var(--calma) both; }
+    .lv-hero-texto > :nth-child(2) { animation-delay: .2s; }
+    .lv-hero-texto > :nth-child(3) { animation-delay: .5s; }
+    .lv-hero-texto > :nth-child(4) { animation-delay: .75s; }
+    .lv-hero-texto > :nth-child(5) { animation-delay: .9s; }
+
+    /* O livro em pé, com a lombada de folhas aparecendo. */
+    .lv-palco { display: grid; place-items: center; perspective: 1500px; animation: bs-cartao 2s .3s var(--calma) both; }
+    .lv-livro {
+      position: relative; width: min(340px, 74%);
+      transform-style: preserve-3d;
+      transform: rotateY(calc(-26deg + var(--ty, 0deg))) rotateX(calc(3deg + var(--tx, 0deg)));
+      transition: transform 1.4s var(--suave);
+    }
+    .lv-livro img { width: 100%; height: auto; border-radius: 2px 4px 4px 2px; box-shadow: -26px 34px 60px -14px rgba(0,0,0,.75); }
+    .lv-livro::before {
+      content: ''; position: absolute; top: 4px; bottom: 4px; left: calc(100% - 3px); width: 38px;
+      transform: rotateY(90deg); transform-origin: 0 50%;
+      background: repeating-linear-gradient(90deg, #F4EFE6 0 1px, #D3CBBB 1px 2px);
+    }
+
+    /* === A ideia === */
+    .lv-ideia {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 72px; align-items: start;
+      padding: 112px var(--lado);
+    }
+    .lv-ideia p + p { margin-top: 20px; }
+    .lv-ideia .lv-titulo { margin-bottom: 32px; }
+    .lv-ideia blockquote {
+      font-family: var(--font-display); font-style: italic;
+      font-size: clamp(25px, 2.7vw, 34px); line-height: 1.34;
+      padding-left: 34px; border-left: 1px solid var(--sand-deep);
+      text-wrap: pretty;
+    }
+
+    /* === Trecho === */
+    .lv-trecho { background: var(--papel); padding: 104px 40px; }
+    .lv-folha { max-width: 660px; margin: 0 auto; }
+    .lv-folha .lv-titulo { margin-bottom: 36px; }
+    .lv-folha p { font-size: 18px; line-height: 1.78; margin-bottom: 20px; text-wrap: pretty; }
+    .lv-folha .lv-inicio::first-letter {
+      float: left; font-family: var(--font-display); font-size: 76px; line-height: .8;
+      padding: 7px 12px 0 0; color: var(--sand-deep);
+    }
+    .lv-folha .lv-fala { font-family: var(--font-display); font-style: italic; font-size: clamp(27px, 3.6vw, 38px); line-height: 1.25; margin: 34px 0; }
+    .lv-folha .lv-fonte { margin: 34px 0 0; font-size: 14px; color: var(--graphite); }
+
+    /* === Frases que fecham os capítulos === */
+    .lv-chaves { background: var(--onix-deep); color: var(--offwhite); padding: 112px var(--lado) 120px; }
+    .lv-chaves .lv-titulo em { color: var(--sand); }
+    .lv-chaves-lead { max-width: 580px; margin: 22px 0 60px; color: rgba(247,245,242,.78); }
+    .lv-chaves ul { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 72px; }
+    .lv-chave { padding: 32px 0 36px; border-top: 1px solid rgba(218,189,169,.26); }
+    .lv-chave span { display: block; font-size: 14px; color: var(--sand); margin-bottom: 12px; }
+    .lv-chave p { font-family: var(--font-display); font-style: italic; font-size: clamp(22px, 2.3vw, 29px); line-height: 1.3; text-wrap: pretty; }
+
+    /* === Compra === */
+    .lv-compra {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); gap: 80px; align-items: start;
+      padding: 112px var(--lado);
+    }
+    .lv-leva { list-style: none; margin: 32px 0 36px; }
+    .lv-leva li { position: relative; padding: 14px 0 14px 30px; border-bottom: 1px solid #E3DCCF; }
+    .lv-leva li::before {
+      content: ''; position: absolute; left: 2px; top: 23px; width: 11px; height: 6px;
+      border-left: 2px solid var(--sand-deep); border-bottom: 2px solid var(--sand-deep); transform: rotate(-45deg);
+    }
+    .lv-garantia { font-size: 15px; color: var(--graphite); }
+    .lv-caixa { background: #fff; border: 1px solid #E3DCCF; padding: 34px 34px 30px; }
+    .lv-caixa-topo { display: flex; gap: 20px; align-items: center; padding-bottom: 24px; margin-bottom: 24px; border-bottom: 1px solid #E8E2D8; }
+    .lv-caixa-topo img { width: 74px; height: auto; flex: none; box-shadow: 0 10px 20px -8px rgba(26,28,41,.5); }
+    .lv-caixa-topo b { display: block; font-weight: 600; font-size: 15px; line-height: 1.35; }
+    .lv-preco { font-family: var(--font-display); font-size: 42px; line-height: 1.15; white-space: nowrap; }
+    .lv-caixa label { display: block; margin-bottom: 16px; }
+    .lv-rotulo { display: block; font-size: 14px; font-weight: 600; margin-bottom: 7px; }
+    .lv-caixa input {
+      width: 100%; min-height: 50px; padding: 0 14px;
+      font-size: 16px; color: var(--onix); background: #fff; border: 1px solid #CFC8BC; border-radius: 0;
+    }
+    .lv-caixa input:focus { outline: 2px solid var(--sand-deep); outline-offset: -1px; }
+    .lv-meios { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 22px 0 18px; }
+    .lv-meio { min-height: 50px; background: transparent; border: 1px solid #CFC8BC; color: var(--onix); font-size: 15px; font-weight: 600; cursor: pointer; }
+    .lv-meio.is-on { border-color: var(--onix); box-shadow: inset 0 0 0 1px var(--onix); }
+    .lv-erro { margin-top: 14px; padding: 12px 14px; background: #fdf1f2; color: #a72f3b; font-size: 14px; line-height: 1.5; }
+    .lv-micro { margin-top: 16px; font-size: 13px; line-height: 1.55; color: var(--graphite); }
+    .lv-micro a { color: var(--sand-deep); }
+    .lv-aviso { padding: 20px 22px; background: #FBF6F1; border: 1px solid var(--sand); font-size: 15px; }
+    .lv-aviso strong { display: block; font-family: var(--font-display); font-weight: 400; font-style: italic; font-size: 23px; line-height: 1.25; margin-bottom: 6px; }
+    .lv-conta { margin-bottom: 20px; font-size: 16px; }
+
+    /* === Dúvidas === */
+    .lv-duvidas { max-width: 900px; margin: 0 auto; padding: 0 40px 112px; }
+    .lv-duvidas .lv-titulo { margin-bottom: 28px; }
+    .lv-duvidas details { border-bottom: 1px solid #E3DCCF; interpolate-size: allow-keywords; }
+    .lv-duvidas summary {
+      display: flex; justify-content: space-between; align-items: center; gap: 24px;
+      padding: 24px 0; font-size: 18px; font-weight: 600; line-height: 1.35; cursor: pointer; list-style: none;
+    }
+    .lv-duvidas summary::-webkit-details-marker { display: none; }
+    .lv-duvidas summary::after {
+      content: ''; flex: none; width: 17px; height: 17px;
+      background: linear-gradient(var(--sand-deep), var(--sand-deep)) center / 17px 1.5px no-repeat, linear-gradient(var(--sand-deep), var(--sand-deep)) center / 1.5px 17px no-repeat;
+      transition: transform .5s var(--suave);
+    }
+    .lv-duvidas details[open] summary::after { transform: rotate(135deg); }
+    .lv-duvidas details::details-content { height: 0; overflow: clip; transition: height .7s var(--suave), content-visibility .7s allow-discrete; }
+    .lv-duvidas details[open]::details-content { height: auto; }
+    .lv-duvidas details > p { padding: 0 40px 28px 0; color: var(--graphite); }
+
+    .lv-pe { border-top: 1px solid #E3DCCF; padding: 44px 40px; text-align: center; font-size: 13px; line-height: 1.6; color: var(--graphite); }
+    .lv-pe p { max-width: 720px; margin: 0 auto 10px; }
+    .lv-pe a { color: var(--sand-deep); }
+
+    @media (max-width: 960px) {
+      :root { --lado: 24px; }
+      .lv-hero { grid-template-columns: minmax(0, 1fr); gap: 52px; padding-top: 52px; padding-bottom: 72px; min-height: 0; }
+      .lv-livro { width: 236px; }
+      .lv-ideia, .lv-compra { grid-template-columns: minmax(0, 1fr); gap: 48px; padding-top: 76px; padding-bottom: 76px; }
+      .lv-caixa { order: -1; }
+      .lv-compra { padding-top: 40px; }
+      .lv-trecho { padding: 76px 24px; }
+      .lv-chaves { padding-top: 76px; padding-bottom: 80px; }
+      .lv-chaves-lead { margin-bottom: 40px; }
+      .lv-duvidas { padding: 0 24px 80px; }
+      .lv-duvidas details > p { padding-right: 0; }
+    }
+    @media (max-width: 720px) {
+      .lv-chaves ul { grid-template-columns: minmax(0, 1fr); }
+      .lv-hero-acoes .lv-bt { width: 100%; }
+      .lv-hero-sub { font-size: 18px; }
+      .lv-ideia blockquote { padding-left: 22px; }
+      .lv-caixa { padding: 26px 20px 24px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .lv-hero-texto > *, .lv-palco { animation: none; }
+      .lv-livro { transition: none; }
+    }
+  </style>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" crossorigin></script>
+
+  <script defer data-domain="bastidoresdasindicatura.com.br" src="https://plausible.io/js/script.js"></script>
+  <link rel="stylesheet" href="/bs-visual.css" />
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    // O valor cobrado vem da Stripe. Mudou lá, muda aqui, nos dados lá em cima
+    // e em COMPRAS, na Área de Membros.
+    const PRECO = 'R$\u00a039,90';
+
+    // Frases que fecham os capítulos, como estão no livro.
+    const CHAVES = [
+      ['Capítulo 3: O papel no chão', 'A frase mais destrutiva do trabalho coletivo é "isso não é minha função".'],
+      ['Capítulo 4: A fila também é atração', 'O morador não se desespera pela demora. Ele se desespera pelo escuro.'],
+      ['Capítulo 6: Segurança acima da magia', 'A conta da segurança parece desperdício todos os dias, menos num.'],
+      ['Capítulo 11: Fogos às nove, todo dia', 'Evento diverte. Ritual diz quem a gente é.'],
+      ['Capítulo 13: A magia custa caro (e todo mundo paga sorrindo)', 'Ninguém precisa achar o condomínio barato. Precisa achar justo.'],
+      ['Capítulo 21: A assembleia é o show', 'A assembleia pode ser o ringue ou pode ser o desfile. A escolha não custa dinheiro. Custa intenção.'],
+    ];
+
+    const DUVIDAS = [
+      ['É livro físico ou digital?', 'Digital, em PDF. Você lê no celular, no tablet ou no computador e pode guardar o arquivo.'],
+      ['Como eu recebo?', 'Assim que o pagamento é aprovado, sai um e-mail com o link pra criar a sua senha. O livro fica na sua conta, na Área de Membros, e não tem prazo pra terminar.'],
+      ['Ele vem junto com a Biblioteca ou com a Mentoria?', 'Não. Os planos são dos guias, dos encontros e das aulas. O livro é vendido à parte, pra quem tem plano e pra quem não tem.'],
+      ['Preciso ser síndico pra ler?', 'Não precisa. Se você é síndico, leia com caneta. Se é morador, leia com carinho pelo seu prédio. Se é da equipe de algum condomínio, este livro é, antes de todos, seu.'],
+      ['E se eu não gostar?', 'Você tem 7 dias pra pedir o dinheiro de volta. Escreva pra contato@dicadajumoreira.com.br e eu devolvo tudo.'],
+      ['O livro tem ligação com os parques que aparecem nele?', 'Nenhuma. É uma obra independente, escrita a partir das minhas viagens. Não tem patrocínio nem autorização das empresas citadas, e as marcas aparecem só como referência.'],
+    ];
+
+    const App = () => {
+      const [data, setData] = React.useState(() => {
+        const vazio = {nome: '', email: '', whatsapp: ''};
+        try {
+          const salvo = JSON.parse(localStorage.getItem('bs-lead') || '{}');
+          return {...vazio, ...Object.fromEntries(Object.entries(salvo).filter(([k]) => k in vazio))};
+        } catch { return vazio; }
+      });
+      const [membro, setMembro] = React.useState(false);
+      const [formas, setFormas] = React.useState({vendas: true, pix: false});
+      const [metodo, setMetodo] = React.useState('card');
+      const [busy, setBusy] = React.useState(false);
+      const [erro, setErro] = React.useState('');
+
+      React.useEffect(() => {
+        // Quem está com a conta aberta compra por dentro, sem digitar nada.
+        try {
+          const s = JSON.parse(localStorage.getItem('bs-membros-token') || 'null');
+          setMembro(!!(s && s.email && s.exp && Date.now() < s.exp));
+        } catch {}
+        fetch('/api/formas-pagamento').then((r) => r.json()).then((d) => {
+          setFormas({vendas: d.vendas !== false, pix: !!d.pix});
+          if (d.pix) setMetodo('pix');
+        }).catch(() => {});
+        // Voltou da Stripe pelo botão do navegador: libera o botão de novo.
+        const voltou = (e) => { if (e.persisted) setBusy(false); };
+        window.addEventListener('pageshow', voltou);
+        return () => window.removeEventListener('pageshow', voltou);
+      }, []);
+
+      const campo = (nome, rotulo, extra) => (
+        <label>
+          <span className="lv-rotulo">{rotulo}</span>
+          <input required name={nome} value={data[nome]} onChange={(e) => setData((d) => ({...d, [nome]: e.target.value}))} {...extra} />
+        </label>
+      );
+
+      const comprar = async (e) => {
+        e.preventDefault();
+        setBusy(true);
+        setErro('');
+        try {
+          const antes = JSON.parse(localStorage.getItem('bs-lead') || '{}');
+          localStorage.setItem('bs-lead', JSON.stringify({...antes, ...data}));
+        } catch {}
+        try {
+          const res = await fetch('/api/livro', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({...data, metodo}),
+          });
+          const body = await res.json().catch(() => ({}));
+          if (!res.ok || !body.url) throw new Error(body.error || 'Não consegui abrir o pagamento. Tente de novo em um minuto.');
+          window.location.href = body.url;
+        } catch (err) {
+          setErro(err instanceof TypeError ? 'Sem conexão. Confira sua internet e tente de novo.' : err.message);
+          setBusy(false);
+        }
+      };
+
+      return (
+        <main>
+          <section className="lv-hero">
+            <div className="lv-hero-texto">
+              <p className="lv-hero-autora">Um livro de Juliana Moreira</p>
+              <h1>O Condomínio Mais <em>Feliz</em> da Terra</h1>
+              <p className="lv-hero-sub">O que trinta viagens a Orlando me ensinaram sobre gente, prédios e o ofício de cuidar.</p>
+              <div className="lv-hero-acoes">
+                <a className="lv-bt" href="#comprar">Comprar por {PRECO}</a>
+                <a className="lv-bt is-linha" href="#trecho">Ler um trecho</a>
+              </div>
+              <p className="lv-hero-nota">Livro digital em PDF, com 157 páginas. Fica na sua conta, sem prazo.</p>
+            </div>
+            <div className="lv-palco">
+              <div className="lv-livro">
+                <img src="/assets/livro/capa-800.webp" width="800" height="1280" alt="Capa do livro: um castelo desenhado dentro de um balão, preso à portaria de um condomínio" />
+              </div>
+            </div>
+          </section>
+
+          <section className="lv-ideia">
+            <div>
+              <h2 className="lv-titulo">Os dois lugares são <em>o mesmo lugar.</em></h2>
+              <p>Em algum momento dessas idas, entre uma assembleia tensa em São Paulo e um desfile na Flórida, caiu a ficha. O parque tem portaria, manutenção, regra de convivência, gente reclamando do preço e gente chorando de emoção no mesmo metro quadrado. Igualzinho a prédio.</p>
+              <p>Cada capítulo parte de uma cena que eu vivi lá e vai parar num prédio brasileiro, de taxa apertada e elevador temperamental. As histórias de condomínio são reais, ou quase: troquei nomes e detalhes pra proteger os inocentes. E os culpados também.</p>
+            </div>
+            <blockquote className="lv-bloco">Não é um livro técnico. É um caderno de viagem de uma síndica que foi trinta vezes ao reino da fantasia e voltou sempre para o reino da realidade, tentando contrabandear um pouco de mágica na mala.</blockquote>
+          </section>
+
+          <section className="lv-trecho" id="trecho">
+            <div className="lv-folha">
+              <h2 className="lv-titulo">O porteiro que <em>ninguém avisou</em></h2>
+              <p className="lv-inicio">Num dos condomínios que administro, tinha um porteiro que os moradores chamavam de mal-humorado. Nas reuniões, o nome dele aparecia como problema, sempre no mesmo formato: "não dá bom dia", "atende seco", "parece que está de mal com a vida". Chegou a circular abaixo-assinado pedindo a troca dele de turno, que é a forma condominial de pedir o exílio.</p>
+              <p>Antes de decidir qualquer coisa, fui conversar. [...]</p>
+              <p>A conversa que tivemos foi mais ou menos assim: você é a primeira pessoa que oitenta famílias veem todos os dias. Se você der bom dia olhando no olho, você muda a manhã delas. Isso não está no seu contrato, mas é a parte mais poderosa do seu trabalho.</p>
+              <p>Ele ficou em silêncio um tempo comprido, mexendo no caderno de protocolo. Depois disse uma coisa que eu não esqueci, e que carrego como resumo de tudo que este capítulo defende:</p>
+              <p className="lv-fala">"Ninguém nunca me falou que eu fazia parte."</p>
+              <p>Vinte e tantos anos de carreira. Três prédios. E ninguém tinha falado.</p>
+              <p className="lv-fonte">Trecho do capítulo 1, "Todo mundo é do elenco". O que aconteceu com ele seis meses depois está no livro.</p>
+            </div>
+          </section>
+
+          <section className="lv-chaves">
+            <h2 className="lv-titulo">Uma frase pra <em>levar na próxima reunião</em></h2>
+            <p className="lv-chaves-lead">São 23 capítulos, e cada um fecha com uma chave de ouro: a frase que eu gostaria que sobrevivesse na sua memória quando todo o resto se apagar.</p>
+            <ul>
+              {CHAVES.map(([capitulo, frase]) => (
+                <li key={capitulo} className="lv-chave"><span>{capitulo}</span><p>{frase}</p></li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="lv-compra" id="comprar">
+            <div>
+              <h2 className="lv-titulo">O livro inteiro, <em>na sua conta</em></h2>
+              <ul className="lv-leva">
+                <li>157 páginas em PDF, pra ler no celular, no tablet ou no computador</li>
+                <li>Prólogo, 23 capítulos e epílogo, com histórias de parque e de prédio</li>
+                <li>O mapa do parque: cada princípio traduzido pro condomínio, pra achar o argumento certo no meio da reunião do conselho</li>
+                <li>Sem prazo: o livro continua seu</li>
+              </ul>
+              <p className="lv-garantia">Não gostou? Em até 7 dias eu devolvo tudo.</p>
+            </div>
+
+            <div className="lv-caixa">
+              <div className="lv-caixa-topo">
+                <img src="/assets/livro/capa-400.jpg" width="400" height="640" alt="" loading="lazy" />
+                <div>
+                  <b>O Condomínio Mais Feliz da Terra</b>
+                  <span className="lv-preco">{PRECO}</span>
+                </div>
+              </div>
+
+              {!formas.vendas ? (
+                <p className="lv-aviso" role="status">
+                  <strong>As vendas abrem em breve.</strong>
+                  Falta só liberar o pagamento <span style={{whiteSpace: 'nowrap'}}>on-line.</span> Assim que abrir, você compra por aqui mesmo.
+                </p>
+              ) : membro ? (
+                <>
+                  <p className="lv-conta">Você está com a conta aberta. Compre por lá, sem preencher nada, e o livro aparece na hora.</p>
+                  <a className="lv-bt is-escuro" href="/membros/?comprar=livro">Comprar na minha conta</a>
+                </>
+              ) : (
+                <form onSubmit={comprar}>
+                  {campo('nome', 'Nome completo', {type: 'text', autoComplete: 'name'})}
+                  {campo('email', 'E-mail', {type: 'email', autoComplete: 'email', placeholder: 'É por ele que o livro chega'})}
+                  {campo('whatsapp', 'WhatsApp', {type: 'tel', autoComplete: 'tel', placeholder: '(11) 99999-9999'})}
+                  {formas.pix && (
+                    <div className="lv-meios" role="group" aria-label="Forma de pagamento">
+                      <button type="button" className={'lv-meio' + (metodo === 'pix' ? ' is-on' : '')} aria-pressed={metodo === 'pix'} onClick={() => setMetodo('pix')}>Pix</button>
+                      <button type="button" className={'lv-meio' + (metodo === 'card' ? ' is-on' : '')} aria-pressed={metodo === 'card'} onClick={() => setMetodo('card')}>Cartão</button>
+                    </div>
+                  )}
+                  <button type="submit" className="lv-bt is-escuro" disabled={busy}>{busy ? 'Abrindo o pagamento...' : `Comprar por ${PRECO}`}</button>
+                  {erro && <p className="lv-erro" role="alert">{erro}</p>}
+                  <p className="lv-micro">
+                    Ao comprar você aceita a <a href="/politica-de-privacidade/">política de privacidade</a>. O pagamento é na página segura da Stripe.
+                  </p>
+                </form>
+              )}
+            </div>
+          </section>
+
+          <section className="lv-duvidas">
+            <h2 className="lv-titulo">Antes de <em>comprar</em></h2>
+            {DUVIDAS.map(([q, a]) => (
+              <details key={q} name="duvidas"><summary>{q}</summary><p>{a}</p></details>
+            ))}
+          </section>
+
+          <footer className="lv-pe">
+            <p>Obra independente, sem patrocínio, autorização ou vínculo com as empresas citadas no livro. As marcas pertencem aos seus donos.</p>
+            <p>
+              <a href="/">Bastidores da Sindicatura</a>{' · '}<a href="/politica-de-privacidade/">Política de privacidade</a>{' · '}
+              Dados controlados por HubStation · CNPJ 32.932.966/0001-53
+            </p>
+          </footer>
+        </main>
+      );
+    };
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+
+  <script src="/bs-members-link.js" defer></script>
+  <script src="/bs-motion.js" defer></script>
+</body>
+</html>

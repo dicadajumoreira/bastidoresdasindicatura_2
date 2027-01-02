@@ -6,15 +6,16 @@
 // O que cai é o que aquela compra deu. Outra compra e o que foi liberado no
 // painel continuam (a conta está em refazerAcesso, de premium-access.mjs):
 //   - devolveu o upgrade: volta pro Básico, ou pra Experience;
-//   - devolveu a Mentoria: sai da Mentoria e do Plus que vinha com ela.
+//   - devolveu a Mentoria: sai da Mentoria e do Plus que vinha com ela;
+//   - devolveu o livro: fecha o livro, e só ele.
 //
 // Pode rodar de novo com a mesma cobrança: o resultado é o mesmo.
 
 import { getStore } from '@netlify/blobs';
-import { refazerAcesso } from './premium-access.mjs';
+import { refazerAcesso, daMentoria } from './premium-access.mjs';
 import { acessoDe, cadastrosDe, chaveDe, gravarAcesso, lista, principal } from './acesso-do-membro.mjs';
 
-const daMentoria = (p) => p.produto !== 'premium-biblioteca';
+export const vendaDaqui = (meta) => ['premium-biblioteca', 'livro'].includes(meta.produto) || meta.origem === 'mentoria-paga';
 
 export async function registrarReembolso(stripe, chargeId) {
   const cobranca = await stripe.charges.retrieve(chargeId);
@@ -23,7 +24,7 @@ export async function registrarReembolso(stripe, chargeId) {
   const {data: [sessao]} = await stripe.checkout.sessions.list({payment_intent: cobranca.payment_intent, limit: 1});
   const meta = (sessao && sessao.metadata) || {};
   // A conta da Stripe pode receber outras vendas.
-  if (meta.produto !== 'premium-biblioteca' && meta.origem !== 'mentoria-paga') return;
+  if (!vendaDaqui(meta)) return;
 
   const store = getStore({name: 'leads', consistency: 'strong'});
   const venda = await store.get(`stripe:${sessao.id}`, {type: 'json'});
@@ -49,17 +50,21 @@ export async function registrarReembolso(stripe, chargeId) {
   if (!devolvido) throw new Error(`pagamento fora do cadastro: ${sessao.id}`);
 
   const atual = acessoDe(vivos);
-  const {mentoria, mentoriaAt, ...campos} = devolvido.refunded
+  const livro = devolvido.produto === 'livro' ? devolvido.livro : null;
+  const {mentoria, mentoriaAt, ...campos} = devolvido.refunded && !livro
     ? refazerAcesso(atual, pagamentos, regs.flatMap((l) => lista(l.acessoHistorico)))
     : atual;
 
+  // Comprou o mesmo livro duas vezes e devolveu uma: continua com ele.
+  const perdeLivro = livro && devolvido.refunded && !pagamentos.some((p) => p.livro === livro && !p.refunded);
   // Devolveu a Executive e ficou outra inscrição paga: volta pra Experience.
   const perdeExecutive = devolvido.refunded && daMentoria(devolvido) && devolvido.modalidade === 'executive'
     && !pagamentos.some((p) => daMentoria(p) && !p.refunded && p.modalidade === 'executive');
 
   await gravarAcesso(email, regs, principal(vivos.length ? vivos : regs), campos, (l) => ({
     ...(lista(l.stripePayments).some((p) => p.sessionId === sessao.id) ? {stripePayments: l.stripePayments.map(marcar)} : null),
-    ...(!l.mentoria || !devolvido.refunded ? null
+    ...(perdeLivro && lista(l.livros).includes(livro) ? {livros: l.livros.filter((x) => x !== livro)} : null),
+    ...(!l.mentoria || !devolvido.refunded || livro ? null
       : !mentoria ? {mentoria: false, mentoriaAt: null, mentoriaModalidade: null}
         : {mentoriaAt, ...(perdeExecutive ? {mentoriaModalidade: 'experience'} : null)}),
   }));

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Obrigada · O Condomínio Mais Feliz da Terra</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="../../tokens.css" />
+  <style>
+    :root { --sand-deep: #8A6445; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--offwhite, #F7F5F2);
+      color: var(--onix, #1A1C29);
+      font-family: var(--font-sans, 'Epilogue', sans-serif);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 40px 20px;
+    }
+    .card {
+      max-width: 580px;
+      width: 100%;
+      background: #fff;
+      padding: 56px 40px;
+      border: 2px solid var(--onix);
+      text-align: center;
+    }
+    .check {
+      font-size: 11px;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      color: #819470;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+    h1 {
+      font-family: var(--font-display);
+      font-weight: 400; font-style: italic;
+      font-size: clamp(32px, 5vw, 44px);
+      line-height: 1.1;
+      margin-bottom: 20px;
+    }
+    h1 em { font-style: normal; color: var(--sand-deep); }
+    p { font-size: 16px; line-height: 1.6; color: var(--graphite); margin-bottom: 20px; }
+    .cta {
+      display: inline-flex;
+      align-items: center; gap: 10px;
+      margin-top: 20px;
+      padding: 16px 28px;
+      background: var(--onix);
+      color: var(--offwhite);
+      text-decoration: none;
+      font-size: 13px; font-weight: 700;
+      letter-spacing: .18em; text-transform: uppercase;
+    }
+    .cta:hover { background: var(--onix-deep); }
+    .fine {
+      margin-top: 32px;
+      padding-top: 24px;
+      border-top: 1px dashed #E8E2D8;
+      font-size: 13px;
+      color: var(--graphite-light);
+    }
+  </style>
+  <link rel="stylesheet" href="/bs-visual.css" />
+</head>
+<body>
+  <div class="card">
+    <p class="check">✓ Pedido recebido</p>
+    <h1>O livro está <em>a caminho.</em></h1>
+    <p>Assim que o pagamento é aprovado, o que costuma levar alguns segundos, sai um e-mail com o link pra você <strong>criar sua senha</strong> (ou entrar, se já tem conta). O livro te espera na Área de Membros, logo no começo da página.</p>
+    <p>Se o e-mail não aparecer, dá uma olhadinha na caixa de promoções ou no spam.</p>
+    <a href="/membros/" class="cta">
+      <span>Ir para a Área de Membros</span>
+      <svg width="14" height="10" viewBox="0 0 18 12" fill="none">
+        <path d="M1 6h15M11 1l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </a>
+    <p class="fine">Qualquer dúvida, escreve pra <a href="mailto:contato@dicadajumoreira.com.br" style="color:var(--sand-deep)">contato@dicadajumoreira.com.br</a>.</p>
+  </div>
+  <script src="/bs-members-link.js" defer></script>
+  <script src="/bs-motion.js" defer></script>
+</body>
+</html>

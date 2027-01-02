@@ -7,6 +7,7 @@
 import { getStore } from '@netlify/blobs';
 import { buildLeads } from './leads-index.mjs';
 import { juntarAcesso } from './premium-access.mjs';
+import { juntarLivros } from './livros.mjs';
 
 const abrir = (name) => getStore({name, consistency: 'strong'});
 
@@ -81,6 +82,7 @@ export async function gravarAcesso(email, regs, alvo, campos, mudar = () => null
       mentoria,
       mentoriaAt,
       mentoriaModalidade: modalidadeDe(vivos),
+      livros: juntarLivros(...vivos),
     };
     idx.count = Object.keys(idx.byEmail).length;
     idx.lastIncrementalAt = now;

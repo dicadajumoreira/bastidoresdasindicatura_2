@@ -27,7 +27,7 @@
   window.addEventListener('resize', pedir);
 
   // ---------- Entrada ao rolar ----------
-  const TITULOS = '.bs-root h2, .ck-section-title, .pr-section-title, .pr-catalog-title, .ck-mba-grade-title';
+  const TITULOS = '.bs-root h2, .lv-titulo, .ck-section-title, .pr-section-title, .pr-catalog-title, .ck-mba-grade-title';
   const FOTOS = '.bs-sobre-media';
   const BLOCOS = [
     '.bs-manifesto-quote', '.bs-manifest-col:first-child', '.bs-sobre-lead', '.bs-sobre-body p', '.bs-sobre-signature', '.bs-num-item',
@@ -35,6 +35,7 @@
     '.bs-guias-texto', '.bs-depo', '.bs-cta-lead', '.bs-cta-info > div', '.bs-form-wrap', '.bs-footer-col',
     '.bs-dentro-texto', '.bs-dentro-lista li', '.bs-dentro-lado', '.bs-bib-lead', '.bs-bib-acoes', '.bs-bib-nota', '.ck-footer-block > *', '.ck-mba-grade > *',
     '.pr-catalog-item', '.pr-tier', '.pr-compare-scroll', '.pr-faq-item',
+    '.lv-bloco', '.lv-chave', '.lv-leva li', '.lv-caixa', '.lv-duvidas details',
     '.in-card', '.in-steps li', '.cv-empty', '.cv-cta',
   ].join(',');
   function entradas() {
@@ -167,6 +168,7 @@
     inclinar(document.querySelector('.ck-hero'), document.querySelector('.ck-capa'), 34);
     inclinar(document.querySelector('.bs-hero'), document.querySelector('.bs-hero-portrait'), 7);
     inclinar(document.querySelector('.pr-hero'), document.querySelector('.pr-leque'), 16);
+    inclinar(document.querySelector('.lv-hero'), document.querySelector('.lv-livro'), 18);
   }
 
   // ---------- Prateleira de guias ----------

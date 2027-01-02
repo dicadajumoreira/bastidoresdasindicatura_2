@@ -18,6 +18,7 @@ import { buildLeads } from '../lib/leads-index.mjs';
 import { acessoAtual, juntarAcesso, registrarCompra, definirAcesso, dataBR } from '../lib/premium-access.mjs';
 import { acessoDe, cadastrosDe, chaveDe as chave, gravarAcesso, lista, maisNovoAntes, modalidadeDe, principal } from '../lib/acesso-do-membro.mjs';
 import { linkDeAcesso } from '../lib/link-de-acesso.mjs';
+import { juntarLivros, LIVROS } from '../lib/livros.mjs';
 import { toE164 } from '../lib/wa-phone.mjs';
 
 export const config = {
@@ -75,6 +76,7 @@ function resumo(email, regs, temSenha) {
   const acesso = acessoAtual(registro);
   if (!acesso.premiumExpiresAt && !pagamentos.length && !historico.length) return null;
 
+  const livros = juntarLivros(...vivos);
   const plus = acesso.premiumTier === 'plus';
   const venceEm = plus ? acesso.plusExpiresAt : acesso.premiumExpiresAt;
   const rep = principal(vivos.length ? vivos : regs);
@@ -85,8 +87,9 @@ function resumo(email, regs, temSenha) {
     whatsapp: rep.whatsapp || '',
     situacao: acesso.premium
       ? (Date.parse(venceEm) - Date.now() <= TRINTA_DIAS ? 'vencendo' : 'ativa')
-      : (acesso.premiumExpired ? 'vencida' : 'sem-acesso'),
+      : (acesso.premiumExpired ? 'vencida' : livros.length ? 'so-livro' : 'sem-acesso'),
     plano: acesso.premiumTier,
+    livros: livros.map((l) => (LIVROS[l] ? LIVROS[l].titulo : l)),
     venceEm,
     premiumExpiresAt: acesso.premiumExpiresAt,
     plusExpiresAt: acesso.plusExpiresAt,
@@ -172,7 +175,7 @@ async function gravar(email, regs, alvo, campos, anotacao) {
 async function enviarAcesso(email) {
   if (!process.env.RESEND_API_KEY) return json({error: 'O envio de e-mail não está configurado.'}, 500);
   const pessoa = resumo(email, await cadastrosDe(email), false);
-  if (!pessoa || !pessoa.plano) return json({error: 'Essa pessoa não tem acesso valendo.'}, 400);
+  if (!pessoa || !(pessoa.plano || pessoa.livros.length)) return json({error: 'Essa pessoa não tem acesso valendo.'}, 400);
   if (pessoa.semLogin) return json({error: 'Essa pessoa se descadastrou dos e-mails e não consegue entrar. Reative o cadastro antes.'}, 400);
 
   const {semSenha, url} = await linkDeAcesso(email);
@@ -191,7 +194,7 @@ async function enviarAcesso(email) {
   return json({ok: true});
 }
 
-function emailDeAcesso({nome, plano, venceEm}, semSenha, url) {
+function emailDeAcesso({nome, plano, venceEm, livros}, semSenha, url) {
   const primeiro = escapa(String(nome || '').trim().split(/\s+/)[0]);
   const plus = plano === 'plus';
   return `<!doctype html>
@@ -205,15 +208,16 @@ function emailDeAcesso({nome, plano, venceEm}, semSenha, url) {
       </td></tr>
       <tr><td style="padding:40px;color:#1A1C29;font-size:15px;line-height:1.65">
         <h1 style="font-weight:400;font-size:28px;line-height:1.2;margin:0 0 18px">${primeiro ? `${primeiro}, seu` : 'Seu'} acesso está liberado.</h1>
-        <p style="margin:0 0 18px">Seu plano é o <strong>${plus ? 'Premium Plus' : 'Premium Básico'}</strong> e vale até <strong>${dataBR(venceEm)}</strong>. Você abre todos os guias e cada guia novo que eu lançar nesse período${plus ? ', e participa dos encontros mensais on-line' : ''}.</p>
-        <p style="margin:0 0 18px">${semSenha ? 'Falta só criar a sua senha. O link abaixo vale 7 dias.' : 'É só entrar com seu e-mail e sua senha.'}</p>
+${plano ? `        <p style="margin:0 0 18px">Seu plano é o <strong>${plus ? 'Premium Plus' : 'Premium Básico'}</strong> e vale até <strong>${dataBR(venceEm)}</strong>. Você abre todos os guias e cada guia novo que eu lançar nesse período${plus ? ', e participa dos encontros mensais on-line' : ''}.</p>
+` : ''}${livros.length ? `        <p style="margin:0 0 18px">O livro <strong>${escapa(livros.join(', '))}</strong> está na sua conta, sem prazo pra terminar.</p>
+` : ''}        <p style="margin:0 0 18px">${semSenha ? 'Falta só criar a sua senha. O link abaixo vale 7 dias.' : 'É só entrar com seu e-mail e sua senha.'}</p>
         <p style="text-align:center;margin:28px 0">
           <a href="${url}" style="display:inline-block;background:#1A1C29;color:#F7F5F2;padding:16px 28px;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase">${semSenha ? 'Criar minha senha' : 'Entrar na Área de Membros'}</a>
         </p>
         <p style="margin:0;font-style:italic">Qualquer dúvida, é só responder este e-mail.<br><br>Juliana Moreira</p>
       </td></tr>
       <tr><td style="padding:18px 40px 28px;border-top:1px solid #E8E2D8;font-size:12px;line-height:1.6;color:#8a8881">
-        Você recebeu este e-mail porque tem um plano em bastidoresdasindicatura.com.br. <a href="https://bastidoresdasindicatura.com.br/politica-de-privacidade/" style="color:#8a8881">Política de privacidade</a>
+        Você recebeu este e-mail porque tem uma compra em bastidoresdasindicatura.com.br. <a href="https://bastidoresdasindicatura.com.br/politica-de-privacidade/" style="color:#8a8881">Política de privacidade</a>
       </td></tr>
     </table>
   </td></tr>

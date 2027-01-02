@@ -9,6 +9,7 @@
 import { getStore } from '@netlify/blobs';
 import { authSecret, verifyAdminRequest } from '../lib/auth-token.mjs';
 import { juntarAcesso } from '../lib/premium-access.mjs';
+import { juntarLivros } from '../lib/livros.mjs';
 
 export const config = {
   path: [
@@ -38,6 +39,7 @@ export default async (req) => {
 
     const byEmail = {};
     const cadastroPago = {}; // email -> id do cadastro que guarda os pagamentos
+    const livrosDe = {}; // email -> livros avulsos que a pessoa comprou
     const CONC = 40;
     let scanned = 0;
 
@@ -71,6 +73,7 @@ export default async (req) => {
           origens: v.origem ? [v.origem] : [],
         };
         if (Array.isArray(v.stripePayments) && v.stripePayments.length) cadastroPago[email] = v.id;
+        livrosDe[email] = juntarLivros({livros: livrosDe[email]}, v);
         if (!existing) {
           byEmail[email] = base;
         } else if (isActive && !existingActive) {
@@ -118,6 +121,9 @@ export default async (req) => {
     // depois tenha preenchido outro formulário.
     for (const [email, id] of Object.entries(cadastroPago)) {
       if (byEmail[email]) byEmail[email].id = id;
+    }
+    for (const [email, livros] of Object.entries(livrosDe)) {
+      if (livros.length) byEmail[email].livros = livros;
     }
 
     await indexStore.setJSON('index', {

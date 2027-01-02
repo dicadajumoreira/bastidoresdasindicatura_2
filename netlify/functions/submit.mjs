@@ -16,6 +16,7 @@ import { getStore } from '@netlify/blobs';
 import { sendEmails } from '../lib/email-resend.mjs';
 import { toE164 } from '../lib/wa-phone.mjs';
 import { juntarAcesso } from '../lib/premium-access.mjs';
+import { juntarLivros } from '../lib/livros.mjs';
 
 export const config = {
   path: ['/api/submit', '/.netlify/functions/submit'],
@@ -28,7 +29,7 @@ const VALID_ORIGENS = new Set(['mentoria', 'sorteio-mba']);
 
 // Só o próprio sistema escreve estes campos (compra, painel, descadastro).
 // Se vierem no corpo de um formulário, são ignorados.
-const CAMPOS_DO_SISTEMA = new Set(['id', 'createdAt', 'updatedAt', 'deletedAt', 'status', 'notes', 'ativo', 'unsubscribed', 'unsubscribedAt', 'mentoria', 'mentoriaAt', 'mentoriaModalidade', 'premium', 'premiumAt', 'premiumMetodo', 'premiumTier', 'premiumExpiresAt', 'plusExpiresAt', 'referredBy', 'stripeCustomerId', 'stripePayments', 'acessoHistorico']);
+const CAMPOS_DO_SISTEMA = new Set(['id', 'createdAt', 'updatedAt', 'deletedAt', 'status', 'notes', 'ativo', 'unsubscribed', 'unsubscribedAt', 'mentoria', 'mentoriaAt', 'mentoriaModalidade', 'premium', 'premiumAt', 'premiumMetodo', 'premiumTier', 'premiumExpiresAt', 'plusExpiresAt', 'livros', 'referredBy', 'stripeCustomerId', 'stripePayments', 'acessoHistorico']);
 
 async function saveWithRetry(store, id, lead, tries = 4) {
   let lastErr;
@@ -146,7 +147,7 @@ export default async (req) => {
         if (lead.origem) nextOrigensSet.add(String(lead.origem));
         idx.byEmail[emailNorm] = {
           // Quem já pagou continua ligado ao cadastro que tem os pagamentos
-          id: (existing?.premium || existing?.mentoria) ? existing.id : lead.id,
+          id: (existing?.premium || existing?.mentoria || existing?.livros?.length) ? existing.id : lead.id,
           nome: lead.nome || (existing?.nome || ''),
           unsubscribed: !!lead.unsubscribed,
           ativo: lead.ativo !== false,
@@ -159,6 +160,7 @@ export default async (req) => {
           mentoriaAt: existing?.mentoriaAt || null,
           mentoriaModalidade: existing?.mentoriaModalidade || null,
           ...juntarAcesso(existing),
+          livros: juntarLivros(existing),
           origens: Array.from(nextOrigensSet),
         };
         idx.count = Object.keys(idx.byEmail).length;

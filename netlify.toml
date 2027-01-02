@@ -22,6 +22,10 @@
 # Bundler explícito para Functions v2
 [functions]
   node_bundler = "esbuild"
+# O PDF do livro vai junto com a função que entrega ele. Está cifrado: a chave
+# é a variável LIVRO_CHAVE.
+[functions."livro"]
+  included_files = ["netlify/livros/*.bin"]
 # Obs.: o agendamento do cron está declarado no próprio arquivo da função
 # (export const config = { schedule: ... }) em
 # netlify/functions/process-scheduled-broadcasts-background.mjs
