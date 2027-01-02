@@ -7,8 +7,9 @@
 // Body: {
 //   modalidade: 'experience' | 'executive',
 //   metodo: 'card' | 'pix',
-//   nome, email, whatsapp, cidade, estado, instagram, atuacao, data_nascimento
+//   nome, email, whatsapp
 // }
+// Quem compra completa o resto do cadastro na Área de Membros, se quiser.
 //
 // Resposta: { url: 'https://checkout.stripe.com/...' }
 //
@@ -21,6 +22,7 @@
 
 import Stripe from 'stripe';
 import { criarSessao, erroDoCheckout } from '../lib/stripe-checkout.mjs';
+import { turmasCheias, TURMA_CHEIA } from '../lib/vagas-da-mentoria.mjs';
 
 export const config = {
   path: ['/api/stripe-checkout-session', '/.netlify/functions/stripe-checkout-session'],
@@ -58,17 +60,12 @@ export default async (req) => {
     nome: String(body.nome || '').trim().slice(0, 120),
     email: String(body.email || '').trim().toLowerCase().slice(0, 200),
     whatsapp: String(body.whatsapp || '').replace(/\D/g, '').slice(0, 20),
-    cidade: String(body.cidade || '').trim().slice(0, 120),
-    estado: String(body.estado || '').trim().toUpperCase().slice(0, 2),
-    instagram: String(body.instagram || '').trim().replace(/^@+/, '').slice(0, 60),
-    atuacao: String(body.atuacao || '').trim().slice(0, 60),
-    data_nascimento: String(body.data_nascimento || '').trim().slice(0, 20),
     modalidade,
     metodo,
   };
-  if (!aluno.nome || !aluno.email) {
-    return json({error: 'Nome e e-mail são obrigatórios'}, 400);
-  }
+  if (!aluno.nome) return json({error: 'Preencha o seu nome.'}, 400);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(aluno.email)) return json({error: 'Confira o seu e-mail. É por ele que o acesso chega.'}, 400);
+  if ((await turmasCheias()).includes(modalidade)) return json({error: TURMA_CHEIA}, 409);
 
   const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
@@ -76,7 +73,7 @@ export default async (req) => {
     const session = await criarSessao(stripe, metodo, {email: aluno.email}, {
       line_items: [{price: priceId, quantity: 1}],
       success_url: `${SITE}/comprar-mentoria/obrigado/?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${SITE}/comprar-mentoria/cancelado/`,
+      cancel_url: `${SITE}/?comprar=${modalidade}`,
       // Metadados que o webhook le pra criar o lead corretamente
       metadata: {
         ...aluno,

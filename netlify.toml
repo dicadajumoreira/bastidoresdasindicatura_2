@@ -108,33 +108,43 @@
   function = "serve-html"
   path = "/comprovantes/"
 
-# Rotas de compra desativadas — enquanto a mentoria está em fase de
-# APLICAÇÃO (pré-venda), qualquer link antigo pra /comprar-* redireciona
-# 301 pro formulário de aplicação na home. Endpoints Stripe e
-# páginas /comprar-*/ permanecem no repositório pra reativação futura,
-# mas ninguém acessa elas por navegação normal.
+# ---------- Compra da Mentoria ----------
+# A compra acontece na página inicial (bs-loja.jsx). Os endereços antigos
+# chegam nela com a janela de pagamento já aberta.
 [[redirects]]
   from = "/comprar-experience/"
-  to = "/#contato"
-  status = 301
+  to = "/?comprar=experience"
+  status = 302
   force = true
 
 [[redirects]]
   from = "/comprar-experience"
-  to = "/#contato"
-  status = 301
+  to = "/?comprar=experience"
+  status = 302
   force = true
 
 [[redirects]]
   from = "/comprar-executive/"
-  to = "/#contato"
-  status = 301
+  to = "/?comprar=executive"
+  status = 302
   force = true
 
 [[redirects]]
   from = "/comprar-executive"
-  to = "/#contato"
-  status = 301
+  to = "/?comprar=executive"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/comprar-mentoria/cancelado/"
+  to = "/#vagas"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/comprar-mentoria/cancelado"
+  to = "/#vagas"
+  status = 302
   force = true
 
 # ---------- Sorteio do MBA encerrado (dez/2026) ----------

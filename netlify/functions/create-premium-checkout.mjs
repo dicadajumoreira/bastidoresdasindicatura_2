@@ -6,7 +6,8 @@
 //   - plus   (R$ 197 cartao / R$ 177,30 Pix): tudo do basico +
 //            12 encontros mensais ao vivo (60min) + grupo WhatsApp VIP
 //
-// Body: { nome, email, whatsapp, tier: 'basico'|'plus', metodo: 'card'|'pix' }
+// Body: { nome, email, whatsapp, tier: 'basico'|'plus', metodo: 'card'|'pix', de? }
+//   de: 'inicio' quando a compra começou na página inicial. Quem desiste volta pra lá.
 // Resposta: { url: 'https://checkout.stripe.com/...' }
 //
 // Variaveis de ambiente esperadas no Netlify:
@@ -76,7 +77,7 @@ export default async (req) => {
     const session = await criarSessao(stripe, metodo, {email: cliente.email}, {
       line_items: [{price: priceId, quantity: 1}],
       success_url: `${SITE}/premium/obrigado/?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${SITE}/premium/`,
+      cancel_url: body.de === 'inicio' ? `${SITE}/?comprar=${tier}` : `${SITE}/premium/`,
       metadata: {
         produto: 'premium-biblioteca',
         tier,

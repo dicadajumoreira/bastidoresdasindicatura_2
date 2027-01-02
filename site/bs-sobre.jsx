@@ -38,7 +38,7 @@ const BsSobre = () => (
 
         <div className="bs-sobre-text">
           <p className="bs-sobre-lead">
-            <strong>Trinta anos</strong> dentro do mercado
+            <strong>Mais de 30 anos</strong> dentro do mercado
             imobiliário e condominial. CEO da
             <strong> Sindicompany</strong> e da
             <strong> Condo Academy</strong>, dou aula de

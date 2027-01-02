@@ -14,6 +14,7 @@ import { verify, authSecret } from '../lib/auth-token.mjs';
 import { findLeadByEmail } from '../lib/members-email-index.mjs';
 import { ofertas, metadataDe, itemDoCheckout } from '../lib/ofertas.mjs';
 import { criarSessao, erroDoCheckout } from '../lib/stripe-checkout.mjs';
+import { turmasCheias, TURMA_CHEIA } from '../lib/vagas-da-mentoria.mjs';
 
 export const config = {
   path: ['/api/membros-checkout', '/.netlify/functions/membros-checkout'],
@@ -42,6 +43,8 @@ export default async (req) => {
   if (!ofertas(lead).includes(produto)) {
     return json({error: 'Essa opção não está disponível pro seu plano de hoje. Atualize a página pra ver as opções certas.'}, 409);
   }
+  const turma = metadataDe(produto).modalidade;
+  if (turma && (await turmasCheias()).includes(turma)) return json({error: TURMA_CHEIA}, 409);
   const metodo = body.metodo === 'pix' ? 'pix' : 'card';
 
   let customer = null;

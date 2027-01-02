@@ -5,7 +5,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Bastidores da Sindicatura · por Juliana Moreira</title>
-  <meta name="description" content="Mentoria executiva de doze semanas para síndicos profissionais. Os bastidores reais da vida condominial. Nem tudo vai para a ata." />
+  <meta name="description" content="O livro, a Biblioteca de guias e a Mentoria de Juliana Moreira para síndicos. Escolha, compre na hora e comece hoje. Nem tudo vai para a ata." />
 
   <link rel="canonical" href="https://bastidoresdasindicatura.com.br/" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
@@ -108,19 +108,19 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Bastidores da Sindicatura" />
   <meta property="og:locale" content="pt_BR" />
-  <meta property="og:title" content="Bastidores da Sindicatura · Mentoria executiva para síndicos profissionais" />
-  <meta property="og:description" content="O mercado ensina teoria. A vida real ensina sobrevivência. Mentoria executiva por Juliana Moreira, CEO Sindicompany." />
+  <meta property="og:title" content="Bastidores da Sindicatura · Livro, guias e mentoria para síndicos" />
+  <meta property="og:description" content="O mercado ensina teoria. A vida real ensina sobrevivência. O livro, os guias e a mentoria de Juliana Moreira." />
   <meta property="og:url" content="https://bastidoresdasindicatura.com.br/" />
-  <meta property="og:image" content="https://bastidoresdasindicatura.com.br/assets/og/og-mentoria.png" />
+  <meta property="og:image" content="https://bastidoresdasindicatura.com.br/assets/og/og-inicio.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Bastidores da Sindicatura · Mentoria executiva para síndicos profissionais" />
+  <meta property="og:image:alt" content="Por onde você quer começar? O livro, os guias e a mentoria da Ju Moreira pra síndicos." />
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Bastidores da Sindicatura · Mentoria executiva para síndicos profissionais" />
-  <meta name="twitter:description" content="O mercado ensina teoria. A vida real ensina sobrevivência. Mentoria executiva por Juliana Moreira, CEO Sindicompany." />
-  <meta name="twitter:image" content="https://bastidoresdasindicatura.com.br/assets/og/og-mentoria.png" />
+  <meta name="twitter:title" content="Bastidores da Sindicatura · Livro, guias e mentoria para síndicos" />
+  <meta name="twitter:description" content="O mercado ensina teoria. A vida real ensina sobrevivência. O livro, os guias e a mentoria de Juliana Moreira." />
+  <meta name="twitter:image" content="https://bastidoresdasindicatura.com.br/assets/og/og-inicio.jpg" />
 
   <link rel="stylesheet" href="tokens.css" />
   <link rel="stylesheet" href="bastidores.css" />
@@ -151,45 +151,22 @@
 <body>
   <div id="root"></div>
 
-  <!--
-    Form est\u00e1tico (oculto) para o Netlify Forms detectar no momento do build
-    e provisionar o endpoint. O envio real \u00e9 feito por AJAX em bs-form.jsx.
-  -->
-  <form name="bastidores-aplicacao" data-netlify="true" netlify-honeypot="bot-field" hidden>
-    <input type="text" name="bot-field" />
-    <input type="text" name="nome" />
-    <input type="text" name="cidade" />
-    <input type="text" name="whatsapp" />
-    <input type="email" name="email" />
-    <input type="text" name="instagram" />
-    <input type="text" name="atuacao" />
-    <input type="text" name="tempoMercado" />
-    <input type="text" name="qtdCondominios" />
-    <textarea name="maiorDesafio"></textarea>
-    <textarea name="desgaste"></textarea>
-    <input type="text" name="areas" />
-    <textarea name="desenvolvimento"></textarea>
-    <textarea name="objetivo"></textarea>
-    <textarea name="onde2anos"></textarea>
-    <textarea name="bastidor"></textarea>
-    <input type="text" name="modalidade" />
-  </form>
-
   <script type="text/babel" src="bs-hero.jsx"></script>
+  <script type="text/babel" src="bs-loja.jsx"></script>
   <script type="text/babel" src="bs-manifesto.jsx"></script>
   <script type="text/babel" src="bs-sobre.jsx"></script>
   <script type="text/babel" src="bs-estrutura.jsx"></script>
   <script type="text/babel" src="bs-publico.jsx"></script>
   <script type="text/babel" src="bs-vagas.jsx"></script>
   <script type="text/babel" src="bs-guias.jsx"></script>
-  <script type="text/babel" src="bs-form.jsx"></script>
-  <script type="text/babel" src="bs-cta-footer.jsx?v=20261227"></script>
+  <script type="text/babel" src="bs-cta-footer.jsx"></script>
 
   <script type="text/babel">
     const App = () => (
       <div className="bs-stage">
         <div className="bs-root">
           <window.BsHero />
+          <window.BsLoja />
           <window.BsManifesto />
           <window.BsSobre />
           <window.BsEstrutura />
@@ -197,8 +174,9 @@
           <window.BsVagas />
           <window.BsGuias />
           <window.BsDepoimentos />
-          <window.BsCta />
+          <window.BsFecho />
           <window.BsFooter />
+          <window.BsCompra />
         </div>
       </div>
     );

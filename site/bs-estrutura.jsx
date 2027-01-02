@@ -35,7 +35,7 @@ const BsEstrutura = () => {
       <div className="bs-estrutura-inner">
         <div className="bs-estrutura-head">
           <div>
-            <span className="bs-eyebrow" style={{color: 'var(--sand-deep)'}}>Capítulo III · Estrutura</span>
+            <span className="bs-eyebrow" style={{color: 'var(--sand-deep)'}}>Capítulo III · A Mentoria por dentro</span>
             <h2 className="bs-estrutura-title">
               Doze semanas.<br/>
               Cinco partes em cada encontro.<br/>

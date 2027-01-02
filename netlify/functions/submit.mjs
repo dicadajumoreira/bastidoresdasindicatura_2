@@ -25,7 +25,9 @@ export const config = {
 // Os guias agora saem só pela Biblioteca. As origens deles (checklist, lgpd,
 // conflitos...) continuam nos cadastros antigos, e é por elas que a Área de
 // Membros sabe o que cada pessoa já tinha pedido. Aqui não entram mais.
-const VALID_ORIGENS = new Set(['mentoria', 'sorteio-mba']);
+// A Mentoria também saiu daqui: a aplicação acabou e a compra é direta, em
+// bs-loja.jsx. Página nova com cadastro: a origem dela entra nesta lista.
+const VALID_ORIGENS = new Set(['sorteio-mba']);
 
 // Só o próprio sistema escreve estes campos (compra, painel, descadastro).
 // Se vierem no corpo de um formulário, são ignorados.
@@ -46,11 +48,16 @@ export default async (req) => {
   let body;
   try { body = await req.json(); } catch { return json({error: 'Invalid JSON'}, 400); }
 
-  // O formulário da Mentoria não manda origem. Qualquer outra é de página que
-  // não recebe mais cadastro.
+  // Sem origem era a aplicação da Mentoria. Página guardada no navegador ainda
+  // pode mandar.
   const origem = body.origem || 'mentoria';
   if (!VALID_ORIGENS.has(origem)) {
-    return json({error: 'Este guia agora sai só pela Biblioteca: https://bastidoresdasindicatura.com.br/premium/', closed: true}, 410);
+    return json({
+      error: origem === 'mentoria'
+        ? 'A vaga na Mentoria agora se compra direto na página inicial: https://bastidoresdasindicatura.com.br/#vagas'
+        : 'Este guia agora sai só pela Biblioteca: https://bastidoresdasindicatura.com.br/premium/',
+      closed: true,
+    }, 410);
   }
 
   // ENCERRAMENTO: sorteio do MBA fechou às 23h59 de 12/06/2026 (Brasília).
@@ -66,9 +73,7 @@ export default async (req) => {
 
   // Campos obrigatórios padronizados em TODOS os formulários:
   // nome, cidade, estado, e-mail, WhatsApp, Instagram, atuação, data de nascimento.
-  // Mentoria adicionalmente exige 'modalidade'.
-  const baseRequired = ['nome', 'cidade', 'estado', 'email', 'whatsapp', 'instagram', 'atuacao', 'data_nascimento'];
-  const required = origem === 'mentoria' ? [...baseRequired, 'modalidade'] : baseRequired;
+  const required = ['nome', 'cidade', 'estado', 'email', 'whatsapp', 'instagram', 'atuacao', 'data_nascimento'];
 
   for (const k of required) {
     if (!body[k] || String(body[k]).trim() === '') {

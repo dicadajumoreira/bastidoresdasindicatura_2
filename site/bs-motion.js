@@ -32,12 +32,14 @@
   const BLOCOS = [
     '.bs-manifesto-quote', '.bs-manifest-col:first-child', '.bs-sobre-lead', '.bs-sobre-body p', '.bs-sobre-signature', '.bs-num-item',
     '.bs-estrutura-lead', '.bs-programa-grid li', '.bs-publico-perfil li', '.bs-virada', '.bs-vagas-lead', '.bs-conta', '.bs-tier', '.bs-vagas-note',
-    '.bs-guias-texto', '.bs-depo', '.bs-cta-lead', '.bs-cta-info > div', '.bs-form-wrap', '.bs-footer-col',
+    '.bs-guias-texto', '.bs-depo', '.bs-fecho-lista li', '.bs-fecho-duvida', '.bs-footer-col',
     '.bs-dentro-texto', '.bs-dentro-lista li', '.bs-dentro-lado', '.bs-bib-lead', '.bs-bib-acoes', '.bs-bib-nota', '.ck-footer-block > *', '.ck-mba-grade > *',
     '.pr-catalog-item', '.pr-tier', '.pr-compare-scroll', '.pr-faq-item',
     '.lv-bloco', '.lv-chave', '.lv-leva li', '.lv-caixa', '.lv-duvidas details',
     '.in-card', '.in-steps li', '.cv-empty', '.cv-cta',
   ].join(',');
+  // Parado de propósito: nada se move entre a abertura e o Capítulo I.
+  const QUIETO = '.bs-loja, dialog';
   function entradas() {
     if (calmo) return;
     // Conta pela posição na tela, e não por IntersectionObserver: o recorte da
@@ -54,7 +56,7 @@
       el.dataset.mv = 'fora';
       espera.push(el);
     };
-    todos(TITULOS).forEach((el) => { if (!el.closest('.bs-form-wrap')) marcar(el, 'titulo'); });
+    todos(TITULOS).forEach((el) => { if (!el.closest(QUIETO)) marcar(el, 'titulo'); });
     todos(FOTOS).forEach((el) => marcar(el, 'foto'));
     todos(BLOCOS).forEach((el) => marcar(el));
     naRolagem.push((y, h) => {
@@ -220,15 +222,17 @@
   // ---------- Botão que acompanha no celular (só na página inicial) ----------
   function barraCelular() {
     const hero = document.querySelector('.bs-hero');
-    const fim = document.getElementById('contato');
-    if (!hero || !fim) return;
+    // Onde já tem botão de compra na tela, a barra sai da frente.
+    const compras = ['loja', 'vagas', 'contato'].map((id) => document.getElementById(id));
+    if (!hero || !compras.every(Boolean)) return;
     const barra = document.createElement('a');
     barra.className = 'bs-barra';
-    barra.href = '#contato';
-    barra.textContent = 'Quero minha vaga';
+    barra.href = '#loja';
+    barra.textContent = 'Ver tudo e comprar';
     document.body.appendChild(barra);
     naRolagem.push((y, h) => {
-      const mostra = hero.getBoundingClientRect().bottom < h * 0.3 && fim.getBoundingClientRect().top > h * 0.8;
+      const comprando = compras.some((el) => { const r = el.getBoundingClientRect(); return r.top < h * 0.8 && r.bottom > h * 0.3; });
+      const mostra = hero.getBoundingClientRect().bottom < h * 0.3 && !comprando && compras[2].getBoundingClientRect().top > 0;
       barra.classList.toggle('is-visivel', mostra);
       barra.tabIndex = mostra ? 0 : -1;
     });

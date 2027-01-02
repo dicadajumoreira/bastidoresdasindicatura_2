@@ -23,16 +23,17 @@ Site institucional + sistema de captura de leads do **Bastidores da Sindicatura*
 
 ### 1. Política de privacidade em TODO formulário de captura
 
-**Toda página com formulário que captura dados pessoais DEVE ter, logo abaixo do botão de envio**, o consentimento (o modelo no ar é o da Mentoria, em `site/bs-form.jsx`):
+**Toda página com formulário que captura dados pessoais DEVE ter, logo abaixo do botão de envio**, o consentimento (o modelo no ar é o da janela de compra, em `site/bs-loja.jsx`):
 
-> Ao se inscrever você aceita a [política de privacidade](/politica-de-privacidade/).
+> Ao comprar você aceita a [política de privacidade](/politica-de-privacidade/).
+
+Em formulário de inscrição, "Ao se inscrever você aceita a...".
 
 Padrão de markup:
 
 ```jsx
-<p className="bs-form-micro" style={{marginTop: 6}}>
-  Ao se inscrever você aceita a{' '}
-  <a href="/politica-de-privacidade/" style={{color: 'var(--sand)', textDecoration: 'underline'}}>política de privacidade</a>.
+<p className="bs-caixa-micro">
+  Ao comprar você aceita a <a href="/politica-de-privacidade/">política de privacidade</a>.
 </p>
 ```
 
@@ -83,7 +84,7 @@ e logo antes de `</body>`:
 </body>
 ```
 
-- `bs-members-link.js` monta o menu do topo (links, Área de Membros, "Reservar vaga", tela cheia no celular), o rodapé "Powered By" e o aviso de saída dos guias. Pula `/admin/` e `/membros/` e troca o rótulo quando o membro está logado.
+- `bs-members-link.js` monta o menu do topo (links, Área de Membros, "Comprar", tela cheia no celular), o rodapé "Powered By" e o aviso de saída dos guias. Pula `/admin/` e `/membros/` e troca o rótulo quando o membro está logado.
 - `bs-visual.css` tem o desenho do menu, as entradas ao rolar e as cores que dão leitura em fundo claro. Reserva o espaço do menu no topo: página não precisa de cabeçalho próprio.
 - `bs-motion.js` anima. Só mexe em aparência (`data-mv` e variáveis de estilo), **nunca** em texto que o React controla. `bs-home.css` é só da página inicial.
 - **Ritmo calmo** (pedido da Juliana): entrada leva de 1,6 a 2 segundos com `--calma`; `--suave` é só pra resposta a clique e mouse. Movimento contínuo anda por tempo, nunca por quadro. **Nada se movendo entre a abertura e o Capítulo I** da página inicial.
@@ -159,18 +160,18 @@ Cada guia é uma entrada em `MATERIAL_BROADCASTS`, e o desenho é um só (`build
 - `pagina` é o endereço da página do guia. Sem ela, o botão leva pra `/premium/`.
 - `aviso` aparece só no cartão do painel, pra lembrar de algo antes do envio.
 - A oferta da Biblioteca fica em `EMAIL_OFERTA_BIBLIOTECA`, com o preço. Mudou na Stripe, muda ali.
-- A frase da Mentoria (`EMAIL_PS_MENTORIA`) some sozinha quando a turma começa. Os dois convites da Mentoria precisam ser refeitos pra cada turma.
+- A frase da Mentoria (`EMAIL_PS_MENTORIA`) some sozinha quando a turma começa. Os dois convites da Mentoria levam direto pra compra (`/#vagas`) e precisam ser refeitos pra cada turma. O preço deles fica em `EMAIL_PRECO_MENTORIA`.
 - **Nota fiscal:** a regra já mudou mais de uma vez. Conferir a norma em vigor antes de cada envio. O PDF da Reforma Tributária tem data de corte de agosto de 2026 e está desatualizado nesse ponto.
 
 ## Formulários de captura existentes
 
 | Página | Origem | Endpoint |
 |--|--|--|
-| `/comprar-experience/` | `mentoria-paga` | stripe-webhook.mjs |
-| `/comprar-executive/` | `mentoria-paga` | stripe-webhook.mjs |
+| Home (os cinco produtos, janela de compra) | a do produto comprado | stripe-webhook.mjs |
 | `/premium/` | `biblioteca-premium` | stripe-webhook.mjs (produto: premium-biblioteca) |
 | `/livro/` | `livro` | stripe-webhook.mjs (produto: livro) |
-| Home (mentoria) | `mentoria` | submit.mjs (via bs-form.jsx) |
+
+**A aplicação da Mentoria acabou em jan/2027** (pedido da Juliana: com a compra direta ela não fazia mais sentido). O formulário saiu da home e o `submit.mjs` responde 410. Quem se inscreveu continua no painel, com a origem `mentoria`. Não escrever "aplicação", "lista prioritária" nem "conversa antes de confirmar" em página ou e-mail.
 
 As 14 páginas de guia (`/checklist/`, `/ebook-ia/`, `/sindico-profissional/`, `/sobrevivencia-whatsapp/`, `/50-frases/`, `/nr1/`, `/conflitos/`, `/saude-mental/`, `/gestao-sob-ataque/`, `/terceirizados/`, `/carregadores/`, `/lgpd/`, `/reforma-tributaria/`, `/reputacao-sindico/`) tinham formulário até 27/dez/2026. A origem de cada uma é o próprio nome do endereço e continua no banco, no painel e nos filtros de disparo, mas o `submit.mjs` responde 410 pra cadastro novo.
 
@@ -181,6 +182,17 @@ O sorteio do MBA (`/mba/`, origem `sorteio-mba`) foi **encerrado em dez/2026**. 
 O guia da Copa (`/copa-condominio/`, Volume 22) foi **encerrado em dez/2026**. Página, PDF, card na Área de Membros e rascunho saíram; o endereço da página e o do PDF redirecionam 301 pra `/premium/`. A origem `copa-condominio` continua no painel pro histórico, mas o `submit.mjs` não aceita mais.
 
 Lista completa de origens válidas em `netlify/functions/submit.mjs` — `VALID_ORIGENS`.
+
+## Página inicial: tudo à venda, compra na hora (jan/2027)
+
+Logo abaixo da abertura fica a loja (`#loja`), com o livro, os dois planos da Biblioteca e os dois formatos da Mentoria. Tudo está em `site/bs-loja.jsx`, e a lista é a constante `PRODUTOS`: produto novo entra ali.
+
+- **Botão de compra é sempre o `BsComprar`.** Ele abre a janela de pagamento (`BsCompra`) na própria página: nome, e-mail, WhatsApp, Pix ou cartão. Usado na loja, nas vagas da Mentoria (`bs-vagas.jsx`) e no fim da página (`BsFecho`).
+- **Link que já abre a compra:** `/?comprar=livro`, `basico`, `plus`, `experience` ou `executive`. Serve pra e-mail, anúncio e Instagram. `/comprar-experience/` e `/comprar-executive/` redirecionam pra ele, e quem desiste na Stripe também volta por ele.
+- **Quem está com a conta aberta** vai pra `/membros/?comprar=<produto>`, que abre a compra certa (o upgrade, se já tiver o plano menor).
+- **A loja não tem animação nenhuma**, nem de entrada: ela fica entre a abertura e o Capítulo I (regra 8).
+- **Limite de vagas:** `netlify/lib/vagas-da-mentoria.mjs` conta quem está marcado como Mentoria no índice de membros (25 na Experience, 5 na Executive). Encheu, o botão passa a "Turma completa. Quero a próxima" e nenhum checkout abre. Reembolso ou ajuste no painel devolve a vaga. Duas pessoas pagando a última vaga ao mesmo tempo podem passar do limite em um. Pra abrir outra turma: mudar a conta pra olhar só quem entrou nela, e as datas em `TERCAS` (`bs-loja.jsx`), `bs-vagas.jsx` e `mentoria-config.mjs`.
+- **Onde o preço aparece na tela:** `PRODUTOS` (`bs-loja.jsx`), `bs-vagas.jsx` e os dados do `<head>` da home, `/premium/`, `/livro/`, `bs-biblioteca.jsx`, `bs-guias.jsx`, `COMPRAS` (`site/membros/index.html`) e os rascunhos do painel. O valor cobrado vem sempre da Stripe.
 
 ## Biblioteca Premium (produto intermediário)
 
@@ -216,7 +228,7 @@ Upgrade de Básico → Plus é permitido (webhook detecta tier maior e nunca faz
 - Badge "Premium" ou "Plus" no header quando `member.premium === true`
 - **Compra e upgrade acontecem aqui dentro.** `membros-checkout.mjs` cria a sessão da Stripe com o nome e e-mail da conta. O que cada pessoa pode comprar é decidido em `netlify/lib/ofertas.mjs` e chega na tela em `member.ofertas`; a tela nunca decide sozinha. Upgrade (Básico → Plus, Experience → Executive) cobra só a diferença, calculada dos preços da Stripe. Nos últimos 30 dias do Básico o que aparece é renovação ou Plus cheio.
 - **Preços na tela:** constante `COMPRAS` em `site/membros/index.html`. O valor cobrado vem da Stripe; mudou lá, muda aqui.
-- **Volta do pagamento:** `/membros/?compra=ok` espera o webhook e libera sozinha; `?compra=cancelada` avisa que nada foi cobrado. `?ir=planos|encontros|mentoria` abre direto numa aba (serve pra e-mail).
+- **Volta do pagamento:** `/membros/?compra=ok` espera o webhook e libera sozinha; `?compra=cancelada` avisa que nada foi cobrado. `?ir=planos|encontros|mentoria` abre direto numa aba (serve pra e-mail) e `?comprar=<produto>` abre a compra.
 - **A Mentoria inclui o Plus por 1 ano**, a contar da inscrição (`mentoriaAt`). Conta feita em `premium-access.mjs`.
 - **Sessão:** fica no `localStorage` por 7 dias (`bs-membros-token`) e confere o acesso com o servidor ao abrir e ao voltar pra aba. Não existe botão de atualizar.
 - **Progresso** (abertos, lidos, minha lista): `membros-progresso.mjs`, store `member-progress`, igual em todos os aparelhos.
@@ -244,7 +256,7 @@ Reaproveita a `STRIPE_SECRET_KEY` já configurada.
 - Pagamento único, sem cobrança automática. `premium-aviso-renovacao-background.mjs` (agendada, 9h de Brasília) avisa por e-mail 30 dias antes, uma vez por vencimento (store `premium-avisos`).
 - Campos de acesso, pagamento e status só são escritos pelo sistema. O `submit.mjs` ignora esses nomes se vierem num formulário (`CAMPOS_DO_SISTEMA`): campo novo desse tipo entra na lista.
 
-**Aviso de "em breve" e Pix:** as páginas de compra perguntam em `/api/formas-pagamento` o que a conta da Stripe já pode receber (`formasAtivas`, em `netlify/lib/stripe-checkout.mjs`, resposta guardada por 5 minutos). Enquanto o cartão não está liberado, `/premium/` e a Área de Membros mostram "As vendas abrem em breve" no lugar do pagamento, e nenhum checkout abre. O Pix só aparece quando estiver ativo. Quando a Stripe aprovar, os dois mudam sozinhos. Se ela não responder, as vendas seguem abertas.
+**Aviso de "em breve" e Pix:** as páginas de compra perguntam em `/api/formas-pagamento` o que a conta da Stripe já pode receber (`formasAtivas`, em `netlify/lib/stripe-checkout.mjs`, resposta guardada por 5 minutos). Enquanto o cartão não está liberado, `/premium/` e a Área de Membros mostram "As vendas abrem em breve" no lugar do pagamento, e nenhum checkout abre. O Pix só aparece quando estiver ativo. A mesma resposta traz as turmas da Mentoria que já encheram, e fica guardada por 1 minuto na Netlify. Quando a Stripe aprovar, os dois mudam sozinhos. Se ela não responder, as vendas seguem abertas.
 
 ### Aba Assinaturas do painel
 
@@ -299,9 +311,9 @@ A partir de dez/2026, os PDFs que a Biblioteca Premium vende vivem em `site/vaul
 
 Trocar de conta de novo: recriar produtos, preços, aviso e portal, atualizar os nove `STRIPE_PRICE_*` e a `STRIPE_SECRET_KEY` na Netlify e publicar. As variáveis só valem na publicação seguinte.
 
-Pagamento integrado via Stripe Checkout. Páginas:
-- `/comprar-experience/` · 12 aulas grupo · R$ 4.997 cartão ou R$ 4.497,30 Pix (10% off)
-- `/comprar-executive/` · 12 grupo + 2 particulares · R$ 8.997 cartão ou R$ 8.097,30 Pix (10% off)
+Pagamento integrado via Stripe Checkout. A compra é na janela da página inicial (`stripe-checkout-session.mjs`) ou na Área de Membros. Formatos:
+- Experience · 12 aulas grupo · R$ 4.997 cartão ou R$ 4.497,30 Pix (10% off)
+- Executive · 12 grupo + 2 particulares · R$ 8.997 cartão ou R$ 8.097,30 Pix (10% off)
 
 Após pagamento confirmado, `stripe-webhook.mjs`:
 1. Cria/atualiza lead com `origem: 'mentoria-paga'`, `mentoria: true`, `mentoriaModalidade`

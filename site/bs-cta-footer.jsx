@@ -1,4 +1,4 @@
-// Bastidores · DEPOIMENTOS + CTA + FOOTER
+// Bastidores · DEPOIMENTOS + FOOTER
 
 const BsDepoimentos = () => {
   const depos = [
@@ -47,45 +47,6 @@ const BsDepoimentos = () => {
   );
 };
 
-const BsCta = () => {
-  return (
-    <section className="bs-cta" id="contato" data-screen-label="08 Aplicação">
-      <div className="bs-cta-inner">
-        <div className="bs-cta-text">
-          <span className="bs-eyebrow" style={{color: 'var(--sand)'}}>Capítulo VIII · Sua vaga</span>
-          <h2 className="bs-cta-title">
-            Aplicação<br/>
-            <em>da Turma 01.</em>
-          </h2>
-          <p className="bs-cta-lead">
-            Criei a Bastidores da Sindicatura pra quem quer viver
-            essa profissão de um jeito mais estratégico,
-            profissional e consciente. As vagas são limitadas e
-            eu leio cada aplicação com atenção antes de responder.
-          </p>
-
-          <div className="bs-cta-info">
-            <div>
-              <span className="bs-cta-k">Início</span>
-              <span className="bs-cta-v">2 de março de 2027</span>
-            </div>
-            <div>
-              <span className="bs-cta-k">Encontros</span>
-              <span className="bs-cta-v">Terças, 07h30</span>
-            </div>
-            <div>
-              <span className="bs-cta-k">Plataforma</span>
-              <span className="bs-cta-v">Microsoft Teams</span>
-            </div>
-          </div>
-        </div>
-
-        <window.BsForm />
-      </div>
-    </section>
-  );
-};
-
 const BsFooter = () => (
   <footer className="bs-footer">
     <div className="bs-footer-inner">
@@ -99,16 +60,16 @@ const BsFooter = () => (
 
       <div className="bs-footer-cols">
         <div className="bs-footer-col">
-          <span className="bs-eyebrow" style={{color: 'var(--sand)'}}>Mentoria</span>
-          <a href="#manifesto">Manifesto</a>
-          <a href="#estrutura">Estrutura</a>
-          <a href="#vagas">Vagas</a>
-          <a href="#contato">Reservar vaga</a>
+          <span className="bs-eyebrow" style={{color: 'var(--sand)'}}>Comprar</span>
+          <a href="/livro/">O livro</a>
+          <a href="/premium/">Biblioteca</a>
+          <a href="#vagas">Mentoria</a>
         </div>
         <div className="bs-footer-col">
-          <span className="bs-eyebrow" style={{color: 'var(--sand)'}}>Biblioteca</span>
+          <span className="bs-eyebrow" style={{color: 'var(--sand)'}}>Conhecer</span>
+          <a href="#manifesto">Manifesto</a>
+          <a href="#estrutura">A Mentoria por dentro</a>
           <a href="#guias">Guias</a>
-          <a href="/premium/">Biblioteca completa</a>
           <a href="/membros/">Área de Membros</a>
         </div>
         <div className="bs-footer-col">
@@ -142,5 +103,4 @@ const BsFooter = () => (
 );
 
 window.BsDepoimentos = BsDepoimentos;
-window.BsCta = BsCta;
 window.BsFooter = BsFooter;

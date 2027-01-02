@@ -52,7 +52,7 @@ const BsPublico = () => (
   <section className="bs-publico" data-screen-label="05 Para quem">
     <div className="bs-publico-inner">
       <div className="bs-publico-head">
-        <span className="bs-eyebrow" style={{color: 'var(--lavender-light)'}}>Capítulo IV · Para quem</span>
+        <span className="bs-eyebrow" style={{color: 'var(--lavender-light)'}}>Capítulo IV · Pra quem é a Mentoria</span>
         <h2 className="bs-publico-title">
           Pensada para quem{' '}<br/>
           já está <em>dentro do jogo.</em>

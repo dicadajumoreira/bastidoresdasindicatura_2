@@ -2,8 +2,8 @@
 // bs-visual.css. Some quando a pessoa desce a página e volta quando sobe.
 // No celular vira um menu de tela cheia.
 //
-// Os links de seção (Manifesto, Juliana, Estrutura, Vagas, Guias) são
-// âncoras da home; nas outras páginas viram '/#manifesto' etc.
+// Primeiro o que está à venda, depois as seções da home. Nas outras páginas
+// as âncoras viram '/#manifesto' etc. O botão cheio leva pra loja da home.
 //
 // Pra adicionar em nova página, inclua no final do <body>:
 //   <script src="/bs-members-link.js" defer></script>
@@ -58,13 +58,12 @@
 
     const secao = (id) => (isHome ? '#' : '/#') + id;
     const itens = [
-      ['Manifesto', secao('manifesto')],
-      ['Juliana', secao('sobre')],
-      ['Estrutura', secao('estrutura')],
-      ['Vagas', secao('vagas')],
-      ['Guias', secao('guias')],
-      ['Biblioteca', '/premium/'],
       ['Livro', '/livro/'],
+      ['Biblioteca', '/premium/'],
+      ['Mentoria', secao('estrutura')],
+      ['Guias', secao('guias')],
+      ['Juliana', secao('sobre')],
+      ['Manifesto', secao('manifesto')],
     ];
     const aqui = (href) => (href === path ? ' class="is-aqui" aria-current="page"' : '');
 
@@ -76,7 +75,7 @@
       '<nav class="bs-nav-links" aria-label="Navegação principal">' + itens.map(([t, h]) => `<a href="${h}"${aqui(h)}>${t}</a>`).join('') + '</nav>' +
       '<div class="bs-nav-acoes">' +
         `<a class="bs-nav-bt bs-nav-membros" href="/membros/">${rotuloMembro}</a>` +
-        `<a class="bs-nav-bt is-cheio" href="${secao('contato')}">Reservar vaga</a>` +
+        `<a class="bs-nav-bt is-cheio" href="${secao('loja')}">Comprar</a>` +
         '<button type="button" class="bs-nav-abre" aria-expanded="false" aria-controls="bs-menu"><span>Menu</span><i aria-hidden="true"></i></button>' +
       '</div>' +
       '<span class="bs-nav-linha" aria-hidden="true"></span>';
@@ -87,7 +86,7 @@
     menu.innerHTML =
       '<ul>' + itens.map(([t, h], i) => `<li><a style="--i:${i}" href="${h}">${t}</a></li>`).join('') + '</ul>' +
       '<div class="bs-menu-pe">' +
-        `<a class="bs-nav-bt is-cheio" href="${secao('contato')}">Reservar vaga na mentoria</a>` +
+        `<a class="bs-nav-bt is-cheio" href="${secao('loja')}">Ver tudo e comprar</a>` +
         `<a class="bs-nav-bt" href="/membros/">${rotuloMembro}</a>` +
       '</div>';
 

@@ -4,8 +4,9 @@
 // GET  ?t=...  abre o PDF. O endereço sai pronto do login da Área de Membros
 //              (enderecosDosLivros, em netlify/lib/livros.mjs). Aqui confere
 //              de novo se a pessoa tem o livro: devolveu o dinheiro, fechou.
-// POST         compra pela página /livro/, sem conta aberta.
-//              Body: { nome, email, whatsapp, metodo: 'card' | 'pix' }
+// POST         compra pela página /livro/ ou pela inicial, sem conta aberta.
+//              Body: { nome, email, whatsapp, metodo: 'card' | 'pix', de? }
+//              de: 'inicio' faz quem desiste voltar pra página inicial.
 //              Resposta: { url }
 //
 // Quem já está na Área de Membros compra por membros-checkout.mjs. Nos dois
@@ -77,7 +78,7 @@ async function vender(req) {
     const session = await criarSessao(stripe, metodo, {email}, {
       line_items: [await itemDoCheckout(stripe, 'livro', metodo)],
       success_url: `${SITE}/livro/obrigado/`,
-      cancel_url: `${SITE}/livro/`,
+      cancel_url: body.de === 'inicio' ? `${SITE}/?comprar=livro` : `${SITE}/livro/`,
       metadata,
       payment_intent_data: {metadata},
     });

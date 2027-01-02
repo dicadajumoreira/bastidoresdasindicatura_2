@@ -1786,17 +1786,19 @@
     };
 
     // Compra em um passo: escolhe o meio de pagamento e vai pra Stripe.
-    let formas = null; // o que a Stripe já recebe: {vendas, pix}
+    let formas = null; // o que a Stripe já recebe: {vendas, pix}, e as turmas cheias
     const Compra = ({produto, member, fechar}) => {
       const p = COMPRAS[produto];
-      const [{vendas, pix}, setFormas] = React.useState(formas || {vendas: true, pix: false});
+      const [{vendas, pix, esgotadas}, setFormas] = React.useState(formas || {vendas: true, pix: false, esgotadas: []});
+      const cheia = esgotadas.includes(produto.replace('upgrade-', ''));
+      const aberta = vendas && !cheia;
       const [metodo, setMetodo] = React.useState('card');
       const [busy, setBusy] = React.useState(false);
       const [erro, setErro] = React.useState('');
       React.useEffect(() => {
         // Com as vendas abertas, uma resposta vale pra visita toda.
         if (!formas || !formas.vendas) {
-          fetch('/api/formas-pagamento').then((r) => r.json()).then((d) => { formas = {vendas: d.vendas !== false, pix: !!d.pix}; setFormas(formas); }).catch(() => {});
+          fetch('/api/formas-pagamento').then((r) => r.json()).then((d) => { formas = {vendas: d.vendas !== false, pix: !!d.pix, esgotadas: d.esgotadas || []}; setFormas(formas); }).catch(() => {});
         }
         // Voltou da Stripe pelo botão do navegador: libera o botão de novo.
         const voltou = (e) => { if (e.persisted) setBusy(false); };
@@ -1836,15 +1838,21 @@
                 Falta só liberar o pagamento <span style={{whiteSpace: 'nowrap'}}>on-line.</span> Assim que abrir, você compra por aqui mesmo.
               </p>
             )}
-            {vendas && pix && (
+            {vendas && cheia && (
+              <p className="mb-compra-aviso" role="status">
+                <strong>Essa turma encheu.</strong>
+                Escreva pra <a href="mailto:contato@dicadajumoreira.com.br" style={{color: 'var(--sand)'}}>contato@dicadajumoreira.com.br</a> e eu te aviso da próxima.
+              </p>
+            )}
+            {aberta && pix && (
               <div className="mb-metodos">
                 <button type="button" className={'mb-metodo' + (metodo === 'card' ? ' is-on' : '')} aria-pressed={metodo === 'card'} onClick={() => setMetodo('card')}>Cartão<span>{brl(p.preco)}</span></button>
                 <button type="button" className={'mb-metodo' + (metodo === 'pix' ? ' is-on' : '')} aria-pressed={metodo === 'pix'} onClick={() => setMetodo('pix')}>{p.pix < p.preco ? 'Pix, 10% off' : 'Pix'}<span>{brl(p.pix)}</span></button>
               </div>
             )}
-            {vendas && <button type="button" className="mb-btn" disabled={busy} onClick={pagar}>{busy ? 'Abrindo o pagamento...' : 'Ir pro pagamento'}</button>}
+            {aberta && <button type="button" className="mb-btn" disabled={busy} onClick={pagar}>{busy ? 'Abrindo o pagamento...' : 'Ir pro pagamento'}</button>}
             {erro && <div className="mb-msg-err" role="alert">{erro}</div>}
-            {vendas && <p className="mb-compra-micro">
+            {aberta && <p className="mb-compra-micro">
               Pagamento único, na página segura da Stripe, com o e-mail {member.email}. Depois você volta pra cá com tudo liberado. Ao comprar você aceita a <a href="/politica-de-privacidade/" target="_blank" rel="noreferrer">política de privacidade</a>.
             </p>}
           </div>
@@ -2230,7 +2238,7 @@
         setCamada(c);
       };
       const comprar = (produto) => abrir({compra: produto});
-      const pedido = React.useRef(null); // ?comprar=livro, vindo da página /livro/
+      const pedido = React.useRef(null); // ?comprar=livro, vindo da página inicial ou da /livro/
       const fechar = () => window.history.back();
       React.useEffect(() => {
         const voltar = (e) => {
@@ -2336,17 +2344,19 @@
         // ?ir=planos (ou encontros, mentoria): link direto pra uma aba
         const compra = url.searchParams.get('compra');
         const ir = url.searchParams.get('ir');
-        // ?comprar=livro: chega com a compra aberta (vem da página /livro/)
+        // ?comprar=livro: chega com a compra aberta (vem da inicial e da /livro/).
+        // Atrás dela fica a aba certa, que já explica quem tem o produto.
         pedido.current = url.searchParams.get('comprar');
+        const abaDoPedido = {basico: 'planos', plus: 'planos', experience: 'mentoria', executive: 'mentoria'}[pedido.current];
         const compraDe = ler(COMPRA_KEY) || {};
         const desistiu = compraDe.produto === 'livro' ? 'library' : 'planos';
         if (compra) {
           setVolta({...compraDe, status: compra === 'ok' ? 'esperando' : 'cancelada'});
           if (compra !== 'ok') setLoggedView(desistiu);
-        } else if (ABAS.some((a) => a.id === ir)) {
-          setLoggedView(ir);
+        } else if (abaDoPedido || ABAS.some((a) => a.id === ir)) {
+          setLoggedView(abaDoPedido || ir);
         }
-        if (compra || ir || pedido.current) window.history.replaceState({view: compra && compra !== 'ok' ? desistiu : ir || 'library'}, '', '/membros/');
+        if (compra || ir || pedido.current) window.history.replaceState({view: compra && compra !== 'ok' ? desistiu : abaDoPedido || ir || 'library'}, '', '/membros/');
 
         const saved = ler(STORAGE_KEY);
         if (saved && saved.email && saved.token && saved.exp && Date.now() < saved.exp) {
@@ -2357,9 +2367,12 @@
       }, []);
 
       // Abre a compra pedida no link assim que a conta diz que ela está à venda.
+      // Quem já tem o plano menor paga só a diferença.
       React.useEffect(() => {
-        if (!member || !pedido.current || !member.ofertas.includes(pedido.current)) return;
-        comprar(pedido.current);
+        if (!member || !pedido.current) return;
+        const produto = ['upgrade-' + pedido.current, pedido.current].find((p) => member.ofertas.includes(p));
+        if (!produto) return;
+        comprar(produto);
         pedido.current = null;
       }, [member]);
 
@@ -2831,7 +2844,7 @@
             <div className="mb-planos" style={{paddingBottom: 0}}>
               <h1 className="mb-planos-titulo">Doze semanas pra sair do <em>improviso.</em></h1>
               <p className="mb-planos-lead">
-                Aulas on-line e ao vivo comigo, toda terça de manhã, numa turma pequena, que se conhece. A Turma 01 começa em março de 2027, com vagas limitadas. <a href="/#contato" style={{color: 'var(--sand)'}}>Quer tirar uma dúvida antes?</a>
+                Aulas on-line e ao vivo comigo, toda terça de manhã, numa turma pequena, que se conhece. A Turma 01 começa em março de 2027, com vagas limitadas. Ficou com alguma dúvida? Escreva pra <a href="mailto:contato@dicadajumoreira.com.br" style={{color: 'var(--sand)'}}>contato@dicadajumoreira.com.br</a>.
               </p>
               <div className="mb-planos-grade is-dois">
                 {['experience', 'executive'].map((p) => (

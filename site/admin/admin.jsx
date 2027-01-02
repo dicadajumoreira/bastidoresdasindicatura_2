@@ -4877,7 +4877,7 @@ const emailNota = (t) => `<p style="margin:0 0 18px;font-size:14px;line-height:1
 
 // Some sozinho quando a turma começa.
 const EMAIL_PS_MENTORIA = Date.now() < Date.parse('2027-03-02T07:30:00-03:00')
-  ? `P.S. A primeira turma da Mentoria começa em 2 de março de 2027, com trinta lugares. Se você quer conversar sobre isso, <a href="${EMAIL_SITE}/" style="color:#8A6445">é por aqui</a>.`
+  ? `P.S. A primeira turma da Mentoria começa em 2 de março de 2027, com trinta lugares. Se você quer um deles, <a href="${EMAIL_SITE}/#vagas" style="color:#8A6445">a vaga se garante por aqui</a>.`
   : '';
 
 const emailBase = ({previa, olho, titulo, capa, capaAlt, corpo, ps}) => `<div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all">${previa}</div>
@@ -4949,8 +4949,9 @@ const MEMBROS_INVITE_HTML = emailBase({
         ${emailP('Lá dentro você também encontra os encontros mensais on-line do plano Plus, a Mentoria e o meu livro. Entre sem pressa e comece pelo que está tirando o seu sono.')}`,
 });
 
-// Mentoria, pros leads quentes. É convite pra aplicação: não mostra preço nem
-// link de pagamento, porque toda vaga passa por uma conversa antes.
+// Mentoria, pros leads quentes. A compra é direta, na página inicial. Mudou o
+// preço na Stripe, muda aqui.
+const EMAIL_PRECO_MENTORIA = 'No formato em grupo são R$&nbsp;4.997 no cartão, ou R$&nbsp;4.497,30 no Pix. Com os dois conselhos individuais, R$&nbsp;8.997 no cartão, ou R$&nbsp;8.097,30 no Pix. É pagamento único.';
 const EMAIL_MENTORIA_LISTA = emailLista('O que entra', [
   'Doze encontros on-line e ao vivo, com gravação',
   'Hot seats: casos reais discutidos com o grupo, inclusive o seu',
@@ -4967,8 +4968,9 @@ const MENTORIA_INVITE_HTML = emailBase({
         ${emailP('Pensei nela pra quem cansou de apagar incêndio e quer trabalhar com método: síndico morador, síndico profissional, conselheiro, gestor. A gente leva caso real pra mesa e sai com o que fazer na semana.')}
         ${EMAIL_MENTORIA_LISTA}
         ${emailP('Dos trinta lugares, vinte e cinco são no formato em grupo. Os outros cinco têm também dois conselhos individuais comigo.')}
-        ${emailBotao(['Fazer minha aplicação', '/#contato'])}
-        ${emailNota('Leva cerca de cinco minutos. Eu leio cada aplicação, e a nossa equipe te chama no WhatsApp pra uma conversa rápida antes de confirmar a vaga.')}`,
+        ${emailP(EMAIL_PRECO_MENTORIA)}
+        ${emailBotao(['Garantir minha vaga', '/#vagas'])}
+        ${emailNota('Você escolhe o formato e paga no próprio site. A confirmação e o acesso à Sala da Mentoria chegam neste e-mail. Quando os lugares acabam, a venda fecha sozinha. Ficou com dúvida? Escreva pra <a href="mailto:contato@dicadajumoreira.com.br" style="color:#8A6445">contato@dicadajumoreira.com.br</a>.')}`,
 });
 
 // Mentoria, pra LEADS FRIOS: primeiro contato. Quem está na base de planilha
@@ -4982,8 +4984,8 @@ const MENTORIA_COLD_HTML = emailBase({
         ${emailP('Este e-mail chegou porque o seu contato está numa base do setor condominial. Se o assunto não é pra você, dá pra sair da lista no rodapé, sem problema nenhum.')}
         ${emailP('Se é, o convite é este: em 2 de março de 2027 começa a primeira turma da <strong>Mentoria Bastidores da Sindicatura</strong>. São doze semanas, toda terça, das 7h30 às 9h de Brasília, on-line e ao vivo comigo. Serve pra síndico morador, síndico profissional, conselheiro e gestor que quer parar de trabalhar no susto.')}
         ${EMAIL_MENTORIA_LISTA}
-        ${emailBotao(['Conhecer a Mentoria', '/'])}
-        ${emailNota('São trinta lugares, e toda inscrição passa por uma conversa rápida antes de confirmar. É pra garantir que o grupo faz sentido pra você, e o contrário também.')}`,
+        ${emailBotao(['Conhecer a Mentoria', '/#estrutura'])}
+        ${emailNota('São trinta lugares. Na página você vê como funciona, quanto custa e garante a sua vaga na hora. Se preferir começar por algo menor, lá também estão o meu livro e a Biblioteca de guias.')}`,
 });
 
 // Conteúdo, pra toda a base: a regra da nota fiscal no condomínio mudou em
@@ -5844,7 +5846,7 @@ const BroadcastPanel = ({onLogout, onBackToOverview, leadsAll, leadsLoading, lea
             </div>
             <h3 className="ad-bc-draft-title">Convite pra primeira turma</h3>
             <p className="ad-bc-draft-meta">
-              Pra quem já se cadastrou no site, menos quem já comprou a Mentoria. O botão leva pro formulário de aplicação.
+              Pra quem já se cadastrou no site, menos quem já comprou a Mentoria. O botão leva pras vagas, com a compra na hora.
             </p>
           </button>
           <button

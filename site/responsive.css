@@ -38,8 +38,6 @@
   }
   .bs-hero-title { font-size: 110px; }
   .bs-hero-portrait { height: 580px; }
-  .bs-hero-strip { grid-template-columns: repeat(5, 1fr); margin-top: 64px; }
-  .bs-strip-v { font-size: 19px; }
 
   /* === MANIFESTO === */
   .bs-manifesto { padding: 120px var(--pad-x); }
@@ -89,17 +87,6 @@
   .bs-depos { padding: 100px var(--pad-x); }
   .bs-depos-title { font-size: 56px; }
   .bs-depos-grid { grid-template-columns: 1fr; gap: 16px; }
-
-  /* === CTA === */
-  .bs-cta { padding: 100px var(--pad-x); }
-  .bs-cta-inner {
-    grid-template-columns: 1fr;
-    gap: 56px;
-  }
-  .bs-cta-title { font-size: 68px; }
-
-  /* === FORM (geral) === */
-  .bs-form-step { padding: 32px 32px; }
 
   /* === FOOTER === */
   .bs-footer-inner {
@@ -174,19 +161,6 @@
   .bs-cta-ghost { border-bottom: 1px solid var(--lavender); padding: 12px 0; }
 
   .bs-hero-portrait { height: 460px; }
-
-  .bs-hero-strip {
-    grid-template-columns: repeat(2, 1fr);
-    margin-top: 48px;
-  }
-  .bs-strip-item {
-    padding: 20px 16px;
-    border-right: 1px solid rgba(247, 245, 242, 0.08);
-  }
-  .bs-strip-item:nth-child(2n) { border-right: none; }
-  .bs-strip-item:nth-child(-n+4) { border-bottom: 1px solid rgba(247, 245, 242, 0.08); }
-  .bs-strip-v { font-size: 18px; }
-  .bs-strip-k { font-size: 11px; letter-spacing: 0.22em; }
 
   /* === MANIFESTO mobile === */
   .bs-manifesto { padding: 72px var(--pad-x); }
@@ -314,73 +288,13 @@
   .bs-depo { padding: 24px 22px; gap: 18px; }
   .bs-depo blockquote { font-size: 18px; line-height: 1.45; }
   .bs-depo-autor { font-size: 13px; }
-
-  /* === CTA mobile === */
-  .bs-cta { padding: 72px var(--pad-x); }
-  .bs-cta::before { font-size: 14px; top: 36px; right: var(--pad-x); }
-  .bs-cta-inner { gap: 40px; }
-  .bs-cta-title { font-size: 48px; line-height: 0.98; }
   .bs-cta-lead { font-size: 16px; }
   .bs-cta-info {
     grid-template-columns: repeat(2, 1fr);
     gap: 24px 32px;
     padding: 20px 0;
   }
-  .bs-cta-v { font-size: 18px; }
-  .bs-cta-quote { font-size: 20px; line-height: 1.35; }
-
-  /* === FORM mobile === */
   .bs-form-wrap { min-height: 0; }
-  .bs-form-intro {
-    padding: 36px 24px 32px;
-  }
-  .bs-form-intro .bs-form-title { font-size: 40px; }
-  .bs-form-intro-quote { font-size: 16px; padding: 16px 0; margin-bottom: 22px; }
-  .bs-form-intro-body { font-size: 15px; margin-bottom: 24px; }
-  .bs-form-intro-emph { font-size: 17px; }
-
-  .bs-form-step { padding: 28px 24px; }
-  .bs-form-step-num { font-size: 13px; }
-  .bs-form-step-title { font-size: 11px; letter-spacing: 0.22em; }
-  .bs-form-title { font-size: 30px; }
-
-  .bs-field-grid {
-    grid-template-columns: 1fr;
-    gap: 14px;
-  }
-  .bs-form-fields { gap: 16px; }
-  .bs-radio-list, .bs-check-list { gap: 6px; }
-  .bs-radio-item, .bs-check-item {
-    padding: 10px 12px;
-    font-size: 13px;
-  }
-  .bs-emph-prefix-letter { font-size: 48px; }
-  .bs-emph-q { font-size: 26px; line-height: 1.2; }
-
-  .bs-modal-item { padding: 16px; }
-  .bs-modal-name { font-size: 22px; }
-  .bs-modal-price { font-size: 19px; }
-  .bs-modal-descr { font-size: 13px; padding-left: 0; margin-top: 8px; }
-
-  .bs-form-cta {
-    padding: 16px 18px;
-    font-size: 12px;
-    letter-spacing: 0.2em;
-  }
-  .bs-form-nav { padding-top: 18px; margin-top: 22px; }
-  .bs-form-nav-right { gap: 8px; }
-  .bs-form-err { max-width: 140px; font-size: 11px; }
-
-  .bs-form-thanks { padding: 36px 24px; }
-  .bs-form-thanks .bs-form-title { font-size: 40px; }
-  .bs-form-thanks-body { font-size: 15px; margin-bottom: 24px; }
-  .bs-form-thanks-quote { padding: 20px 0; margin-bottom: 24px; }
-  .bs-form-thanks-quote em { font-size: 22px; }
-  .bs-form-thanks-foot {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-  }
 
   /* === FOOTER mobile === */
   .bs-footer-inner {
@@ -417,7 +331,6 @@
   .bs-publico-title { font-size: 36px; }
   .bs-vagas-title { font-size: 40px; }
   .bs-depos-title { font-size: 36px; }
-  .bs-cta-title { font-size: 40px; }
   .bs-tier-name { font-size: 36px; }
   .bs-tier-vagas-n { font-size: 52px; }
 }

@@ -27,11 +27,10 @@ html { scroll-padding-top: calc(var(--nav) + 12px); }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.5s; }
 
 /* Dentro de fundo claro, areia e lavanda escurecem sozinhas. */
-.bs-manifesto, .bs-estrutura, .bs-tier-executive, .bs-form-wrap, .bs-compra, .bs-dentro, .cmp-form-card {
+.bs-manifesto, .bs-estrutura, .bs-tier-executive, .bs-loja, .bs-caixa-pagar, .bs-compra, .bs-dentro {
   --sand-deep: var(--areia-tinta);
   --lavender-deep: var(--lavanda-tinta);
 }
-.bs-form-micro a { color: var(--areia-tinta) !important; }
 
 /* ================= MENU ================= */
 .bs-nav *, .bs-menu, .bs-menu * { box-sizing: border-box; }
@@ -172,13 +171,6 @@ body > .card { margin-block: auto; box-sizing: border-box; }
 .ck-root { max-width: none; box-shadow: none; }
 
 /* Páginas de compra da Mentoria entram na mesma cadência. */
-.cmp-info-eyebrow, .cmp-info-title, .cmp-info-lead, .cmp-bullets li, .cmp-prices { animation: bs-sobe 1.6s var(--calma) both; }
-.cmp-form-title { font-weight: 400; }
-.cmp-info-title { animation-delay: 0.15s; }
-.cmp-info-lead { animation-delay: 0.35s; }
-.cmp-bullets li { animation-delay: 0.55s; }
-.cmp-prices { animation-delay: 0.75s; }
-.cmp-form-card { animation: bs-cartao 1.7s 0.25s var(--calma) both; }
 
 /* Cartão de compra na abertura. A capa do guia sai de dentro dele. */
 .bs-compra { position: relative; background: var(--offwhite); color: var(--onix); border-top: 4px solid var(--sand); padding: 44px 40px 36px; animation: bs-cartao 1.7s 0.25s var(--calma) both; }
@@ -214,8 +206,8 @@ body > .card { margin-block: auto; box-sizing: border-box; }
 .bs-compra-volta { font-size: 14px; line-height: 1.55; margin: 22px 0 0; padding-top: 18px; border-top: 1px dashed rgba(26, 28, 41, 0.22); color: var(--graphite); }
 .bs-compra-volta a { color: var(--onix); font-weight: 600; text-underline-offset: 3px; }
 
-.bs-cta-primary svg, .bs-tier-cta svg, .bs-form-cta svg { transition: transform 0.4s var(--suave); }
-.bs-cta-primary:hover svg, .bs-tier-cta:hover svg, .bs-form-cta:hover svg { transform: translateX(6px); }
+.bs-cta-primary svg, .bs-tier-cta svg { transition: transform 0.4s var(--suave); }
+.bs-cta-primary:hover svg, .bs-tier-cta:hover svg { transform: translateX(6px); }
 @media (max-width: 1100px) { .bs-compra { padding: 36px 30px 30px; } .bs-compra-topo { padding-right: 140px; } .ck-capa { width: 132px; right: 24px; } }
 @media (max-width: 720px) {
   .bs-compra { margin-top: 34px; padding: 32px 24px 28px; }

@@ -1,6 +1,6 @@
 // Bastidores · HERO
 // Hero documental sobre fundo Onix. Frase-marca "Nem tudo vai para a ata."
-// Composição: texto à esquerda, retrato Onix à direita e faixa de dados abaixo.
+// Composição: texto à esquerda e retrato Onix à direita. Logo abaixo vem a loja.
 // O menu vem do bs-members-link.js.
 
 const BsHero = () => (
@@ -9,7 +9,7 @@ const BsHero = () => (
     <div className="bs-hero-text">
       <div className="bs-hero-eyebrow">
         <span className="bs-rule"></span>
-        <span className="bs-eyebrow">Mentoria executiva · Turma 01 · 2027</span>
+        <span className="bs-eyebrow">Livro, guias e mentoria pra síndicos</span>
       </div>
 
       <h1 className="bs-hero-title">
@@ -25,15 +25,14 @@ const BsHero = () => (
       </h1>
 
       <p className="bs-hero-lead">
-        Tem uma parte da sindicatura que quase ninguém vê. Doze
-        semanas de mentoria executiva pra síndicos e profissionais
-        do mercado condominial que querem viver essa profissão de
-        um jeito mais estratégico, profissional e humano.
+        Tem uma parte da sindicatura que quase ninguém vê. Eu conto
+        essa parte num livro, nos guias do dia a dia e numa mentoria
+        de doze semanas. Escolha por onde você quer entrar.
       </p>
 
       <div className="bs-hero-ctas">
-        <a href="#contato" className="bs-cta-primary">
-          <span>Quero entrar para a lista prioritária</span>
+        <a href="#loja" className="bs-cta-primary">
+          <span>Ver tudo e comprar</span>
           <svg width="18" height="12" viewBox="0 0 18 12" fill="none">
             <path d="M1 6h15M11 1l5 5-5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
           </svg>
@@ -57,30 +56,6 @@ const BsHero = () => (
       <div className="bs-portrait-stamp">
         <span className="bs-stamp-line">JM</span>
         <span className="bs-stamp-sub">Edição 01</span>
-      </div>
-    </div>
-
-    {/* Faixa de dados */}
-    <div className="bs-hero-strip">
-      <div className="bs-strip-item">
-        <span className="bs-strip-k">Duração</span>
-        <span className="bs-strip-v">12 semanas</span>
-      </div>
-      <div className="bs-strip-item">
-        <span className="bs-strip-k">Encontros</span>
-        <span className="bs-strip-v">Toda terça</span>
-      </div>
-      <div className="bs-strip-item">
-        <span className="bs-strip-k">Horário</span>
-        <span className="bs-strip-v">07h30 às 09h</span>
-      </div>
-      <div className="bs-strip-item">
-        <span className="bs-strip-k">Formato</span>
-        <span className="bs-strip-v">Ao vivo · Teams</span>
-      </div>
-      <div className="bs-strip-item">
-        <span className="bs-strip-k">Vagas</span>
-        <span className="bs-strip-v"><em>30 lugares</em></span>
       </div>
     </div>
   </section>

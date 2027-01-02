@@ -1,5 +1,6 @@
 // Bastidores · VAGAS (Experience + Executive)
-// Duas categorias lado a lado. Cards premium. Experience à esquerda, Executive destacado à direita.
+// Duas categorias lado a lado. Experience à esquerda, Executive destacado à
+// direita. O botão abre a compra (bs-loja.jsx) e avisa quando a turma enche.
 
 // Dias até a primeira aula. Some sozinha quando a turma começa. O número entra
 // depois que a página abre, mas o lugar dele já fica guardado.
@@ -23,7 +24,7 @@ const BsVagas = () => (
     <div className="bs-vagas-inner">
       <div className="bs-vagas-head">
         <div>
-          <span className="bs-eyebrow" style={{color: 'var(--sand)'}}>Capítulo V · Vagas</span>
+          <span className="bs-eyebrow" style={{color: 'var(--sand)'}}>Capítulo V · Vagas da Mentoria</span>
           <h2 className="bs-vagas-title">
             Dois modos<br/>
             de entrar nos<br/>
@@ -70,13 +71,13 @@ const BsVagas = () => (
             <span className="bs-tier-price-k">Investimento</span>
             <span className="bs-tier-price-badge">1º lote · 30% OFF</span>
             <span className="bs-tier-price-from">De <s>R$ 7.140</s> por</span>
-            <span className="bs-tier-price-v">R$ 4.997</span>
-            <a href="/#contato" className="bs-tier-cta">
-              <span>Entrar para a lista prioritária</span>
+            <span className="bs-tier-price-v">R$ 4.997<window.BsNoPix id="experience" className="bs-tier-pix" /></span>
+            <window.BsComprar id="experience" className="bs-tier-cta">
+              <span>Garantir minha vaga</span>
               <svg width="14" height="10" viewBox="0 0 18 12" fill="none">
                 <path d="M1 6h15M11 1l5 5-5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
               </svg>
-            </a>
+            </window.BsComprar>
           </footer>
         </article>
 
@@ -118,21 +119,20 @@ const BsVagas = () => (
             <span className="bs-tier-price-k">Investimento</span>
             <span className="bs-tier-price-badge">1º lote · 30% OFF</span>
             <span className="bs-tier-price-from">De <s>R$ 12.860</s> por</span>
-            <span className="bs-tier-price-v">R$ 8.997</span>
-            <a href="/#contato" className="bs-tier-cta bs-tier-cta-light">
-              <span>Entrar para a lista prioritária</span>
+            <span className="bs-tier-price-v">R$ 8.997<window.BsNoPix id="executive" className="bs-tier-pix" /></span>
+            <window.BsComprar id="executive" className="bs-tier-cta bs-tier-cta-light">
+              <span>Garantir minha vaga</span>
               <svg width="14" height="10" viewBox="0 0 18 12" fill="none">
                 <path d="M1 6h15M11 1l5 5-5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
               </svg>
-            </a>
+            </window.BsComprar>
           </footer>
         </article>
       </div>
 
       <p className="bs-vagas-note">
-        Toda inscrição passa por uma conversa rápida antes de
-        confirmar. É pra garantir que o grupo faz sentido pra você
-        (e o contrário também).
+        Pagou, a vaga é sua. O acesso à Sala da Mentoria chega no seu
+        e-mail assim que o pagamento é aprovado.
       </p>
     </div>
   </section>
