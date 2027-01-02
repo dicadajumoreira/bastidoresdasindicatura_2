@@ -1317,6 +1317,8 @@
     .mb-metodo span { display: block; margin-top: 4px; font-size: 12px; font-weight: 400; color: rgba(247,245,242,0.7); }
     .mb-metodo.is-on { border-color: var(--sand); background: rgba(218,189,169,0.14); }
     .mb-compra .mb-btn { width: 100%; }
+    .mb-compra-aviso { margin: 0; padding: 18px 20px; font-size: 14px; line-height: 1.6; border: 1px solid var(--sand); background: rgba(218,189,169,0.08); }
+    .mb-compra-aviso strong { display: block; font-size: 16px; color: var(--sand); margin-bottom: 4px; }
     .mb-compra-micro { font-size: 12px; line-height: 1.6; color: rgba(247,245,242,0.6); margin: 14px 0 0; }
     .mb-compra-micro a { color: var(--sand); }
 
@@ -1729,16 +1731,17 @@
     };
 
     // Compra em um passo: escolhe o meio de pagamento e vai pra Stripe.
-    let pixDisponivel = null; // pergunta pro servidor uma vez por visita
+    let formas = null; // o que a Stripe já recebe: {vendas, pix}
     const Compra = ({produto, member, fechar}) => {
       const p = COMPRAS[produto];
-      const [pix, setPix] = React.useState(!!pixDisponivel);
+      const [{vendas, pix}, setFormas] = React.useState(formas || {vendas: true, pix: false});
       const [metodo, setMetodo] = React.useState('card');
       const [busy, setBusy] = React.useState(false);
       const [erro, setErro] = React.useState('');
       React.useEffect(() => {
-        if (pixDisponivel === null) {
-          fetch('/api/formas-pagamento').then((r) => r.json()).then((d) => { pixDisponivel = !!d.pix; setPix(pixDisponivel); }).catch(() => {});
+        // Com as vendas abertas, uma resposta vale pra visita toda.
+        if (!formas || !formas.vendas) {
+          fetch('/api/formas-pagamento').then((r) => r.json()).then((d) => { formas = {vendas: d.vendas !== false, pix: !!d.pix}; setFormas(formas); }).catch(() => {});
         }
         // Voltou da Stripe pelo botão do navegador: libera o botão de novo.
         const voltou = (e) => { if (e.persisted) setBusy(false); };
@@ -1772,17 +1775,23 @@
             <p className="mb-compra-preco">{brl(valor)}</p>
             <p className="mb-compra-prazo">{p.prazo}</p>
             <ul className="mb-plano-itens">{p.itens.map((t) => <li key={t}>{t}</li>)}</ul>
-            {pix && (
+            {!vendas && (
+              <p className="mb-compra-aviso" role="status">
+                <strong>As vendas abrem em breve.</strong>
+                Falta só liberar o pagamento <span style={{whiteSpace: 'nowrap'}}>on-line.</span> Assim que abrir, você compra por aqui mesmo.
+              </p>
+            )}
+            {vendas && pix && (
               <div className="mb-metodos">
                 <button type="button" className={'mb-metodo' + (metodo === 'card' ? ' is-on' : '')} aria-pressed={metodo === 'card'} onClick={() => setMetodo('card')}>Cartão<span>{brl(p.preco)}</span></button>
                 <button type="button" className={'mb-metodo' + (metodo === 'pix' ? ' is-on' : '')} aria-pressed={metodo === 'pix'} onClick={() => setMetodo('pix')}>Pix, 10% off<span>{brl(p.pix)}</span></button>
               </div>
             )}
-            <button type="button" className="mb-btn" disabled={busy} onClick={pagar}>{busy ? 'Abrindo o pagamento...' : 'Ir pro pagamento'}</button>
+            {vendas && <button type="button" className="mb-btn" disabled={busy} onClick={pagar}>{busy ? 'Abrindo o pagamento...' : 'Ir pro pagamento'}</button>}
             {erro && <div className="mb-msg-err" role="alert">{erro}</div>}
-            <p className="mb-compra-micro">
+            {vendas && <p className="mb-compra-micro">
               Pagamento único, na página segura da Stripe, com o e-mail {member.email}. Depois você volta pra cá com tudo liberado. Ao comprar você aceita a <a href="/politica-de-privacidade/" target="_blank" rel="noreferrer">política de privacidade</a>.
-            </p>
+            </p>}
           </div>
         </div>
       );

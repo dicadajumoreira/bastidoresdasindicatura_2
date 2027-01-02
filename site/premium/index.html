@@ -162,6 +162,26 @@
       max-width: 700px;
       margin: 0 auto 48px;
     }
+    .pr-aviso {
+      max-width: 620px;
+      margin: 0 auto 40px;
+      padding: 20px 24px;
+      text-align: center;
+      font-size: 15px; line-height: 1.6;
+      text-wrap: balance;
+      color: var(--onix);
+      background: #FBF6F1;
+      border: 1px solid var(--sand);
+    }
+    .pr-aviso strong {
+      display: block;
+      font-family: var(--font-display);
+      font-weight: 400; font-style: italic;
+      font-size: 24px; line-height: 1.2;
+      margin-bottom: 6px;
+    }
+    .pr-modal .pr-aviso { margin-bottom: 20px; }
+    .pr-modal .pr-aviso strong { font-size: 21px; }
     .pr-pricing-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -650,6 +670,14 @@
 
     const fmtBRL = (v) => 'R$ ' + v.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 
+    // Aparece enquanto a conta da Stripe não pode receber e some sozinho.
+    const AvisoVendas = () => (
+      <div className="pr-aviso" role="status">
+        <strong>As vendas abrem em breve.</strong>
+        Falta só liberar o pagamento <span style={{whiteSpace: 'nowrap'}}>on-line.</span> Assim que abrir, você compra por aqui mesmo.
+      </div>
+    );
+
     const App = () => {
       const [data, setData] = React.useState(() => {
         const defaults = {nome: '', email: '', whatsapp: ''};
@@ -661,21 +689,24 @@
       const [selectedTier, setSelectedTier] = React.useState(null);
       const [metodo, setMetodo] = React.useState('card');
       const [pix, setPix] = React.useState(false);
+      const [vendas, setVendas] = React.useState(true);
       const [busy, setBusy] = React.useState(false);
       const [error, setError] = React.useState('');
 
-      // O Pix só aparece quando a conta da Stripe estiver com ele ativo.
-      React.useEffect(() => {
-        fetch('/api/formas-pagamento')
-          .then((r) => r.json())
-          .then((d) => { if (d.pix === true) { setPix(true); setMetodo('pix'); } })
-          .catch(() => {});
-      }, []);
-
-      // /premium/?plano=basico (ou plus) já chega com a compra aberta.
+      // Pergunta o que a conta da Stripe já recebe: sem vendas entra o aviso,
+      // e o Pix só aparece quando estiver ativo. /premium/?plano=basico (ou
+      // plus) chega com a compra aberta, depois da resposta, pra não trocar o
+      // conteúdo na frente da pessoa.
       React.useEffect(() => {
         const plano = new URLSearchParams(window.location.search).get('plano');
-        if (plano === 'basico' || plano === 'plus') setSelectedTier(plano);
+        fetch('/api/formas-pagamento')
+          .then((r) => r.json())
+          .then((d) => {
+            if (d.vendas === false) setVendas(false);
+            if (d.pix === true) { setPix(true); setMetodo('pix'); }
+          })
+          .catch(() => {})
+          .then(() => { if (plano === 'basico' || plano === 'plus') setSelectedTier((t) => t || plano); });
       }, []);
 
       // Com a compra aberta, Esc fecha e a página atrás não rola.
@@ -778,6 +809,8 @@
               <p style={{color: 'var(--graphite)', fontSize: 15}}>Pagamento único, 1 ano de acesso. Sem mensalidade e sem renovação automática.</p>
             </div>
 
+            {!vendas && <AvisoVendas />}
+
             <div className="pr-pricing-grid">
               {['basico', 'plus'].map((key) => {
                 const t = TIERS[key];
@@ -820,10 +853,17 @@
                 <button type="button" className="pr-modal-close" aria-label="Fechar" onClick={closeCheckout}>×</button>
                 <div className="pr-modal-header">
                   <div className="pr-modal-tier">Biblioteca · {tier.name}</div>
-                  <h3 className="pr-modal-title">Seus dados</h3>
+                  <h3 className="pr-modal-title">{vendas ? 'Seus dados' : fmtBRL(tier.card)}</h3>
                 </div>
 
-                <form onSubmit={submit} className="pr-form">
+                {!vendas && (
+                  <>
+                    <AvisoVendas />
+                    <button type="button" className="pr-cta" onClick={closeCheckout}>Voltar pra página</button>
+                  </>
+                )}
+
+                {vendas && <form onSubmit={submit} className="pr-form">
                   <label>
                     <span className="pr-label">Nome completo</span>
                     <input type="text" required value={data.nome} onChange={(e) => setField('nome', e.target.value)} placeholder="Como devo te chamar?" />
@@ -873,7 +913,7 @@
                     Ao se inscrever você aceita a{' '}
                     <a href="/politica-de-privacidade/">política de privacidade</a>.
                   </p>
-                </form>
+                </form>}
               </div>
             </div>
           )}
