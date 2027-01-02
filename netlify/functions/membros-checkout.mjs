@@ -3,7 +3,7 @@
 // então nome e e-mail vêm do cadastro: é um clique e cai no pagamento.
 //
 // Body: { token, produto, metodo: 'card' | 'pix' }
-//   produto: basico | plus | upgrade-plus | experience | executive | upgrade-executive
+//   produto: basico | plus | upgrade-plus | experience | executive | upgrade-executive | livro
 // Resposta: { url }
 //
 // Quem libera o acesso é o stripe-webhook, depois do pagamento.

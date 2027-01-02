@@ -64,6 +64,7 @@
       ['Vagas', secao('vagas')],
       ['Guias', secao('guias')],
       ['Biblioteca', '/premium/'],
+      ['Livro', '/livro/'],
     ];
     const aqui = (href) => (href === path ? ' class="is-aqui" aria-current="page"' : '');
 
@@ -142,10 +143,10 @@
   // ===========================================================
   // Pop-up de saida (exit intent): mostra 1x por sessao em
   // landings de material, sugerindo o Premium.
-  // Nao mostra em /premium/, /premium/obrigado/, /politica-de-privacidade/,
+  // Nao mostra em /premium/, /premium/obrigado/, /livro/, /politica-de-privacidade/,
   // /regulamento-mba/ e pra quem ja esta logado como membro.
   // ===========================================================
-  const EXIT_SKIP = ['/premium', '/comprar-', '/politica-de-privacidade', '/regulamento-mba', '/mba', '/'];
+  const EXIT_SKIP = ['/premium', '/livro', '/comprar-', '/politica-de-privacidade', '/regulamento-mba', '/mba', '/'];
   const isLandingWithExitPopup = () => {
     if (path === '/' || path === '/index.html') return false; // home nao
     return !EXIT_SKIP.some((p) => path === p || path.startsWith(p + '/'));

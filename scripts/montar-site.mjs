@@ -31,7 +31,7 @@ const DIST = path.join(RAIZ, 'dist');
 
 // Páginas que não dependem de login nem do horário pra mostrar o começo.
 const PRONTAS = new Set([
-  '/', '/premium/',
+  '/', '/premium/', '/livro/',
   '/checklist/', '/ebook-ia/', '/sindico-profissional/', '/sobrevivencia-whatsapp/',
   '/50-frases/', '/nr1/', '/conflitos/', '/saude-mental/', '/gestao-sob-ataque/',
   '/terceirizados/', '/carregadores/', '/lgpd/', '/reforma-tributaria/',

@@ -8,6 +8,7 @@
 //   - No upgrade (Básico valendo que vira Plus pagando a diferença), a
 //     biblioteca acompanha o Plus, sem somar outro ano.
 //   - A Mentoria inclui o Plus por 1 ano, contado da inscrição.
+//   - Livro é venda avulsa (livros.mjs): não entra em nenhuma conta daqui.
 //   - Compra devolvida na Stripe sai da conta, como se não tivesse existido.
 //   - Vencido, a conta continua: ficam abertos só os guias que a pessoa pediu
 //     quando eles ainda saíam por formulário.
@@ -108,14 +109,17 @@ export function juntarAcesso(...registros) {
   });
 }
 
+// Pagamento da Mentoria é gravado só com a modalidade, sem `produto`.
+export const daMentoria = (p) => !p.produto;
+
 // A conta refeita sem o que foi devolvido. `atual` é o que a pessoa tem hoje,
 // somando os cadastros. As compras somam prazo umas nas outras, por isso o
 // caminho é repetir tudo na ordem em que aconteceu, pulando as devolvidas.
 //
 // O que foi liberado no painel continua, a não ser que tenha sido feito
 // enquanto a compra devolvida valia: aí era ajuste dela, e cai junto.
-export function refazerAcesso(atual, pagamentos, historico) {
-  const daMentoria = (p) => p.produto !== 'premium-biblioteca';
+export function refazerAcesso(atual, todosOsPagamentos, historico) {
+  const pagamentos = todosOsPagamentos.filter((p) => p.produto !== 'livro');
   // Marcada à mão no painel: a data não é a de nenhum pagamento.
   const marcada = !!atual.mentoria && !pagamentos.some((p) => daMentoria(p) && p.paidAt === atual.mentoriaAt);
   const eraAjuste = (h) => h.acao === 'liberado'

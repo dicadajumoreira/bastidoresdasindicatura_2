@@ -155,6 +155,7 @@ Se um material for publicado sem essas 4 atualizações: a Área de Membros vai 
 | `/comprar-experience/` | `mentoria-paga` | stripe-webhook.mjs |
 | `/comprar-executive/` | `mentoria-paga` | stripe-webhook.mjs |
 | `/premium/` | `biblioteca-premium` | stripe-webhook.mjs (produto: premium-biblioteca) |
+| `/livro/` | `livro` | stripe-webhook.mjs (produto: livro) |
 | Home (mentoria) | `mentoria` | submit.mjs (via bs-form.jsx) |
 
 As 14 páginas de guia (`/checklist/`, `/ebook-ia/`, `/sindico-profissional/`, `/sobrevivencia-whatsapp/`, `/50-frases/`, `/nr1/`, `/conflitos/`, `/saude-mental/`, `/gestao-sob-ataque/`, `/terceirizados/`, `/carregadores/`, `/lgpd/`, `/reforma-tributaria/`, `/reputacao-sindico/`) tinham formulário até 27/dez/2026. A origem de cada uma é o próprio nome do endereço e continua no banco, no painel e nos filtros de disparo, mas o `submit.mjs` responde 410 pra cadastro novo.
@@ -265,11 +266,24 @@ A partir de dez/2026, os PDFs que a Biblioteca Premium vende vivem em `site/vaul
 
 **Ao adicionar guia novo:** colocar o PDF em `site/vault/<slug>.pdf` (NÃO em `site/<slug>/material.pdf`) e seguir os quatro lugares da regra 9.
 
+## Livro avulso (jan/2027)
+
+**O Condomínio Mais Feliz da Terra**, livro digital da Juliana, a **R$ 39,90** no cartão e no Pix. É vendido à parte: nenhum plano inclui o livro, e comprar o livro não abre guia nenhum. Quem compra fica com ele **sem prazo**.
+
+- **Onde vende:** página `/livro/` (formulário na própria página, `POST /api/livro`) e dentro da Área de Membros, no Início e em Planos (`OfertaLivro`, compra por `membros-checkout.mjs`). A `/premium/` tem uma seção que leva pra `/livro/`. Quem está com a conta aberta vai de `/livro/` pra `/membros/?comprar=livro`.
+- **No cadastro e no índice de membros:** `livros: ['condominio-mais-feliz']`. Pagamento com `produto: 'livro'`. Conta de prazo e de Mentoria ignora esse pagamento (`daMentoria`, em `premium-access.mjs`).
+- **Entrega:** só na Área de Membros, por `/api/livro?t=...` (`livro.mjs`). O endereço sai do servidor, vale 12 horas e confere a compra de novo ao abrir. Reembolso na Stripe fecha o livro e só ele.
+- **O PDF do livro nunca entra no repositório nem em `site/vault/`**, porque o repositório é público. Ele fica cifrado em `netlify/livros/<codigo>.bin`, e a chave é a variável `LIVRO_CHAVE` da Netlify. Pra trocar o arquivo: `node scripts/guardar-livro.mjs <pdf> <codigo> <arquivo-da-chave>`, com a mesma chave.
+- **Preço:** variável `STRIPE_PRICE_LIVRO`. Na tela, o valor está em `COMPRAS.livro` (`site/membros/index.html`), `PRECO` e nos dados do `<head>` (`site/livro/index.html`), na seção da `/premium/` e no rascunho de e-mail (`MATERIAL_BROADCASTS`).
+- **Não entra em `MATERIAIS`:** não é guia e não conta como guia. Na Área de Membros é a constante `LIVRO`, código `L01`.
+- **Marcas de parque** podem aparecer no texto corrido, nunca em título, capa nova, palavra-chave ou anúncio. O rodapé da página avisa que a obra é independente.
+- Livro novo: entrada em `LIVROS` (`netlify/lib/livros.mjs`), arquivo cifrado, preço na Stripe e oferta em `ofertas.mjs`.
+
 ## Stripe (pagamento da Mentoria)
 
 **A conta da Stripe é a da Condo Academy LTDA** (desde jan/2027), que também recebe as vendas do condo.academy. Nunca alterar nem apagar o que é de lá: o que é do Bastidores tem `metadata.bastidores` no produto e `lookup_key` começando com `bastidores_` no preço. A página de pagamento leva nome, cores e logo do Bastidores (`MARCA`, em `netlify/lib/stripe-checkout.mjs`, com `site/assets/logo-pagamento.png`), e a fatura do cartão leva `BASTIDORES` depois do prefixo da conta.
 
-Trocar de conta de novo: recriar produtos, preços, aviso e portal, atualizar os oito `STRIPE_PRICE_*` e a `STRIPE_SECRET_KEY` na Netlify e publicar. As variáveis só valem na publicação seguinte.
+Trocar de conta de novo: recriar produtos, preços, aviso e portal, atualizar os nove `STRIPE_PRICE_*` e a `STRIPE_SECRET_KEY` na Netlify e publicar. As variáveis só valem na publicação seguinte.
 
 Pagamento integrado via Stripe Checkout. Páginas:
 - `/comprar-experience/` · 12 aulas grupo · R$ 4.997 cartão ou R$ 4.497,30 Pix (10% off)
@@ -292,7 +306,7 @@ Webhook configurado em Stripe Dashboard → Developers → Webhooks → endpoint
 `https://bastidoresdasindicatura.com.br/api/stripe-webhook`
 Eventos: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `payment_intent.payment_failed`, `charge.refunded`. Se a gravação da compra falhar, o webhook responde 500 e a Stripe tenta de novo; cada sessão só conta uma vez.
 
-O webhook não usa segredo de assinatura: do aviso ele só aproveita o número da sessão e busca o resto direto na Stripe (`checkout.sessions.retrieve`). Sessão sem `metadata.produto` da Biblioteca nem `metadata.origem` da Mentoria é venda de outra coisa e não libera acesso, então todo checkout novo precisa mandar esses campos.
+O webhook não usa segredo de assinatura: do aviso ele só aproveita o número da sessão e busca o resto direto na Stripe (`checkout.sessions.retrieve`). Sessão sem `metadata.produto` da Biblioteca ou do livro nem `metadata.origem` da Mentoria é venda de outra coisa e não libera acesso, então todo checkout novo precisa mandar esses campos.
 
 ### Reembolso
 

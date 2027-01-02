@@ -30,11 +30,12 @@ const ORIGEM_LABELS = {
   'reputacao-sindico': 'Guia Reputação do Síndico',
   'copa-condominio': 'Guia Copa do Mundo',
   'sorteio-mba': 'Sorteio MBA IBMEC',
+  livro: 'Livro da Ju (compra)',
 };
 // NOTA: arquetipos (bombeiro/politico/solitario/burocrata/estrategista/sargento) nao
 // aceitam novos cadastros desde dez/2026, mas leads antigos com essas origens
 // continuam no banco — por isso o rotulo de fallback ainda cobre.
-const ORIGEM_ORDER = ['mentoria', 'sorteio-mba', 'checklist', 'ebook-ia', 'sindico-profissional', 'sobrevivencia-whatsapp', '50-frases', 'nr1', 'reputacao-sindico', 'copa-condominio', 'conflitos', 'saude-mental', 'gestao-sob-ataque', 'terceirizados', 'carregadores', 'lgpd', 'reforma-tributaria', 'bombeiro', 'politico', 'solitario', 'burocrata', 'estrategista', 'sargento'];
+const ORIGEM_ORDER = ['mentoria', 'livro', 'sorteio-mba', 'checklist', 'ebook-ia', 'sindico-profissional', 'sobrevivencia-whatsapp', '50-frases', 'nr1', 'reputacao-sindico', 'copa-condominio', 'conflitos', 'saude-mental', 'gestao-sob-ataque', 'terceirizados', 'carregadores', 'lgpd', 'reforma-tributaria', 'bombeiro', 'politico', 'solitario', 'burocrata', 'estrategista', 'sargento'];
 
 /* ============================================================
    Helpers — gênero (inferido pelo primeiro nome)
@@ -3795,6 +3796,7 @@ const AS_SITUACAO = {
   ativa: 'Com acesso',
   vencendo: 'Vence em até 30 dias',
   vencida: 'Vencida',
+  'so-livro': 'Só o livro',
   'sem-acesso': 'Sem acesso',
 };
 const AS_FILTROS = [
@@ -3803,9 +3805,10 @@ const AS_FILTROS = [
   ['plus', 'Plus', (p) => p.plano === 'plus'],
   ['basico', 'Básico', (p) => p.plano === 'basico'],
   ['mentoria', 'Mentoria', (p) => p.mentoria],
+  ['livro', 'Livro', (p) => p.livros.length > 0],
   ['vencendo', 'Vencem em 30 dias', (p) => p.situacao === 'vencendo'],
   ['vencida', 'Vencidas', (p) => p.situacao === 'vencida'],
-  ['semsenha', 'Ainda sem senha', (p) => !!p.plano && !p.temSenha],
+  ['semsenha', 'Ainda sem senha', (p) => !!(p.plano || p.livros.length) && !p.temSenha],
   ['reembolso', 'Com reembolso', (p) => p.pagamentos.some((x) => x.refundedAmount)],
 ];
 const asDia = (iso) => (iso ? new Date(iso).toLocaleDateString('pt-BR', {timeZone: 'America/Sao_Paulo'}) : '');
@@ -3814,6 +3817,7 @@ const asTotal = (p) => p.pagamentos.reduce((soma, x) => soma + (x.amount || 0) -
 const asReembolso = (x) => (!x.refundedAmount ? '' : `${x.refunded ? 'reembolsado' : `reembolso de ${asReais(x.refundedAmount)}`} em ${asDia(x.refundedAt)}`);
 const asNomeDoPlano = (tier) => (tier === 'plus' ? 'Plus' : tier === 'basico' ? 'Básico' : 'Nenhum');
 const asProduto = (x) => {
+  if (x.produto === 'livro') return 'Livro';
   if (x.produto !== 'premium-biblioteca') return `Mentoria ${x.modalidade === 'executive' ? 'Executive' : 'Experience'}`;
   return x.upgrade ? 'Troca do Básico pelo Plus' : `Biblioteca ${asNomeDoPlano(x.tier)}`;
 };
@@ -3843,6 +3847,7 @@ const downloadAssinaturasXlsx = async (pessoas) => {
     {header: 'Plano', key: 'plano', width: 12},
     {header: 'Vale até', key: 'ate', width: 14},
     {header: 'Mentoria', key: 'mentoria', width: 14},
+    {header: 'Livro', key: 'livro', width: 32},
     {header: 'De onde vem o acesso', key: 'origem', width: 24},
     {header: 'Desde', key: 'desde', width: 14},
     {header: 'Total recebido (R$)', key: 'total', width: 18, style: {numFmt: '#,##0.00'}},
@@ -3856,6 +3861,7 @@ const downloadAssinaturasXlsx = async (pessoas) => {
     plano: p.plano ? asNomeDoPlano(p.plano) : '',
     ate: asDia(p.venceEm),
     mentoria: p.mentoria ? (p.mentoriaModalidade === 'executive' ? 'Executive' : 'Experience') : '',
+    livro: p.livros.join(', '),
     origem: asOrigem(p),
     desde: asDia(p.desde),
     total: asTotal(p) / 100,
@@ -4057,7 +4063,7 @@ const AssinaturasPanel = ({onLogout, onBackToOverview}) => {
                       <span className="ad-as-quem"><strong>{p.nome || 'Sem nome'}</strong><small>{p.email}</small></span>
                       <span className="ad-as-plano">
                         <strong>{p.plano ? asNomeDoPlano(p.plano) : 'Sem plano'}</strong>
-                        <small>{[p.mentoria && `Mentoria ${p.mentoriaModalidade === 'executive' ? 'Executive' : 'Experience'}`, asOrigem(p) !== 'Mentoria' && asOrigem(p)].filter(Boolean).join(' · ')}</small>
+                        <small>{[p.mentoria && `Mentoria ${p.mentoriaModalidade === 'executive' ? 'Executive' : 'Experience'}`, asOrigem(p) !== 'Mentoria' && asOrigem(p), p.livros.length > 0 && 'Tem o livro'].filter(Boolean).join(' · ')}</small>
                       </span>
                       <span className={`ad-as-situacao is-${p.situacao}`}>
                         <strong>{AS_SITUACAO[p.situacao]}</strong>
@@ -4069,13 +4075,14 @@ const AssinaturasPanel = ({onLogout, onBackToOverview}) => {
                     {aberta === p.email && (
                       <div className="ad-as-detalhe">
                         {p.semLogin && <p className="ad-as-erro">Esta pessoa se descadastrou ou foi desativada e não consegue entrar na Área de Membros.</p>}
-                        {!p.semLogin && p.plano && !p.temSenha && <p className="ad-as-nota">Ainda não criou a senha, então nunca entrou na Área de Membros.</p>}
+                        {!p.semLogin && (p.plano || p.livros.length > 0) && !p.temSenha && <p className="ad-as-nota">Ainda não criou a senha, então nunca entrou na Área de Membros.</p>}
                         <div className="ad-as-colunas">
                           <div>
                             <h3>Direito</h3>
                             <p>Biblioteca: {p.premiumExpiresAt ? `até ${asDia(p.premiumExpiresAt)}` : 'não tem'}</p>
                             <p>Encontros on-line: {p.plusExpiresAt ? `até ${asDia(p.plusExpiresAt)}` : 'não tem'}</p>
                             <p>Mentoria: {p.mentoria ? (p.mentoriaModalidade === 'executive' ? 'Executive' : 'Experience') : 'não tem'}</p>
+                            <p>Livro: {p.livros.length ? `${p.livros.join(', ')}, sem prazo` : 'não tem'}</p>
                             {p.whatsapp && <p>WhatsApp: <a href={`https://wa.me/${p.whatsapp.replace(/\D/g, '')}`} target="_blank" rel="noreferrer">{p.whatsapp}</a></p>}
                           </div>
                           <div>
@@ -4095,7 +4102,7 @@ const AssinaturasPanel = ({onLogout, onBackToOverview}) => {
                         </div>
                         <div className="ad-as-acoes">
                           <button className="ad-btn ad-btn-primary ad-btn-sm" onClick={() => abrirForm({email: p.email, tier: p.plano || 'basico'})} disabled={busy === p.email}>Mudar plano ou prazo</button>
-                          {p.plano && !p.semLogin && (
+                          {(p.plano || p.livros.length > 0) && !p.semLogin && (
                             <button className="ad-btn ad-btn-ghost ad-btn-sm" disabled={busy === p.email} onClick={() => agir(p, {acao: 'enviar-acesso'}, () => `E-mail com o link de acesso enviado para ${p.email}.`)}>Enviar link de acesso</button>
                           )}
                           {p.temPlanoProprio && (
@@ -4467,7 +4474,17 @@ const MentoriaPanel = ({onLogout, onBackToOverview, leadsAll, leadsLoading, onRe
 // Rascunhos prontos, um por guia. Os guias saem só pela Biblioteca: o botão do
 // e-mail e a frase que explica isso ficam em buildMaterialHtml, iguais pra todos.
 // Guia novo é uma entrada aqui, e ele já aparece na lista do painel.
+// O livro é vendido à parte, então leva a própria frase (`nota`) e o próprio botão.
 const MATERIAL_BROADCASTS = [
+  {
+    origem: 'livro',
+    nome: 'Livro · O Condomínio Mais Feliz da Terra',
+    eyebrow: 'O meu livro',
+    titulo: 'O que trinta viagens a Orlando me ensinaram sobre gente, prédios e o ofício de cuidar.',
+    desc: 'O Condomínio Mais Feliz da Terra é um caderno de viagem de uma síndica que foi trinta vezes ao reino da fantasia e voltou sempre para o da realidade. São 23 capítulos: cada um sai de uma cena que eu vivi lá e vai parar num prédio brasileiro, de taxa apertada e elevador temperamental. Se você é síndico, leia com caneta.',
+    nota: 'O livro é digital, em PDF, custa <strong>R$ 39,90</strong> e fica na sua conta sem prazo. Ele é vendido à parte da Biblioteca. Se você já comprou o seu, é só entrar na Área de Membros.',
+    botao: ['Conhecer o livro', '/livro/'],
+  },
   {
     origem: 'ia-na-vida-real-gemini',
     nome: 'Gemini · IA na Vida Real, Volume 03',
@@ -4610,6 +4627,7 @@ const DRAFT_FOOTER_HTML = `<tr><td style="padding:20px 40px;border-top:1px solid
 
 // Constrói o HTML do e-mail pra um material, com a identidade da marca.
 function buildMaterialHtml(m) {
+  const [botaoTexto, botaoUrl] = m.botao || ['Conhecer a Biblioteca', '/premium/'];
   return `<table cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#F2EFE9;font-family:Georgia,'Bodoni Moda',serif">
   <tr><td align="center" style="padding:32px 16px">
     <table cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:560px;background:#F7F5F2">
@@ -4622,9 +4640,9 @@ function buildMaterialHtml(m) {
         <h1 style="font-family:'Bodoni Moda',Georgia,serif;font-weight:400;font-size:32px;line-height:1.1;margin:0 0 18px;color:#1A1C29">Olá, {{nome}}.</h1>
         <p style="font-size:18px;line-height:1.4;color:#1A1C29;margin:0 0 18px;font-family:'Bodoni Moda',Georgia,serif;font-style:italic">${m.titulo}</p>
         <p style="font-size:15px;line-height:1.6;color:#1A1C29;margin:0 0 16px">${m.desc}</p>
-        <p style="font-size:15px;line-height:1.6;color:#1A1C29;margin:0 0 28px">Ele faz parte da <strong>Biblioteca Premium</strong>: se você já tem a sua, é só entrar na Área de Membros que ele está lá.</p>
+        <p style="font-size:15px;line-height:1.6;color:#1A1C29;margin:0 0 28px">${m.nota || 'Ele faz parte da <strong>Biblioteca Premium</strong>: se você já tem a sua, é só entrar na Área de Membros que ele está lá.'}</p>
         <p style="text-align:center;margin:0 0 32px">
-          <a href="https://bastidoresdasindicatura.com.br/premium/" style="display:inline-block;background:#1A1C29;color:#F7F5F2;padding:16px 28px;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase">Conhecer a Biblioteca</a>
+          <a href="https://bastidoresdasindicatura.com.br${botaoUrl}" style="display:inline-block;background:#1A1C29;color:#F7F5F2;padding:16px 28px;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase">${botaoTexto}</a>
         </p>
         <hr style="border:none;border-top:1px dashed #E8E2D8;margin:24px 0">
         <p style="font-family:'Bodoni Moda',Georgia,serif;font-style:italic;font-size:18px;color:#1A1C29;margin:0 0 8px">P.S.</p>

@@ -6,7 +6,8 @@
 //   - mentoria: true + modalidade do plano comprado
 //   - dados do aluno do metadata da sessao
 // E manda e-mail de boas-vindas com instrucao pra criar senha na Area
-// de Membros.
+// de Membros. Livro avulso segue caminho próprio (processLivroCheckout): não
+// dá plano nem Mentoria.
 //
 // Quando vem charge.refunded, tira o acesso que aquela compra deu
 // (netlify/lib/reembolso.mjs).
@@ -17,7 +18,9 @@
 import Stripe from 'stripe';
 import { getStore } from '@netlify/blobs';
 import { linkDeAcesso } from '../lib/link-de-acesso.mjs';
-import { registrarReembolso } from '../lib/reembolso.mjs';
+import { registrarReembolso, vendaDaqui } from '../lib/reembolso.mjs';
+import { LIVROS, juntarLivros } from '../lib/livros.mjs';
+import { toE164 } from '../lib/wa-phone.mjs';
 import { registrarCompra, juntarAcesso, acessoAtual, dataBR, PRIMEIRO_ENCONTRO } from '../lib/premium-access.mjs';
 
 export const config = {
@@ -86,7 +89,7 @@ async function processCheckoutCompleted(stripe, session) {
 
   const meta = session.metadata || {};
   // A conta da Stripe pode receber outras vendas. Só as daqui liberam acesso.
-  if (meta.produto !== 'premium-biblioteca' && meta.origem !== 'mentoria-paga') {
+  if (!vendaDaqui(meta)) {
     console.warn('[stripe-webhook] venda de outro produto, ignorada:', session.id);
     return;
   }
@@ -101,6 +104,7 @@ async function processCheckoutCompleted(stripe, session) {
   if (meta.produto === 'premium-biblioteca') {
     return processPremiumCheckout(session, email, meta);
   }
+  if (meta.produto === 'livro') return processLivroCheckout(session, email, meta);
 
   const modalidade = meta.modalidade === 'executive' ? 'executive' : 'experience';
   const nome = meta.nome || '';
@@ -190,30 +194,12 @@ async function processCheckoutCompleted(stripe, session) {
 
     // Atualiza o cache members-email-index pra liberar a Sala da Mentoria
     // sem esperar o build do indice.
-    try {
-      const idxStore = getStore({name: 'members-email-index', consistency: 'strong'});
-      const idx = (await idxStore.get('index', {type: 'json'})) || {builtAt: now, byEmail: {}, count: 0};
-      if (!idx.byEmail) idx.byEmail = {};
-      const existing = idx.byEmail[email] || {
-        id: updated.id,
-        nome: updated.nome || '',
-        createdAt: updated.createdAt,
-      };
-      idx.byEmail[email] = {
-        ...existing,
-        nome: updated.nome,
-        ...premium,
-        mentoria: true,
-        mentoriaAt: updated.mentoriaAt,
-        mentoriaModalidade: updated.mentoriaModalidade,
-        ativo: true,
-        unsubscribed: false,
-      };
-      idx.lastIncrementalAt = now;
-      await idxStore.setJSON('index', idx);
-    } catch (e) {
-      console.error('[stripe-webhook] index update:', e.message);
-    }
+    await liberarNoIndice(email, updated, {
+      ...premium,
+      mentoria: true,
+      mentoriaAt: updated.mentoriaAt,
+      mentoriaModalidade: updated.mentoriaModalidade,
+    });
     plusAte = acessoAtual({...premium, mentoria: true, mentoriaAt: updated.mentoriaAt}).plusExpiresAt;
   } catch (err) {
     throw new Error('falha ao salvar lead: ' + err.message);
@@ -253,6 +239,28 @@ async function acharCadastro(leadsStore, email, sessionId) {
   }
   const pago = !!existing && (existing.stripePayments || []).some((p) => p.sessionId === sessionId);
   return {existing, acesso, pago};
+}
+
+// Poe no indice de membros o que a compra deu, pra pessoa entrar na hora. Se
+// falhar, a compra ja esta salva no cadastro e a reconstrucao do indice acerta.
+async function liberarNoIndice(email, cadastro, campos) {
+  const now = new Date().toISOString();
+  try {
+    const store = getStore({name: 'members-email-index', consistency: 'strong'});
+    const idx = (await store.get('index', {type: 'json'})) || {builtAt: now, byEmail: {}, count: 0};
+    if (!idx.byEmail) idx.byEmail = {};
+    idx.byEmail[email] = {
+      ...(idx.byEmail[email] || {id: cadastro.id, createdAt: cadastro.createdAt}),
+      nome: cadastro.nome || '',
+      ...campos,
+      ativo: true,
+      unsubscribed: false,
+    };
+    idx.lastIncrementalAt = now;
+    await store.setJSON('index', idx);
+  } catch (e) {
+    console.error('[stripe-webhook] indice:', e.message);
+  }
 }
 
 // O que a pessoa ja comprou, somando o cadastro e o indice.
@@ -336,27 +344,7 @@ async function processPremiumCheckout(session, email, meta) {
   await leadsStore.setJSON(idempotencyKey, {processedAt: now, leadId, produto: 'premium-biblioteca'});
 
   // Atualiza cache do index pra liberar Premium sem esperar o build
-  try {
-    const idxStore = getStore({name: 'members-email-index', consistency: 'strong'});
-    const idx = (await idxStore.get('index', {type: 'json'})) || {builtAt: now, byEmail: {}, count: 0};
-    if (!idx.byEmail) idx.byEmail = {};
-    const existingIdx = idx.byEmail[email] || {
-      id: updated.id,
-      nome: updated.nome || '',
-      createdAt: updated.createdAt,
-    };
-    idx.byEmail[email] = {
-      ...existingIdx,
-      nome: updated.nome,
-      ...novo,
-      ativo: true,
-      unsubscribed: false,
-    };
-    idx.lastIncrementalAt = now;
-    await idxStore.setJSON('index', idx);
-  } catch (e) {
-    console.error('[stripe-webhook] index update premium:', e.message);
-  }
+  await liberarNoIndice(email, updated, novo);
 
   // E-mail de boas-vindas do Premium
   try {
@@ -364,6 +352,112 @@ async function processPremiumCheckout(session, email, meta) {
   } catch (e) {
     console.error('[stripe-webhook] premium welcome email:', e.message);
   }
+}
+
+// Livro avulso: entra na conta da pessoa sem prazo e nao mexe em plano.
+async function processLivroCheckout(session, email, meta) {
+  if (!LIVROS[meta.livro]) throw new Error('livro desconhecido: ' + meta.livro);
+  const leadsStore = getStore({name: 'leads', consistency: 'strong'});
+  const idempotencyKey = `stripe:${session.id}`;
+  if (await leadsStore.get(idempotencyKey, {type: 'json'})) {
+    console.log('[stripe-webhook] livro ja entregue:', session.id);
+    return;
+  }
+
+  const {existing, acesso, pago} = await acharCadastro(leadsStore, email, session.id);
+  const now = new Date().toISOString();
+  const e164 = toE164(meta.whatsapp);
+  const base = existing || {
+    id: `lead-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    email,
+    whatsapp: e164 ? '+' + e164 : '',
+    origem: 'livro',
+    createdAt: now,
+    status: 'convidado',
+    notes: '',
+  };
+  // `pago`: a tentativa anterior parou no meio. Nao registra de novo, so
+  // termina o que faltou.
+  const updated = pago ? existing : {
+    ...base,
+    nome: base.nome || meta.nome || '',
+    livros: juntarLivros(base, {livros: [meta.livro]}),
+    // Sem isso a pessoa nao entra na Area de Membros pra ler.
+    unsubscribed: false,
+    ativo: true,
+    updatedAt: now,
+    stripeCustomerId: base.stripeCustomerId || (typeof session.customer === 'string' ? session.customer : session.customer?.id) || null,
+    stripePayments: [
+      ...(Array.isArray(base.stripePayments) ? base.stripePayments : []),
+      {
+        sessionId: session.id,
+        amount: session.amount_total,
+        currency: session.currency,
+        metodo: meta.metodo || (session.payment_method_types || [])[0] || 'unknown',
+        produto: 'livro',
+        livro: meta.livro,
+        paidAt: now,
+      },
+    ],
+  };
+
+  await leadsStore.setJSON(updated.id, updated);
+  await leadsStore.setJSON(idempotencyKey, {processedAt: now, leadId: updated.id, produto: 'livro'});
+  await liberarNoIndice(email, updated, {livros: juntarLivros(updated, acesso)});
+
+  try {
+    await sendLivroEmail({email, nome: updated.nome, valor: session.amount_total, titulo: LIVROS[meta.livro].titulo});
+  } catch (e) {
+    console.error('[stripe-webhook] e-mail do livro:', e.message);
+  }
+}
+
+// Recusa do Resend tambem e erro: quem chama registra, e a compra continua valendo.
+async function enviarEmail({email, subject, html}) {
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({from: FROM, to: [email], subject, html, reply_to: 'contato@dicadajumoreira.com.br'}),
+  });
+  if (!res.ok) throw new Error(`Resend recusou (${res.status})`);
+}
+
+async function sendLivroEmail({email, nome, valor, titulo}) {
+  if (!process.env.RESEND_API_KEY) return;
+  const {semSenha, url} = await linkDeAcesso(email);
+  const primeiro = String(nome || '').trim().split(/\s+/)[0].replace(/[<>&"]/g, '');
+  const valorFmt = `R$ ${((valor || 0) / 100).toLocaleString('pt-BR', {minimumFractionDigits: 2})}`;
+  const html = `<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"/></head>
+<body style="margin:0;padding:0;background:#F2EFE9;font-family:Georgia,'Bodoni Moda',serif">
+<table cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#F2EFE9">
+  <tr><td align="center" style="padding:32px 16px">
+    <table cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:560px;background:#F7F5F2">
+      <tr><td style="padding:32px 40px 18px;border-bottom:1px solid #E8E2D8">
+        <p style="margin:0;font-style:italic;font-size:20px;color:#1A1C29">Bastidores da Sindicatura</p>
+      </td></tr>
+      <tr><td style="padding:40px;color:#1A1C29;font-size:15px;line-height:1.65">
+        <p style="text-align:center;margin:0 0 28px"><img src="${SITE}/assets/livro/capa-400.jpg" width="170" alt="Capa do livro ${titulo}" style="width:170px;height:auto;border:0" /></p>
+        <h1 style="font-weight:400;font-size:30px;line-height:1.15;margin:0 0 18px">O livro é seu${primeiro ? `, ${primeiro}` : ''}.</h1>
+        <p style="margin:0 0 18px">Recebi o pagamento de <strong>${valorFmt}</strong>, e <strong>${titulo}</strong> já está na sua conta. Ele é um PDF: dá pra ler na tela ou guardar no celular. Não tem prazo pra terminar.</p>
+        <p style="margin:0 0 18px">${semSenha ? 'Falta só criar a sua senha. O link abaixo vale 7 dias.' : 'É só entrar com seu e-mail e sua senha.'} O livro aparece logo no começo da página.</p>
+        <p style="text-align:center;margin:28px 0">
+          <a href="${url}" style="display:inline-block;background:#1A1C29;color:#F7F5F2;padding:16px 28px;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase">${semSenha ? 'Criar minha senha e ler' : 'Entrar e ler'}</a>
+        </p>
+        <p style="margin:0 0 18px">Se for síndico, leia com caneta. Se for morador, leia com carinho pelo seu prédio. E se alguma história parecer com uma que você viveu, me conta respondendo este e-mail.</p>
+        <p style="margin:0;font-style:italic">Juliana Moreira</p>
+      </td></tr>
+      <tr><td style="padding:18px 40px 28px;border-top:1px solid #E8E2D8;font-size:12px;line-height:1.6;color:#8a8881">
+        Garantia de 7 dias: não gostou, responda este e-mail que eu devolvo tudo. <a href="${SITE}/politica-de-privacidade/" style="color:#8a8881">Política de privacidade</a>
+      </td></tr>
+    </table>
+  </td></tr>
+</table>
+</body></html>`;
+  await enviarEmail({email, subject: `Seu livro chegou · ${titulo}`, html});
 }
 
 async function sendPremiumWelcomeEmail({email, nome, sessionAmount, tier, upgrade, renovacao, acesso}) {
@@ -434,20 +528,7 @@ async function sendPremiumWelcomeEmail({email, nome, sessionAmount, tier, upgrad
 </table>
 </body></html>`;
 
-  await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      from: FROM,
-      to: [email],
-      subject: `✓ Biblioteca ${tierLabel} liberada · Bastidores da Sindicatura`,
-      html,
-      reply_to: 'contato@dicadajumoreira.com.br',
-    }),
-  });
+  await enviarEmail({email, subject: `✓ Biblioteca ${tierLabel} liberada · Bastidores da Sindicatura`, html});
 }
 
 async function sendWelcomeEmail({email, nome, modalidade, sessionAmount, upgrade, plusAte}) {
@@ -505,18 +586,5 @@ ${semSenha ? `
 </table>
 </body></html>`;
 
-  await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      from: FROM,
-      to: [email],
-      subject: `✓ Inscrição confirmada · Mentoria ${planoLabel} · Bastidores da Sindicatura`,
-      html,
-      reply_to: 'contato@dicadajumoreira.com.br',
-    }),
-  });
+  await enviarEmail({email, subject: `✓ Inscrição confirmada · Mentoria ${planoLabel} · Bastidores da Sindicatura`, html});
 }

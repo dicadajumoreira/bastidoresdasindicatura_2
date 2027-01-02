@@ -11,6 +11,7 @@ import { verify, authSecret } from '../lib/auth-token.mjs';
 import { findLeadByEmail } from '../lib/members-email-index.mjs';
 import { loadMentoriaConfig } from '../lib/mentoria-config.mjs';
 import { ofertas } from '../lib/ofertas.mjs';
+import { enderecosDosLivros } from '../lib/livros.mjs';
 
 export const config = {
   path: ['/api/membros-validate', '/.netlify/functions/membros-validate'],
@@ -62,6 +63,7 @@ export default async (req) => {
     premiumExpiresAt: lookup.lead.premiumExpiresAt,
     plusExpiresAt: lookup.lead.plusExpiresAt,
     ofertas: ofertas(lookup.lead),
+    livros: enderecosDosLivros(email, lookup.lead.livros),
     origens: Array.isArray(lookup.lead.origens) ? lookup.lead.origens : (lookup.lead.origem ? [lookup.lead.origem] : []),
   });
 };

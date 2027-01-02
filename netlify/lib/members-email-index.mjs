@@ -11,6 +11,7 @@
 
 import { getStore } from '@netlify/blobs';
 import { acessoAtual, juntarAcesso } from './premium-access.mjs';
+import { juntarLivros } from './livros.mjs';
 
 // O índice guarda as datas de acesso; quem consulta recebe o que está valendo hoje.
 const comAcesso = (lead) => (lead ? {...lead, ...acessoAtual(lead)} : null);
@@ -34,7 +35,7 @@ export async function findLeadByEmail(email) {
       if (entry.unsubscribed || entry.ativo === false) {
         return {lead: null, indexMissing: false};
       }
-      return {lead: comAcesso({perfil: null, perfil_nome: null, mentoria: false, mentoriaModalidade: null, origens: [], ...entry}), indexMissing: false};
+      return {lead: comAcesso({perfil: null, perfil_nome: null, mentoria: false, mentoriaModalidade: null, origens: [], livros: [], ...entry}), indexMissing: false};
     }
   } catch (err) {
     console.error('[members-email-index] cache read failed:', err.message);
@@ -52,6 +53,7 @@ export async function findLeadByEmail(email) {
   let mentoriaAt = null;
   let anyInactive = false;
   let acesso = juntarAcesso();
+  let livros = [];
   const origensSet = new Set();
   try {
     const leads = getStore({name: 'leads', consistency: 'strong'});
@@ -93,6 +95,7 @@ export async function findLeadByEmail(email) {
           else if (!mentoriaModalidade && v.mentoriaModalidade) mentoriaModalidade = v.mentoriaModalidade;
         }
         acesso = juntarAcesso(acesso, v);
+        livros = juntarLivros({livros}, v);
         if (v.origem) origensSet.add(String(v.origem));
       }
       // NAO faz early exit ate ter varrido todas as submissoes do
@@ -105,7 +108,7 @@ export async function findLeadByEmail(email) {
       lead.mentoria = mentoria;
       lead.mentoriaAt = mentoriaAt;
       lead.mentoriaModalidade = mentoriaModalidade || (mentoria ? 'experience' : null);
-      Object.assign(lead, acesso);
+      Object.assign(lead, acesso, {livros});
       lead.origens = Array.from(origensSet);
     }
     // Se TODAS as aplicações do e-mail estão inativas, retornamos null

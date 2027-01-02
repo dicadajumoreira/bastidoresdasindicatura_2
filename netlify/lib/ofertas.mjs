@@ -6,6 +6,9 @@
 //   - Plus valendo: nada da Biblioteca.
 //   - Mentoria: Experience ou Executive. Quem é Experience passa pra
 //     Executive pagando a diferença.
+//   - Livro: vendido avulso pra qualquer pessoa que ainda não tem.
+
+import { LIVRO } from './livros.mjs';
 
 const JANELA_RENOVACAO = 30 * 24 * 60 * 60 * 1000;
 
@@ -14,6 +17,8 @@ const PRECOS = {
   plus: {card: 'STRIPE_PRICE_PREMIUM_PLUS_CARD', pix: 'STRIPE_PRICE_PREMIUM_PLUS_PIX'},
   experience: {card: 'STRIPE_PRICE_EXP_CARD', pix: 'STRIPE_PRICE_EXP_PIX'},
   executive: {card: 'STRIPE_PRICE_EXEC_CARD', pix: 'STRIPE_PRICE_EXEC_PIX'},
+  // Mesmo valor no cartão e no Pix.
+  livro: {card: 'STRIPE_PRICE_LIVRO', pix: 'STRIPE_PRICE_LIVRO'},
 };
 
 // `metadata` é o que o stripe-webhook lê pra liberar o acesso.
@@ -30,6 +35,7 @@ const PRODUTOS = {
     de: 'experience', para: 'executive', nome: 'Upgrade da Mentoria Experience para a Executive',
     metadata: {modalidade: 'executive', origem: 'mentoria-paga', upgrade: '1'},
   },
+  livro: {metadata: {produto: 'livro', livro: LIVRO}},
 };
 
 // `lead` precisa vir de findLeadByEmail, que já devolve o que vale hoje.
@@ -41,6 +47,7 @@ export function ofertas(lead, agora = Date.now()) {
   const lista = !valendo ? ['basico', 'plus'] : plus ? [] : ['upgrade-plus'];
   if (!lead.mentoria) lista.push('experience', 'executive');
   else if (lead.mentoriaModalidade !== 'executive') lista.push('upgrade-executive');
+  if (!(lead.livros || []).includes(LIVRO)) lista.push('livro');
   return lista;
 }
 

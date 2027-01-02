@@ -1261,6 +1261,23 @@
     /* Convite e faixa da Mentoria no meio da biblioteca */
     .mb-upgrade-banner { max-width: none; box-sizing: border-box; margin: 4px 40px 40px; }
     .mb-upgrade-banner-title { font-size: 26px; }
+    .mb-livro {
+      display: grid; grid-template-columns: 172px minmax(0, 1fr); gap: 36px; align-items: center;
+      margin: 4px 40px 44px; padding: 32px 36px;
+      background: radial-gradient(60% 120% at 12% 50%, rgba(218,189,169,0.16), transparent 70%), rgba(247,245,242,0.04);
+      border: 1px solid rgba(218,189,169,0.22);
+    }
+    .mb-livro img { display: block; width: 100%; height: auto; box-shadow: 0 22px 36px -14px rgba(0,0,0,0.8); }
+    .mb-livro-titulo { margin: 6px 0 12px; font-family: var(--font-display); font-weight: 400; font-style: italic; font-size: 32px; line-height: 1.12; }
+    .mb-livro-nota { margin: 12px 0 20px; font-size: 14px; color: var(--sand); }
+    .mb-planos .mb-livro { margin: 28px 0 0; }
+    @media (max-width: 720px) {
+      .mb-livro, .mb-planos .mb-livro { grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 26px 22px; }
+      .mb-livro { margin: 4px 20px 32px; }
+      .mb-livro img { width: 132px; }
+      .mb-livro .mb-destaque-acoes { justify-content: flex-start; }
+      .mb-livro-titulo { font-size: 27px; }
+    }
     .mb-upgrade-banner-desc { font-size: 14px; max-width: 640px; }
 
     /* Planos */
@@ -1448,6 +1465,17 @@
       {volume:'V01', eyebrow:'Volume 01 · Checklist', titulo:'Como organizar uma assembleia', desc:'Checklist completo: do edital ao registro. Cabe no bolso, evita refazer.', pdf:'/vault/checklist.pdf', thumb:'/vault/thumbs/checklist.jpg', landing:'/checklist/', tags:['checklist']},
     ];
 
+    // Livro avulso, fora dos planos. Não entra em MATERIAIS pra não ser contado
+    // como guia. Quem comprou recebe o endereço de leitura do servidor.
+    const LIVRO = {
+      volume: 'L01', livro: 'condominio-mais-feliz',
+      eyebrow: 'Livro da Ju Moreira', titulo: 'O Condomínio Mais Feliz da Terra',
+      desc: 'O que trinta viagens a Orlando me ensinaram sobre gente, prédios e o ofício de cuidar. São 23 capítulos que saem de uma cena de parque e vão parar num prédio brasileiro, e cada um fecha com uma frase pra levar na próxima reunião.',
+      thumb: '/assets/livro/capa-poster.jpg',
+    };
+
+    const ACERVO = [...MATERIAIS, LIVRO]; // tudo que se abre, busca e guarda na lista
+
     // 4 lançamentos mais recentes recebem badge "Novo" na capa (Netflix-style)
     const NEW_VOLUMES = new Set(['IA03', 'IA02', 'IA01', 'V21']);
 
@@ -1511,11 +1539,14 @@
       ...planoDe(fresh, atual),
       // O que esta pessoa pode comprar hoje. Quem decide é o servidor.
       ofertas: Array.isArray(fresh.ofertas) ? fresh.ofertas : (atual.ofertas || []),
+      // Livros comprados: {codigo: endereço de leitura}. O endereço vence e vem
+      // novo a cada conferida.
+      livros: fresh.livros || atual.livros || {},
       origens: Array.isArray(fresh.origens) ? fresh.origens : (atual.origens || []),
     });
 
     // Resumo do acesso, pra perceber quando uma compra foi liberada.
-    const acessoDe = (m) => [m.premiumTier, m.premiumExpiresAt, m.plusExpiresAt, m.mentoria, m.mentoriaModalidade].join('|');
+    const acessoDe = (m) => [m.premiumTier, m.premiumExpiresAt, m.plusExpiresAt, m.mentoria, m.mentoriaModalidade, Object.keys(m.livros || {})].join('|');
 
     const ler = (chave) => { try { return JSON.parse(localStorage.getItem(chave)); } catch { return null; } };
     const gravar = (chave, valor) => { try { localStorage.setItem(chave, JSON.stringify(valor)); } catch {} };
@@ -1565,6 +1596,11 @@
         nome: 'Da Experience pra Executive', preco: 4000, pix: 3600,
         prazo: 'Você paga só a diferença e continua na mesma turma.',
         itens: ['2 sessões particulares comigo, em datas a combinar'],
+      },
+      livro: {
+        nome: LIVRO.titulo, preco: 39.9, pix: 39.9,
+        prazo: 'O livro é vendido à parte, e é seu sem prazo.',
+        itens: ['157 páginas em PDF, pra ler aqui ou guardar', '23 capítulos, com histórias de parque e de prédio', 'O mapa do parque, pra achar o argumento certo no meio da reunião'],
       },
     };
 
@@ -1677,6 +1713,24 @@
       </article>
     );
 
+    // O livro à venda, com a capa. Só aparece pra quem ainda não tem.
+    const OfertaLivro = ({comprar, detalhes}) => (
+      <section className="mb-livro">
+        <img src="/assets/livro/capa-400.jpg" width="400" height="640" alt="Capa do livro O Condomínio Mais Feliz da Terra" loading="lazy" />
+        <div className="mb-livro-texto">
+          <span className="mb-upgrade-banner-eyebrow">O livro da Ju</span>
+          <h2 className="mb-livro-titulo">{LIVRO.titulo}</h2>
+          <p className="mb-upgrade-banner-desc">{LIVRO.desc}</p>
+          <p className="mb-livro-nota">Vendido à parte dos planos. É seu, sem prazo.</p>
+          <div className="mb-destaque-acoes">
+            <button type="button" className="mb-btn" onClick={() => comprar('livro')}>Comprar por {brl(COMPRAS.livro.preco)}</button>
+            {detalhes ? <button type="button" className="mb-btn is-ghost" onClick={detalhes}>Mais detalhes</button>
+              : <a className="mb-btn is-ghost" href="/livro/#trecho">Ler um trecho</a>}
+          </div>
+        </div>
+      </section>
+    );
+
     const PlanosView = ({member, comprar, irPara}) => {
       const pode = (p) => member.ofertas.includes(p);
       const tier = member.premium ? member.premiumTier : null;
@@ -1723,8 +1777,9 @@
               onClick={() => irPara('mentoria')}
             />
           </div>
+          {pode('livro') && <OfertaLivro comprar={comprar} />}
           <p className="mb-planos-rodape">
-            Básico e Plus têm garantia de 7 dias: não gostou, escreva pra <a href="mailto:contato@dicadajumoreira.com.br" style={{color: 'var(--sand)'}}>contato@dicadajumoreira.com.br</a> e eu devolvo tudo.
+            Básico, Plus e livro têm garantia de 7 dias: não gostou, escreva pra <a href="mailto:contato@dicadajumoreira.com.br" style={{color: 'var(--sand)'}}>contato@dicadajumoreira.com.br</a> e eu devolvo tudo.
           </p>
         </div>
       );
@@ -1784,7 +1839,7 @@
             {vendas && pix && (
               <div className="mb-metodos">
                 <button type="button" className={'mb-metodo' + (metodo === 'card' ? ' is-on' : '')} aria-pressed={metodo === 'card'} onClick={() => setMetodo('card')}>Cartão<span>{brl(p.preco)}</span></button>
-                <button type="button" className={'mb-metodo' + (metodo === 'pix' ? ' is-on' : '')} aria-pressed={metodo === 'pix'} onClick={() => setMetodo('pix')}>Pix, 10% off<span>{brl(p.pix)}</span></button>
+                <button type="button" className={'mb-metodo' + (metodo === 'pix' ? ' is-on' : '')} aria-pressed={metodo === 'pix'} onClick={() => setMetodo('pix')}>{p.pix < p.preco ? 'Pix, 10% off' : 'Pix'}<span>{brl(p.pix)}</span></button>
               </div>
             )}
             {vendas && <button type="button" className="mb-btn" disabled={busy} onClick={pagar}>{busy ? 'Abrindo o pagamento...' : 'Ir pro pagamento'}</button>}
@@ -1799,7 +1854,7 @@
 
     // Tela da volta do pagamento. Espera a confirmação da Stripe e libera
     // sozinha, sem a pessoa precisar atualizar a página.
-    const VoltaDaCompra = ({status, produto, nome, encontros, irPara}) => {
+    const VoltaDaCompra = ({status, produto, nome, encontros, livros, irPara}) => {
       const mentoria = /experience|executive/.test(produto || '');
       const plus = /plus/.test(produto || '');
       if (status !== 'pronto') {
@@ -1813,6 +1868,18 @@
                 : 'Estou esperando a confirmação do pagamento. Costuma levar alguns segundos, e a página muda sozinha.'}
             </p>
             {status === 'demora' && <button type="button" className="mb-btn is-ghost" onClick={() => irPara('library')}>Ir pra biblioteca</button>}
+          </div>
+        );
+      }
+      if (produto === 'livro') {
+        return (
+          <div className="mb-volta">
+            <h1 className="mb-planos-titulo">O livro é <em>seu,</em> {nome}.</h1>
+            <p className="mb-planos-lead">Ele fica aqui no Início, sem prazo pra terminar. Leia com caneta. O comprovante vai pro seu <span style={{whiteSpace: 'nowrap'}}>e-mail.</span></p>
+            <div className="mb-destaque-acoes">
+              <a className="mb-btn" href={livros[LIVRO.livro]} target="_blank" rel="noreferrer">Ler o livro</a>
+              <button type="button" className="mb-btn is-ghost" onClick={() => irPara('library')}>Ir pro Início</button>
+            </div>
           </div>
         );
       }
@@ -2163,6 +2230,7 @@
         setCamada(c);
       };
       const comprar = (produto) => abrir({compra: produto});
+      const pedido = React.useRef(null); // ?comprar=livro, vindo da página /livro/
       const fechar = () => window.history.back();
       React.useEffect(() => {
         const voltar = (e) => {
@@ -2220,7 +2288,7 @@
         const conferir = async () => {
           const novo = await revalidar();
           if (!vivo) return;
-          if (novo && (novo.premium || novo.mentoria) && acessoDe(novo) !== volta.antes) {
+          if (novo && (novo.premium || novo.mentoria || Object.keys(novo.livros).length) && acessoDe(novo) !== volta.antes) {
             localStorage.removeItem(COMPRA_KEY);
             setPayments(null);
             setVolta((v) => ({...v, status: 'pronto', oculta: false}));
@@ -2268,13 +2336,17 @@
         // ?ir=planos (ou encontros, mentoria): link direto pra uma aba
         const compra = url.searchParams.get('compra');
         const ir = url.searchParams.get('ir');
+        // ?comprar=livro: chega com a compra aberta (vem da página /livro/)
+        pedido.current = url.searchParams.get('comprar');
+        const compraDe = ler(COMPRA_KEY) || {};
+        const desistiu = compraDe.produto === 'livro' ? 'library' : 'planos';
         if (compra) {
-          setVolta({...(ler(COMPRA_KEY) || {}), status: compra === 'ok' ? 'esperando' : 'cancelada'});
-          if (compra !== 'ok') setLoggedView('planos');
+          setVolta({...compraDe, status: compra === 'ok' ? 'esperando' : 'cancelada'});
+          if (compra !== 'ok') setLoggedView(desistiu);
         } else if (ABAS.some((a) => a.id === ir)) {
           setLoggedView(ir);
         }
-        if (compra || ir) window.history.replaceState({view: compra && compra !== 'ok' ? 'planos' : ir || 'library'}, '', '/membros/');
+        if (compra || ir || pedido.current) window.history.replaceState({view: compra && compra !== 'ok' ? desistiu : ir || 'library'}, '', '/membros/');
 
         const saved = ler(STORAGE_KEY);
         if (saved && saved.email && saved.token && saved.exp && Date.now() < saved.exp) {
@@ -2283,6 +2355,13 @@
         }
         setLoading(false);
       }, []);
+
+      // Abre a compra pedida no link assim que a conta diz que ela está à venda.
+      React.useEffect(() => {
+        if (!member || !pedido.current || !member.ofertas.includes(pedido.current)) return;
+        comprar(pedido.current);
+        pedido.current = null;
+      }, [member]);
 
       React.useEffect(() => {
         const onFocus = () => { if (document.visibilityState === 'visible') revalidar(); };
@@ -2372,7 +2451,7 @@
       const carregarCadastro = async () => {
         setProfileErr(''); setProfileMsg('');
         // Carrega pagamentos em background (nao bloqueia o form)
-        if (!payments && (member.premium || member.premiumExpired || member.mentoria)) {
+        if (!payments) {
           setPaymentsBusy(true);
           post('/.netlify/functions/membros-payments', {token: member.token}).then(({ok, data}) => {
             setPaymentsBusy(false);
@@ -2531,10 +2610,13 @@
       const originFromLanding = (landing) => String(landing || '').replace(/\//g, '');
       const isUnlocked = (m) => {
         if (!m) return false;
+        if (m.livro) return !!(member && member.livros && member.livros[m.livro]);
         if (member && member.premium) return true;
         const origem = originFromLanding(m.landing);
         return !!origem && memberOrigensSet.has(origem);
       };
+
+      const enderecoDe = (m) => (m.livro ? member.livros[m.livro] : m.pdf);
 
       const voltaEmTela = !!volta && volta.status !== 'cancelada' && !volta.oculta;
 
@@ -2646,7 +2728,7 @@
                 <button className="mb-link" onClick={() => setMode('request')}>Criar / esqueci minha senha</button>
                 <a href="/" className="mb-link" style={{textDecoration: 'none'}}>← Voltar pro site</a>
               </div>
-              <p className="mb-login-nova">Ainda não tem conta? Ela vem com a <a href="/premium/">Biblioteca</a>.</p>
+              <p className="mb-login-nova">Ainda não tem conta? Ela vem com a <a href="/premium/">Biblioteca</a> ou com o <a href="/livro/">livro</a>.</p>
             </div>
           </div>
         );
@@ -2734,13 +2816,13 @@
 
           {volta && volta.status === 'cancelada' && (
             <div className="mb-aviso" role="status">
-              <span>Você voltou sem pagar, e nada foi cobrado. Os planos continuam aqui quando quiser.</span>
+              <span>Você voltou sem pagar, e nada foi cobrado. {volta.produto === 'livro' ? 'O livro continua aqui' : 'Os planos continuam aqui'} quando quiser.</span>
               <button type="button" className="mb-modal-close" style={{position: 'static', flexShrink: 0}} onClick={() => setVolta(null)} aria-label="Fechar aviso">×</button>
             </div>
           )}
 
           {volta && volta.status !== 'cancelada' && (
-            <VoltaDaCompra status={volta.status} produto={volta.produto} nome={firstName} encontros={encontros} irPara={irPara} />
+            <VoltaDaCompra status={volta.status} produto={volta.produto} nome={firstName} encontros={encontros} livros={member.livros} irPara={irPara} />
           )}
 
           {!voltaEmTela && loggedView === 'planos' && <PlanosView member={member} comprar={comprar} irPara={irPara} />}
@@ -2904,22 +2986,24 @@
 
           {!voltaEmTela && loggedView === 'library' && (() => {
             const liberados = MATERIAIS.filter(isUnlocked);
-            const lendo = prog.abertos.map((v) => MATERIAIS.find((m) => m.volume === v)).filter((m) => m && isUnlocked(m) && !seen.has(m.volume));
-            const minhaLista = prog.lista.map((v) => MATERIAIS.find((m) => m.volume === v)).filter(Boolean);
+            const lendo = prog.abertos.map((v) => ACERVO.find((m) => m.volume === v)).filter((m) => m && isUnlocked(m) && !seen.has(m.volume));
+            const minhaLista = prog.lista.map((v) => ACERVO.find((m) => m.volume === v)).filter(Boolean);
+            const temLivro = isUnlocked(LIVRO);
+            const livroNovo = temLivro && !prog.abertos.includes(LIVRO.volume) && !seen.has(LIVRO.volume);
             const lidos = liberados.filter((m) => seen.has(m.volume)).length;
 
             const semAcento = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
             const termo = semAcento(busca.trim());
-            const achados = termo ? MATERIAIS.filter((m) => semAcento(`${m.titulo} ${m.desc} ${m.eyebrow}`).includes(termo)) : [];
+            const achados = termo ? ACERVO.filter((m) => semAcento(`${m.titulo} ${m.desc} ${m.eyebrow}`).includes(termo)) : [];
 
-            // Destaque: aula ou encontro de hoje, o guia que a pessoa estava
-            // lendo, o próximo que ela ainda não leu. Nessa ordem.
+            // Destaque: aula ou encontro de hoje, o livro recém-comprado, o que a
+            // pessoa estava lendo, o próximo guia que ela ainda não leu. Nessa ordem.
             const hoje = [
               ...(ePlus ? proximosEncontros.map((e) => ({data: e.data, hora: '8h', nome: 'Encontro ao vivo', titulo: e.tema || 'Encontro com a Ju Moreira', com: e.convidados, link: encontros.teamsLink, aba: 'encontros'})) : []),
               ...proximasAulas.map((a) => ({data: a.data, hora: '07h30', nome: 'Mentoria', titulo: a.titulo, link: cfgMentoria.teamsLink, aba: 'mentoria'})),
             ].find((e) => ehHoje(e.data));
             const perenes = (lista) => lista.filter((m) => !m.sazonal);
-            const destaque = lendo[0] || perenes(liberados).find((m) => !seen.has(m.volume)) || perenes(liberados)[0] || perenes(MATERIAIS)[0];
+            const destaque = (livroNovo && LIVRO) || lendo[0] || perenes(liberados).find((m) => !seen.has(m.volume)) || perenes(liberados)[0] || perenes(MATERIAIS)[0];
             const destaqueAberto = isUnlocked(destaque);
 
             const fotos = proximosEncontros.slice(0, 6);
@@ -2937,14 +3021,14 @@
                 >
                   <div className="mb-poster-thumb">
                     {m.thumb && <img src={m.thumb} alt="" loading="lazy" />}
-                    <span className="mb-poster-vol-corner">{m.selo || m.volume}</span>
+                    {!m.livro && <span className="mb-poster-vol-corner">{m.selo || m.volume}</span>}
                     {unlocked && NEW_VOLUMES.has(m.volume) && !seen.has(m.volume) && <span className="mb-poster-badge">Novo</span>}
                     {unlocked && seen.has(m.volume) && <span className="mb-poster-done" title="Você já leu" />}
                     {unlocked && favs.has(m.volume) && <span className="mb-poster-fav" title="Na sua lista">★</span>}
                     {!unlocked && <span className="mb-poster-lock"><Cadeado size={18} /></span>}
                     {unlocked && (
                       <div className="mb-poster-overlay">
-                        <span className="mb-poster-overlay-vol">{m.selo || m.volume}</span>
+                        <span className="mb-poster-overlay-vol">{m.livro ? 'Livro' : m.selo || m.volume}</span>
                         <h3 className="mb-poster-overlay-title">{m.titulo}</h3>
                       </div>
                     )}
@@ -2982,6 +3066,7 @@
                       <div className="mb-destaque-texto">
                         <span className="mb-destaque-selo">
                           {!destaqueAberto ? `Olá, ${firstName} · Este abre com o Premium`
+                            : livroNovo ? `${firstName}, o seu livro chegou`
                             : destaque === lendo[0] ? `${firstName}, você estava lendo`
                             : NEW_VOLUMES.has(destaque.volume) ? `${firstName}, este é novo` : `${firstName}, que tal este?`}
                         </span>
@@ -2989,7 +3074,7 @@
                         <p className="mb-destaque-desc">{destaque.desc}</p>
                         <div className="mb-destaque-acoes">
                           {destaqueAberto
-                            ? <a className="mb-btn" href={destaque.pdf} target="_blank" rel="noreferrer" onClick={() => marcarAberto(destaque.volume)}>Ler agora</a>
+                            ? <a className="mb-btn" href={enderecoDe(destaque)} target="_blank" rel="noreferrer" onClick={() => marcarAberto(destaque.volume)}>Ler agora</a>
                             : <button type="button" className="mb-btn" onClick={() => comprar('basico')}>Abrir tudo por {brl(97)}</button>}
                           <button type="button" className="mb-btn is-ghost" onClick={() => abrir({guia: destaque})}>Mais detalhes</button>
                         </div>
@@ -3029,8 +3114,9 @@
                     : <Fileira titulo={<>Resultados de <em>"{busca}"</em></>} contagem={`${achados.length} encontrado${achados.length === 1 ? '' : 's'}`}>{achados.map((m) => renderPoster(m, 'busca-'))}</Fileira>
                 ) : (
                   <>
-                    {lendo.length > (hoje ? 0 : 1) && <Fileira titulo={<>Você estava <em>lendo</em></>}>{lendo.map((m) => renderPoster(m, 'lendo-'))}</Fileira>}
+                    {lendo.length > (hoje || livroNovo ? 0 : 1) && <Fileira titulo={<>Você estava <em>lendo</em></>}>{lendo.map((m) => renderPoster(m, 'lendo-'))}</Fileira>}
                     {minhaLista.length > 0 && <Fileira titulo={<>Minha <em>lista</em></>} contagem={String(minhaLista.length)}>{minhaLista.map((m) => renderPoster(m, 'lista-'))}</Fileira>}
+                    {temLivro && <Fileira titulo={<>Seu <em>livro</em></>}>{renderPoster(LIVRO, 'livro-')}</Fileira>}
                     {!member.premium && liberados.length > 0 && <Fileira titulo={<>Seus <em>guias</em></>} contagem={`${liberados.length} liberado${liberados.length === 1 ? '' : 's'}`}>{liberados.map((m) => renderPoster(m, 'seus-'))}</Fileira>}
 
                     {convite && (
@@ -3043,6 +3129,8 @@
                         <button type="button" className="mb-btn" onClick={convite.acao}>{convite.cta}</button>
                       </section>
                     )}
+
+                    {pode('livro') && <OfertaLivro comprar={comprar} detalhes={() => abrir({guia: LIVRO})} />}
 
                     {proximasAulas.length > 0 && (
                       <Fileira titulo={<>Suas próximas <em>aulas</em></>}>
@@ -3108,18 +3196,23 @@
                     {!unlocked && (
                       <p className="mb-modal-desc" style={{display: 'flex', gap: 10, alignItems: 'flex-start'}}>
                         <Cadeado size={18} />
-                        <span>Este abre com o Premium, junto com todos os outros e com os que eu lançar no seu ano de acesso.</span>
+                        <span>{guia.livro ? 'O livro é vendido à parte dos planos. Você paga uma vez e ele é seu, sem prazo.' : 'Este abre com o Premium, junto com todos os outros e com os que eu lançar no seu ano de acesso.'}</span>
                       </p>
                     )}
                     <div className="mb-modal-actions">
-                      {!unlocked ? (
+                      {!unlocked && guia.livro ? (
+                        <>
+                          <button type="button" className="mb-btn" onClick={() => comprar('livro')}>Comprar por {brl(COMPRAS.livro.preco)}</button>
+                          <a className="mb-btn is-ghost" href="/livro/#trecho">Ler um trecho</a>
+                        </>
+                      ) : !unlocked ? (
                         <>
                           <button type="button" className="mb-btn" onClick={() => comprar('basico')}>{member.premiumExpired ? 'Renovar' : 'Abrir tudo'} por {brl(97)}</button>
                           <button type="button" className="mb-btn is-ghost" onClick={() => irPara('planos')}>Comparar planos</button>
                         </>
                       ) : (
                         <>
-                          <a className="mb-btn" href={guia.pdf} target="_blank" rel="noreferrer" onClick={() => marcarAberto(guia.volume)}>Ler agora</a>
+                          <a className="mb-btn" href={enderecoDe(guia)} target="_blank" rel="noreferrer" onClick={() => marcarAberto(guia.volume)}>Ler agora</a>
                           <button type="button" className="mb-btn is-ghost" aria-pressed={favs.has(guia.volume)} onClick={() => alternar('lista', guia.volume)}>{favs.has(guia.volume) ? 'Tirar da lista' : 'Pôr na minha lista'}</button>
                           <button type="button" className="mb-btn is-ghost" aria-pressed={seen.has(guia.volume)} onClick={() => alternar('lidos', guia.volume)}>{seen.has(guia.volume) ? 'Marcar como não lido' : 'Já li'}</button>
                         </>
@@ -3288,7 +3381,7 @@
                   )}
                 </div>
 
-                {profileData && (member.premium || member.premiumExpired || member.mentoria) && (
+                {profileData && (member.premium || member.premiumExpired || member.mentoria || (payments && payments.length > 0)) && (
                   <div className="mb-profile-card" style={{marginTop: 24}}>
                     <h3 className="mb-profile-section-head" style={{marginTop: 0}}>Meus pagamentos</h3>
                     {(member.premium || member.premiumExpired) && (
@@ -3327,6 +3420,7 @@
                             const dataFmt = d ? d.toLocaleDateString('pt-BR') : '—';
                             const nomeProduto = p.produto === 'premium-biblioteca'
                               ? `Biblioteca Premium${p.tier === 'plus' ? ' Plus' : ' Básico'}`
+                              : p.produto === 'livro' ? `Livro ${LIVRO.titulo}`
                               : p.modalidade
                                 ? `Mentoria ${String(p.modalidade).charAt(0).toUpperCase() + String(p.modalidade).slice(1)}`
                                 : 'Pagamento';
